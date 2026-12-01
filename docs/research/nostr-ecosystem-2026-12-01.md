@@ -27,7 +27,7 @@ Nostream v3.17.0 and v3.17.1, Flotilla v1.16.0, Jumble v26.11.2, YakiHonne v6.0.
 ## Publication state
 
 - Seven localized article editions prepared
-- English and Spanish Citrine directory records synchronized
+- All seven localized Citrine directory records synchronized to preserve repository parity
 - Deterministic 1200 by 630 SVG rendered and visually inspected
 - Nostr copy prepared for the hosted sender after live verification
 - LinkedIn intentionally omitted because this is a routine third-party relay update
