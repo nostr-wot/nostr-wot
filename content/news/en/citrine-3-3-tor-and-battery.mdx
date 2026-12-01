@@ -1,0 +1,58 @@
+---
+title: "Citrine 3.3 changes its Tor path and reduces relay battery use"
+description: "Citrine 3.3 moves its built-in Tor client to Arti, authenticates its local SOCKS listener, repairs database-related crashes and reduces background work on Android."
+excerpt: "The Android Nostr relay keeps its onion address through the Tor migration, while later 3.3 releases focus on memory cleanup, battery use and quieter background processing."
+date: "2026-11-27"
+publishedAt: "2026-12-01"
+backfilled: false
+type: "story"
+tags: ["Nostr","Relay","Tor","Android"]
+featuredImage: "/images/news/citrine-3-3-tor-and-battery.svg"
+translationKey: "citrine-3-3-tor-and-battery"
+sources:
+  - title: "Citrine v3.3.0 release"
+    url: "https://github.com/greenart7c3/Citrine/releases/tag/v3.3.0"
+    publisher: "greenart7c3/Citrine"
+    date: "2026-11-18"
+  - title: "Citrine v3.3.2 release"
+    url: "https://github.com/greenart7c3/Citrine/releases/tag/v3.3.2"
+    publisher: "greenart7c3/Citrine"
+    date: "2026-11-23"
+  - title: "Citrine v3.3.5 release"
+    url: "https://github.com/greenart7c3/Citrine/releases/tag/v3.3.5"
+    publisher: "greenart7c3/Citrine"
+    date: "2026-11-27"
+published: true
+---
+
+Citrine published six stable releases between 18 and 27 November. The series moves the Android relay's built-in Tor client to Arti, keeps existing onion addresses through that migration and reduces the background work that can drain a phone battery. The latest release reviewed here is [v3.3.5](https://github.com/greenart7c3/Citrine/releases/tag/v3.3.5).
+
+Citrine turns an Android phone into a local Nostr relay. A client on the same device can store events there, and the operator can expose the relay through Tor when remote access is needed. That combination makes operating-system limits, battery use and the local Tor boundary part of the relay's practical reliability.
+
+## Tor moves in process
+
+[Version 3.3.0](https://github.com/greenart7c3/Citrine/releases/tag/v3.3.0) replaces the previous C Tor daemon with Arti, the Rust implementation of Tor, running inside Citrine. The release notes say the change reduces the size of the native libraries included in the APK.
+
+The migration preserves the relay's existing onion address when upgrading. That matters because an onion address is part of how clients and other operators find a private relay. A forced address change would require every configured client and shared connection to move at the same time.
+
+The same release adds authentication to Citrine's local Tor SOCKS listener. Before this change, another application on the phone could route traffic through Citrine's Tor process. Authentication narrows that local boundary to the application that owns it. The release does not claim that the phone becomes anonymous by itself, or that every connection made by Nostr clients uses this listener.
+
+## Database cleanup and bounded failures
+
+[Version 3.3.2](https://github.com/greenart7c3/Citrine/releases/tag/v3.3.2) addresses out-of-memory crashes when queries encounter event tags that earlier versions duplicated in the database. It also adds automatic cleanup for those duplicate rows while preserving the original signed tags.
+
+This is a storage repair, not a rewrite of signed Nostr events. The distinction is important because event signatures cover the event data. Removing duplicate database rows created by the relay can repair its local index without changing the signed tags carried by the event.
+
+The release also fixes a folder-picker crash on Android 9 and earlier. That path is used when selecting locations for backups or web-client files, so the fix concerns device compatibility rather than the Nostr protocol.
+
+## Less work while the relay is idle
+
+Version 3.3.5 changes several background schedules. Its Tor client uses lower channel padding, stops keeping idle circuits ready, uses fewer worker threads and can go dormant when the relay stops. WebSocket keepalive pings move from every five seconds to every sixty seconds. Connection checks, maintenance tasks, status updates, notification refreshes and log writes also run less often or in batches.
+
+These are concrete reductions in background activity, but the project does not publish a measured battery benchmark with the release. Actual savings will depend on the phone, relay traffic, Tor use and Android's own process management. Operators should read the change as an implementation improvement rather than a guaranteed runtime figure.
+
+## What operators should verify
+
+An operator upgrading from an earlier release should confirm that the same onion address still appears, that local clients reconnect and that remote clients reach the relay through the expected Tor route. The relay should also be observed after Android background restrictions take effect, since a successful foreground launch does not prove long-running availability.
+
+The GitHub releases include APKs, SHA-256 digests, a manifest and a detached signature. This review confirmed the published release records and asset metadata. It did not install the APKs, verify the detached signatures, measure battery use or test a live relay. Those checks remain necessary for anyone making an operational or security decision about a specific device.

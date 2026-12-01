@@ -1,0 +1,58 @@
+---
+title: "Citrine 3.3 modifie son parcours Tor et réduit l'usage de la batterie du relais"
+description: "Citrine 3.3 migre son client Tor intégré vers Arti, authentifie l'écouteur SOCKS local, corrige des pannes liées à la base de données et réduit l'activité en arrière-plan sur Android."
+excerpt: "Le relais Nostr pour Android conserve son adresse onion pendant la migration, tandis que les versions suivantes de la série 3.3 travaillent sur la mémoire, la batterie et les tâches en arrière-plan."
+date: "2026-11-27"
+publishedAt: "2026-12-01"
+backfilled: false
+type: "story"
+tags: ["Nostr","Relais","Tor","Android"]
+featuredImage: "/images/news/citrine-3-3-tor-and-battery.svg"
+translationKey: "citrine-3-3-tor-and-battery"
+sources:
+  - title: "Version Citrine v3.3.0"
+    url: "https://github.com/greenart7c3/Citrine/releases/tag/v3.3.0"
+    publisher: "greenart7c3/Citrine"
+    date: "2026-11-18"
+  - title: "Version Citrine v3.3.2"
+    url: "https://github.com/greenart7c3/Citrine/releases/tag/v3.3.2"
+    publisher: "greenart7c3/Citrine"
+    date: "2026-11-23"
+  - title: "Version Citrine v3.3.5"
+    url: "https://github.com/greenart7c3/Citrine/releases/tag/v3.3.5"
+    publisher: "greenart7c3/Citrine"
+    date: "2026-11-27"
+published: true
+---
+
+Citrine a publié six versions stables entre le 18 et le 27 novembre. Cette série migre le client Tor intégré du relais Android vers Arti, conserve les adresses onion existantes pendant la transition et réduit l'activité en arrière-plan susceptible de consommer la batterie. La dernière version examinée ici est la [v3.3.5](https://github.com/greenart7c3/Citrine/releases/tag/v3.3.5).
+
+Citrine transforme un téléphone Android en relais Nostr local. Un client sur le même appareil peut y stocker des événements et l'opérateur peut exposer le relais via Tor lorsqu'un accès distant est nécessaire. Les limites du système, la consommation de la batterie et la frontière locale de Tor participent donc à la fiabilité pratique du relais.
+
+## Tor s'exécute dans l'application
+
+La [version 3.3.0](https://github.com/greenart7c3/Citrine/releases/tag/v3.3.0) remplace l'ancien daemon Tor en C par Arti, l'implémentation de Tor en Rust, exécutée dans Citrine. Les notes de version indiquent que ce changement réduit la taille des bibliothèques natives incluses dans l'APK.
+
+La migration conserve l'adresse onion existante du relais. Ce point compte, car cette adresse permet aux clients et aux autres opérateurs de retrouver un relais privé. Un changement forcé obligerait à modifier en même temps tous les clients configurés et toutes les connexions partagées.
+
+La même version ajoute une authentification à l'écouteur SOCKS local de Tor. Auparavant, une autre application du téléphone pouvait acheminer du trafic par le processus Tor de Citrine. L'authentification limite cette frontière locale à l'application qui la contrôle. La version n'affirme pas que le téléphone devient anonyme par lui-même ni que toutes les connexions des clients Nostr utilisent cet écouteur.
+
+## Nettoyage de la base et pannes limitées
+
+La [version 3.3.2](https://github.com/greenart7c3/Citrine/releases/tag/v3.3.2) corrige des pannes par manque de mémoire lors de requêtes sur des événements dont les tags avaient été dupliqués dans la base par des versions précédentes. Elle ajoute aussi un nettoyage automatique de ces lignes dupliquées tout en conservant les tags signés d'origine.
+
+Il s'agit d'une réparation du stockage local, pas d'une modification des événements Nostr signés. Les signatures couvrent les données de l'événement. Supprimer des lignes dupliquées par le relais peut réparer son index local sans changer les tags signés de l'événement.
+
+La version corrige aussi une panne du sélecteur de dossier sous Android 9 et versions antérieures. Ce parcours sert aux sauvegardes ou aux fichiers des clients web. La correction concerne donc la compatibilité de l'appareil et non le protocole Nostr.
+
+## Moins de travail lorsque le relais est inactif
+
+La version 3.3.5 modifie plusieurs tâches d'arrière-plan. Le client Tor réduit le padding des canaux, ne garde plus de circuits inactifs prêts à l'emploi, utilise moins de threads et peut se mettre en veille lorsque le relais s'arrête. Les pings keepalive WebSocket passent de cinq à soixante secondes. Les contrôles de connexion, la maintenance, les mises à jour d'état, les notifications et les écritures de journaux sont aussi moins fréquents ou regroupés.
+
+Ce sont des réductions concrètes de l'activité, mais le projet ne publie pas de mesure comparative de la batterie. Le résultat dépendra du téléphone, du trafic du relais, de l'usage de Tor et de la gestion des processus par Android. Il s'agit d'une amélioration de l'implémentation, pas d'une autonomie garantie.
+
+## Ce que les opérateurs doivent vérifier
+
+Après la mise à jour, l'opérateur devrait confirmer que la même adresse onion apparaît, que les clients locaux se reconnectent et que les clients distants atteignent le relais par le parcours Tor attendu. Il faut aussi observer le relais lorsque les restrictions d'arrière-plan d'Android s'appliquent, car un démarrage réussi au premier plan ne prouve pas une disponibilité durable.
+
+Les versions GitHub comprennent des APK, des empreintes SHA-256, un manifeste et une signature séparée. Cette revue a confirmé les versions publiées et les métadonnées des fichiers. Elle n'a pas installé les APK, vérifié les signatures, mesuré la batterie ni testé un relais actif. Ces vérifications restent nécessaires pour une décision opérationnelle ou de sécurité sur un appareil précis.
