@@ -26,12 +26,20 @@ Nostream v3.17.0 and v3.17.1, Flotilla v1.16.0, Jumble v26.11.2, YakiHonne v6.0.
 
 ## Publication state
 
-- Seven localized article editions prepared
-- All seven localized Citrine directory records synchronized to preserve repository parity
-- Deterministic 1200 by 630 SVG rendered and visually inspected
-- Nostr copy prepared for the hosted sender after live verification
-- LinkedIn intentionally omitted because this is a routine third-party relay update
-- Hosted checks, merge, deployment and live verification pending
-- No sender, newsletter, email, subscriber, credential or schedule operation performed
+- Publication PR [#176](https://github.com/nostr-wot/nostr-wot/pull/176) merged as `14e2eaf1eeb6d1df409a835873f6886ceca41eb8`
+- Exact-head CI [46615499114](https://github.com/nostr-wot/nostr-wot/actions/runs/46615499114) passed typecheck, 388 tests, workshop tests, cache parity, social lint, production build and rendered-site audits
+- The article deployed in main run [46617649862](https://github.com/nostr-wot/nostr-wot/actions/runs/46617649862)
+- Snapshot correction PR [#177](https://github.com/nostr-wot/nostr-wot/pull/177) merged as `b8af134738356a1fbc4a60733fa5e92f312daa95`
+- Correction CI [46623212177](https://github.com/nostr-wot/nostr-wot/actions/runs/46623212177) and production deployment [46625397318](https://github.com/nostr-wot/nostr-wot/actions/runs/46625397318) passed
+- English and Spanish article routes are live
+- English and Spanish directory routes show v3.3.5, the 28 November public push, the 1 December check date and the new milestone
+- Seven localized article editions and seven synchronized directory records are present
+- The deterministic 1200 by 630 SVG was rendered and visually inspected
+- Nostr remains pending because the fresh durable ledger has no receipt for `citrine-3-3-tor-and-battery`
+- LinkedIn is intentionally ineligible because this is a routine third-party relay update
+- The hosted sender was not manually invoked or retried
+- No newsletter, email, subscriber, credential or schedule operation was performed
 
 Runtime limits remain explicit. No APK was installed, detached signature was verified, battery consumption was measured or live relay was tested.
+
+Last reconciled: 2026-12-01T10:37:35.810Z
