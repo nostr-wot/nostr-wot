@@ -43,3 +43,9 @@ Nostream v3.17.0 and v3.17.1, Flotilla v1.16.0, Jumble v26.11.2, YakiHonne v6.0.
 Runtime limits remain explicit. No APK was installed, detached signature was verified, battery consumption was measured or live relay was tested.
 
 Last reconciled: 2026-12-01T10:37:35.810Z
+
+## Receipt reconciliation and alternate-week checkpoint (2026-12-08T09:00:06.858Z)
+
+The durable social ledger confirms Nostr delivery at 2026-12-01T21:00:36.877Z with receipt [nevent1qy28…ftvxzra3z](https://njump.me/nevent1qy28wumn8ghj7un9d3shjtnyv9kh2uewd9hszrthwden5te0dehhxtnvdakqqgrpa5l7qn63sktn02d4772lztxz3lr6cvxuf8g2mjc4vdtzg04ftvxzra3z). Commit [a0267dac045425abf5a069d4b39d892d492a0c91](https://github.com/nostr-wot/nostr-wot/commit/a0267dac045425abf5a069d4b39d892d492a0c91) records the receipt. No sender retry or workflow dispatch was performed. LinkedIn remains intentionally ineligible because Citrine is a third-party relay project.
+
+8 December is the expected alternate Tuesday in the fortnightly cadence anchored 8 September. No new ecosystem research issue, directory change, article, illustration, social copy or delivery attempt was created. The next eligible ecosystem slot is 15 December 2026. Newsletter preparation and delivery systems were untouched.
