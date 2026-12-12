@@ -1,7 +1,7 @@
 'use client';
 
 import { HelpVideoLibrary } from './HelpVideoLibrary';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/routing';
 import { HELP_CATEGORIES, HELP_TOPICS, helpTopicHref, matchesHelpQuery, type HelpCategory } from '@/lib/help-topics';
@@ -11,13 +11,21 @@ const icons = { accounts: KeyIcon, permissions: LockOutlineIcon, payments: Light
 const order = ['account', 'import', 'switch', 'subAccounts', 'backup', 'remove', 'approvals', 'permissions', 'authentication', 'wallet', 'receive', 'zaps', 'limits', 'security', 'appearance', 'language', 'loginFailed', 'denied', 'walletFailed', 'zapFailed'];
 const topics = [...HELP_TOPICS].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 
+const readSearch = () => new URLSearchParams(window.location.search).get('q') ?? '';
+const readServerSearch = () => '';
+function subscribeToLocation(notify: () => void) {
+  window.addEventListener('popstate', notify);
+  return () => window.removeEventListener('popstate', notify);
+}
+
 export function HelpCenter() {
   const t = useTranslations('help');
   const router = useRouter();
-  const [query, setQuery] = useState('');
+  const [inputQuery, setQuery] = useState<string>();
+  const sharedQuery = useSyncExternalStore(subscribeToLocation, readSearch, readServerSearch);
+  const query = inputQuery ?? sharedQuery;
 
   useEffect(() => {
-    setQuery(new URLSearchParams(window.location.search).get('q') ?? '');
     // Preserve links shared before help articles had their own URLs.
     const forwardLegacyLink = () => {
       const oldTask = HELP_TOPICS.find(topic => topic.id === window.location.hash.slice(1));

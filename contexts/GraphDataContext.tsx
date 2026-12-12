@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { SimplePool } from "nostr-tools/pool";
 import { verifyEvent, type Event } from "nostr-tools";
 import { selectProfileEvent, profileFromEvent } from "@/lib/graph/profile-events";
@@ -41,7 +41,9 @@ export const GraphDataContext = createContext<DataContext | null>(null);
 export function GraphDataProvider({ rootPubkey, sourceKind, extension, initialFollows, children }: { rootPubkey: string; sourceKind: "local" | "extension"; extension?: GraphExtension; initialFollows?: Event; children: ReactNode }) {
   const graph = useGraph();
   const graphRef = useRef(graph);
-  graphRef.current = graph;
+  useLayoutEffect(() => {
+    graphRef.current = graph;
+  }, [graph]);
   const source = useRef<GraphSource | null>(null);
   const [generation, setGeneration] = useState(0);
   const initializationFailed = useRef(false);
@@ -197,8 +199,9 @@ export function GraphDataProvider({ rootPubkey, sourceKind, extension, initialFo
     initializationFailed.current = false;
     // The loader reports initialization errors; attach immediately to avoid unhandled rejections.
     void backend.ready.catch(() => { if (source.current === backend) initializationFailed.current = true; });
-    initialize();
+    const frame = window.requestAnimationFrame(initialize);
     return () => {
+      window.cancelAnimationFrame(frame);
       session.current?.abort();
       active.current?.abort();
       void backend.close();
@@ -209,7 +212,10 @@ export function GraphDataProvider({ rootPubkey, sourceKind, extension, initialFo
 
   // GraphContext's existing reset button clears its root; reinitialize the same identity.
   useEffect(() => {
-    if (!graph.state.rootPubkey && graph.state.data.nodes.length === 0 && session.current && !pendingInitialization.current) initialize();
+    if (!graph.state.rootPubkey && graph.state.data.nodes.length === 0 && session.current && !pendingInitialization.current) {
+      const frame = window.requestAnimationFrame(initialize);
+      return () => window.cancelAnimationFrame(frame);
+    }
     else if (graph.state.rootPubkey === rootPubkey) {
       pendingInitialization.current = false;
       if (autoExpand.current && graph.state.data.nodes.length === 1) {

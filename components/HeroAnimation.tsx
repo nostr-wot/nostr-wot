@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useId } from "react";
+import { useId, useMemo, useSyncExternalStore } from "react";
 
 interface Node {
   id: number;
@@ -19,70 +19,78 @@ interface Connection {
   delay: number;
 }
 
+const motionQuery = "(prefers-reduced-motion: reduce)";
+const readReducedMotion = () => window.matchMedia(motionQuery).matches;
+const readServerMotion = () => false;
+
+function subscribeToMotion(notify: () => void) {
+  const media = window.matchMedia(motionQuery);
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
+}
+
+function createLayout(id: string) {
+  // Seed the layout from the SVG ID so server and client render the same network.
+  let seed = 0;
+  for (const char of id) seed = Math.imul(seed, 31) + char.charCodeAt(0);
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+
+  const generatedNodes: Node[] = [];
+  const generatedConnections: Connection[] = [];
+
+  const columns = 8;
+  const rows = 5;
+  const spacingX = 100 / (columns + 1);
+  const spacingY = 100 / (rows + 1);
+
+  let nodeId = 0;
+  const nodePositions: { x: number; y: number; delay: number }[] = [];
+
+  for (let col = 0; col < columns; col++) {
+    for (let row = 0; row < rows; row++) {
+      const x = spacingX * (col + 1) + (random() - 0.5) * 8;
+      const y = spacingY * (row + 1) + (random() - 0.5) * 10;
+      const delay = col * 0.3 + random() * 0.2;
+
+      const sizes: ("small" | "medium" | "large")[] = ["small", "medium", "large"];
+      const size = sizes[Math.floor(random() * 3)];
+
+      generatedNodes.push({ id: nodeId, x, y, delay, size });
+      nodePositions.push({ x, y, delay });
+      nodeId++;
+    }
+  }
+
+  let connectionId = 0;
+  for (let i = 0; i < nodePositions.length; i++) {
+    for (let j = i + 1; j < nodePositions.length; j++) {
+      const dx = nodePositions[j].x - nodePositions[i].x;
+      const dy = nodePositions[j].y - nodePositions[i].y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      if (distance < 20 && random() > 0.3) {
+        generatedConnections.push({
+          id: connectionId,
+          x1: nodePositions[i].x,
+          y1: nodePositions[i].y,
+          x2: nodePositions[j].x,
+          y2: nodePositions[j].y,
+          delay: Math.min(nodePositions[i].delay, nodePositions[j].delay),
+        });
+        connectionId++;
+      }
+    }
+  }
+  return { nodes: generatedNodes, connections: generatedConnections };
+}
+
 export default function HeroAnimation({ color = "#6366f1" }: { color?: string }) {
   const gradientId = useId();
-  const [reducedMotion, setReducedMotion] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReducedMotion(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-  const [nodes, setNodes] = useState<Node[]>([]);
-  const [connections, setConnections] = useState<Connection[]>([]);
-
-  useEffect(() => {
-    const generatedNodes: Node[] = [];
-    const generatedConnections: Connection[] = [];
-
-    const columns = 8;
-    const rows = 5;
-    const spacingX = 100 / (columns + 1);
-    const spacingY = 100 / (rows + 1);
-
-    let nodeId = 0;
-    const nodePositions: { x: number; y: number; delay: number }[] = [];
-
-    for (let col = 0; col < columns; col++) {
-      for (let row = 0; row < rows; row++) {
-        const x = spacingX * (col + 1) + (Math.random() - 0.5) * 8;
-        const y = spacingY * (row + 1) + (Math.random() - 0.5) * 10;
-        const delay = col * 0.3 + Math.random() * 0.2;
-
-        const sizes: ("small" | "medium" | "large")[] = ["small", "medium", "large"];
-        const size = sizes[Math.floor(Math.random() * 3)];
-
-        generatedNodes.push({ id: nodeId, x, y, delay, size });
-        nodePositions.push({ x, y, delay });
-        nodeId++;
-      }
-    }
-
-    let connectionId = 0;
-    for (let i = 0; i < nodePositions.length; i++) {
-      for (let j = i + 1; j < nodePositions.length; j++) {
-        const dx = nodePositions[j].x - nodePositions[i].x;
-        const dy = nodePositions[j].y - nodePositions[i].y;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-
-        if (distance < 20 && Math.random() > 0.3) {
-          generatedConnections.push({
-            id: connectionId,
-            x1: nodePositions[i].x,
-            y1: nodePositions[i].y,
-            x2: nodePositions[j].x,
-            y2: nodePositions[j].y,
-            delay: Math.min(nodePositions[i].delay, nodePositions[j].delay),
-          });
-          connectionId++;
-        }
-      }
-    }
-
-    setNodes(generatedNodes);
-    setConnections(generatedConnections);
-  }, []);
+  const reducedMotion = useSyncExternalStore(subscribeToMotion, readReducedMotion, readServerMotion);
+  const { nodes, connections } = useMemo(() => createLayout(gradientId), [gradientId]);
 
   return (
     <div aria-hidden="true" className="absolute inset-0 z-0 pointer-events-none overflow-hidden">

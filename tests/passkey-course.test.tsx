@@ -5,7 +5,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
 import { HelpVideo } from '../components/help/HelpVideo';
-import { GUIDE_MEDIA, GUIDE_VIDEOS, type GuideVideo } from '../lib/guide-media';
+import { GUIDE_MEDIA, GUIDE_VIDEOS } from '../lib/guide-media';
 import { HELP_TOPICS } from '../lib/help-topics';
 import matter from 'gray-matter';
 
@@ -33,7 +33,11 @@ test('pending videos render localized guidance without a player or external medi
     const help = JSON.parse(readFileSync(`messages/${locale}/help.json`, 'utf8'));
     for (const video of lessons) {
       if (GUIDE_VIDEOS[video].id !== null) continue;
-      const html = renderToStaticMarkup(React.createElement(NextIntlClientProvider, { locale, timeZone: 'UTC', messages: { help }, children: React.createElement(HelpVideo, { video }) }));
+      const html = renderToStaticMarkup(
+        <NextIntlClientProvider locale={locale} timeZone="UTC" messages={{ help }}>
+          <HelpVideo video={video} />
+        </NextIntlClientProvider>,
+      );
       assert.ok(html.includes(help.videoPending));
       assert.doesNotMatch(html, /iframe|youtube|<img/);
     }
@@ -42,7 +46,11 @@ test('pending videos render localized guidance without a player or external medi
 
 test('published lessons retain privacy-enhanced players', () => {
   const help = JSON.parse(readFileSync('messages/en/help.json', 'utf8'));
-  const html = renderToStaticMarkup(React.createElement(NextIntlClientProvider, { locale: 'en', timeZone: 'UTC', messages: { help }, children: React.createElement(HelpVideo, { video: 'account' as GuideVideo }) }));
+  const html = renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" timeZone="UTC" messages={{ help }}>
+      <HelpVideo video="account" />
+    </NextIntlClientProvider>,
+  );
   assert.match(html, /www.youtube-nocookie.com\/embed\/pUBd2rgmhNc/);
 });
 

@@ -45,31 +45,19 @@ export function NewsSidebar({
   const tRelated = useTranslations('news');
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
-  const [suggestions, setSuggestions] = useState<SearchableNewsPost[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const searchRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Filter posts based on search query
-  useEffect(() => {
-    if (searchQuery.trim().length < 2) {
-      setSuggestions([]);
-      setShowSuggestions(false);
-      return;
-    }
-
-    const query = searchQuery.toLowerCase();
-    const filtered = allPosts.filter((post) =>
-      post.title.toLowerCase().includes(query) ||
-      post.excerpt.toLowerCase().includes(query) ||
-      post.tags.some(tag => tag.toLowerCase().includes(query))
-    ).slice(0, 5); // Limit to 5 suggestions
-
-    setSuggestions(filtered);
-    setShowSuggestions(filtered.length > 0);
-    setSelectedIndex(-1);
-  }, [searchQuery, allPosts]);
+  const query = searchQuery.toLowerCase();
+  const suggestions = query.trim().length >= 2
+    ? allPosts.filter(post =>
+        post.title.toLowerCase().includes(query) ||
+        post.excerpt.toLowerCase().includes(query) ||
+        post.tags.some(tag => tag.toLowerCase().includes(query)),
+      ).slice(0, 5)
+    : [];
 
   // Close suggestions when clicking outside
   useEffect(() => {
@@ -84,7 +72,7 @@ export function NewsSidebar({
   }, []);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (!showSuggestions) return;
+    if (!showSuggestions || suggestions.length === 0) return;
 
     switch (e.key) {
       case 'ArrowDown':
@@ -132,7 +120,11 @@ export function NewsSidebar({
             type="text"
             placeholder={t('searchPlaceholder')}
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setShowSuggestions(true);
+              setSelectedIndex(-1);
+            }}
             onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
             onKeyDown={handleKeyDown}
             className="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-sm text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors"

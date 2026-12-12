@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
@@ -9,21 +9,31 @@ import { BrandLockup } from "@/components/icons/BrandLockup";
 
 const navLinkStyles = "text-gray-600 dark:text-gray-400 font-medium hover:text-gray-900 dark:hover:text-white transition-colors hidden md:block";
 
+function subscribeToScroll(notify: () => void) {
+  window.addEventListener("scroll", notify, { passive: true });
+  return () => window.removeEventListener("scroll", notify);
+}
+
+const readAtTop = () => window.scrollY <= 16;
+const readServerAtTop = () => true;
+
 export default function Header() {
   const t = useTranslations("common");
 
   const pathname = usePathname();
   const header = useRef<HTMLElement>(null);
   const [hidden, setHidden] = useState(false);
-  const [atTop, setAtTop] = useState(true);
+  const [scrollPath, setScrollPath] = useState(pathname);
+  const atTop = useSyncExternalStore(subscribeToScroll, readAtTop, readServerAtTop);
+  if (scrollPath !== pathname) {
+    setScrollPath(pathname);
+    setHidden(false);
+  }
 
   useEffect(() => {
     let lastY = window.scrollY;
-    setHidden(false);
-    setAtTop(lastY <= 16);
     const onScroll = () => {
       const y = Math.max(0, window.scrollY);
-      setAtTop(y <= 16);
       if (y <= 64) setHidden(false);
       else if (Math.abs(y - lastY) > 8) {
         // Keep an open menu or keyboard-focused navigation available.

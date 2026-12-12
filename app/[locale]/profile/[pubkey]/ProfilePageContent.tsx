@@ -35,13 +35,12 @@ interface ProfilePageContentProps {
   initialProfile?: ServerProfileMetadata | null;
 }
 
-export default function ProfilePageContent({
-  pubkey: pubkeyParam,
-  initialProfile,
-}: ProfilePageContentProps) {
-  // Normalize pubkey: convert npub to hex if needed
-  const pubkey = useMemo(() => npubToHex(pubkeyParam), [pubkeyParam]);
+export default function ProfilePageContent({ pubkey, initialProfile }: ProfilePageContentProps) {
+  const normalizedPubkey = npubToHex(pubkey);
+  return <ProfilePage key={normalizedPubkey} pubkey={normalizedPubkey} initialProfile={initialProfile} />;
+}
 
+function ProfilePage({ pubkey, initialProfile }: ProfilePageContentProps) {
   const t = useTranslations("profile");
   const router = useRouter();
   const { wot, isReady: isWotReady } = useWoTContext();
@@ -97,7 +96,9 @@ export default function ProfilePageContent({
   const [isLoadingMoreFollowers, setIsLoadingMoreFollowers] = useState(false);
 
   const wotRef = useRef(wot);
-  wotRef.current = wot;
+  useEffect(() => {
+    wotRef.current = wot;
+  }, [wot]);
 
   // Fetch trust data for profile when WoT is ready
   useEffect(() => {
@@ -230,24 +231,6 @@ export default function ProfilePageContent({
       cacheTrustBatch(newTrustData);
     }
   }, []);
-
-  // Fetch trust data for initially visible followers when follows change
-  useEffect(() => {
-    if (isWotReady && follows.length > 0) {
-      // Only fetch for the first page of followers
-      const initialBatch = follows.slice(0, PAGE_SIZE);
-      fetchFollowersTrustBatch(initialBatch);
-    }
-  }, [isWotReady, follows, fetchFollowersTrustBatch]);
-
-  // Reset pagination when pubkey changes
-  useEffect(() => {
-    setVisibleFollowersCount(PAGE_SIZE);
-    setFollowersTrust(new Map());
-    setReactionsByNote({});
-    setParentByNote({});
-    enrichedIdsRef.current = new Set();
-  }, [pubkey]);
 
   // Engagement (reactions/reposts/zaps) is fetched via useEngagementBatch
   // above. Reply parents are still enriched here in batch — the per-id
@@ -397,7 +380,10 @@ export default function ProfilePageContent({
     );
 
     if (missingTrust.length > 0) {
-      fetchFollowersTrustBatch(missingTrust);
+      const frame = window.requestAnimationFrame(() => {
+        void fetchFollowersTrustBatch(missingTrust);
+      });
+      return () => window.cancelAnimationFrame(frame);
     }
   }, [
     isWotReady,

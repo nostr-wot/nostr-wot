@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { createElement, type ReactNode } from 'react';
 import { ecosystemCopy, isSafeExternalUrl, type ProjectStatus } from '@/lib/ecosystem-projects';
 import { getProjectLogo } from '@/lib/project-logos';
 import { Tooltip, focusRing, iconButton } from '@/components/ui';
@@ -123,7 +123,7 @@ export function projectLinks(project: { website: string; repository: string }, l
 }
 
 export function ExternalIconLink({ url, label, locale }: { url: string; label: string; locale: string }) {
-  const Icon = linkIconFor(url);
+  const icon = createElement(linkIconFor(url), { className: 'size-4' });
   return (
     // The link already carries `label` as its accessible name, so the tooltip
     // only paints the bubble rather than repeating the text to a screen reader.
@@ -133,7 +133,7 @@ export function ExternalIconLink({ url, label, locale }: { url: string; label: s
         url={url}
         className={iconButton}
       >
-        <Icon className="size-4" />
+        {icon}
         <span className="sr-only">{label}</span>
       </ExternalLink>
     </Tooltip>

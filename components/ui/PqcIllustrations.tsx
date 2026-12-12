@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useMediaQuery } from "@/hooks/useBrowserState";
 
 /**
  * Illustrations for the post-quantum pages.
@@ -14,28 +15,17 @@ import { useEffect, useState } from "react";
 
 /** Respect a user who has asked the OS for less motion. */
 function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(mq.matches);
-    const onChange = () => setReduced(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-  return reduced;
+  return useMediaQuery("(prefers-reduced-motion: reduce)");
 }
 
 function useStaged(steps: number, intervalMs: number, enabled: boolean): number {
   const [step, setStep] = useState(0);
   useEffect(() => {
-    if (!enabled) {
-      setStep(steps);
-      return;
-    }
+    if (!enabled) return;
     const timer = setInterval(() => setStep(s => (s + 1) % (steps + 1)), intervalMs);
     return () => clearInterval(timer);
   }, [steps, intervalMs, enabled]);
-  return step;
+  return enabled ? step : steps;
 }
 
 /**

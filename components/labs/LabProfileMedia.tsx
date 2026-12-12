@@ -1,7 +1,22 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {imageURL,type Profile} from './model';
-function usePreview(file?:File){const [url,setURL]=useState<string>();useEffect(()=>{if(!file){setURL(undefined);return}const next=URL.createObjectURL(file);setURL(next);return()=>URL.revokeObjectURL(next)},[file]);return url}
+function usePreview(file?:File){
+ const [preview,setPreview]=useState<{file:File;url:string}>();
+ useEffect(()=>{
+  if(!file)return;
+  let url:string|undefined;
+  const frame=window.requestAnimationFrame(()=>{
+   url=URL.createObjectURL(file);
+   setPreview({file,url});
+  });
+  return()=>{
+   window.cancelAnimationFrame(frame);
+   if(url)URL.revokeObjectURL(url);
+  };
+ },[file]);
+ return preview?.file===file?preview?.url:undefined;
+}
 export default function LabProfileMedia({profile,photo,banner,onPhoto,onBanner,onEdit}:{profile:Profile;photo?:File;banner?:File;onPhoto?:(file?:File)=>void;onBanner?:(file?:File)=>void;onEdit?:()=>void}){
  const photoInput=useRef<HTMLInputElement>(null),bannerInput=useRef<HTMLInputElement>(null);
  const photoPreview=usePreview(photo),bannerPreview=usePreview(banner);
