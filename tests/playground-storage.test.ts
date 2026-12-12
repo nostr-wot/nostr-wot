@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test, beforeEach } from "node:test";
 import { IDBFactory } from "fake-indexeddb";
 import { finalizeEvent, getPublicKey } from "nostr-tools";
-import type { CrawlPool } from "@nostr-wot/graph";
+import type { CrawlPool } from "@nostr-wot/wot/graph";
 import { LocalGraphSource, closeSavedGraph, ExtensionGraphSource } from "../lib/graph/sources";
 import { deleteSavedGraph, discoverSavedGraphs, listSavedGraphs, saveGraphRecord, DATABASE_PREFIX } from "../lib/graph/databases";
 import { connectGraphExtension } from "../lib/graph/extension";

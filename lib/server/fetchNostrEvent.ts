@@ -1,9 +1,9 @@
 import { nip19, type Event } from "nostr-tools";
-import { fetchNote, fetchProfile, findReplyParentId } from "@nostr-wot/data";
+import { fetchNote, fetchProfile, findReplyParentId } from "nostr-wot-sdk/data";
 import { memoizeNote, memoizeProfile } from "./cache";
 
 /**
- * Server-side wrappers around @nostr-wot/data fetchers — both already do
+ * Server-side wrappers around nostr-wot-sdk/data fetchers — both already do
  * first-event-wins relay subscription, NIP-65 outbox routing for kind 0,
  * and use the shared SimplePool. We just adapt the shape to what the SSR
  * page components expect.

@@ -2,7 +2,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {finalizeEvent,generateSecretKey,getPublicKey,nip19,verifyEvent,type Event,type EventTemplate} from 'nostr-tools';
 import {BunkerSigner} from 'nostr-tools/nip46';
-import {Nip46Signer} from 'nostr-connect-sdk/signers';
+import {Nip46Signer} from 'nostr-wot-sdk/signers';
 import {QRCodeSVG} from 'qrcode.react';
 import {Button,Card,Input,TextArea,Modal,AccordionList} from '@/components/ui';
 import AnimatedWotLogo from '@/components/icons/AnimatedWotLogo';

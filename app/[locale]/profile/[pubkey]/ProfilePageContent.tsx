@@ -5,6 +5,7 @@ import { useRouter } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
 import { useWoTContext } from "nostr-wot-sdk/react";
 import { formatPubkey, npubToHex } from "@/lib/graph/transformers";
+import { calculateTrustScore } from "@/lib/graph/colors";
 import NoteCard from "@/components/playground/profile/NoteCard";
 import { Button } from "@/components/ui";
 import {
@@ -112,23 +113,12 @@ export default function ProfilePageContent({
 
       setIsLoadingTrust(true);
       try {
-        // Use getDistanceBatch with includePaths and includeScores
-        const results = await wotRef.current.getDistanceBatch([pubkey], { includePaths: true, includeScores: true });
-        console.log("[ProfilePageContent] SDK getDistanceBatch response for profile:", JSON.stringify(results, null, 2));
+        const results = await wotRef.current.getDistanceBatch([pubkey], { includePaths: true });
         const result = results[pubkey];
 
-        // Expecting { hops, paths, score } | null from SDK
-        const trustData: TrustData = result !== null && result !== undefined
-          ? {
-              distance: (result as { hops: number; paths: number; score: number }).hops,
-              paths: (result as { hops: number; paths: number; score: number }).paths,
-              score: (result as { hops: number; paths: number; score: number }).score,
-            }
-          : {
-              distance: null,
-              paths: null,
-              score: null,
-            };
+        const trustData: TrustData = result
+          ? { distance: result.hops, paths: result.paths, score: calculateTrustScore(result.hops, result.paths) }
+          : { distance: null, paths: null, score: null };
 
         // Cache the result
         cacheTrust(pubkey, trustData);
@@ -191,23 +181,14 @@ export default function ProfilePageContent({
       const batch = pubkeysNeedingFetch.slice(i, i + BATCH_SIZE);
 
       try {
-        const results = await wotRef.current.getDistanceBatch(batch, { includePaths: true, includeScores: true });
-        console.log(`[ProfilePageContent] SDK getDistanceBatch batch ${i / BATCH_SIZE} response (first 3):`,
-          JSON.stringify(Object.fromEntries(Object.entries(results).slice(0, 3)), null, 2));
+        const results = await wotRef.current.getDistanceBatch(batch, { includePaths: true });
 
         const batchTrust = new Map<string, TrustInfo>();
         for (const pk of batch) {
           const result = results[pk];
-          let distance: number | null = null;
-          let paths: number | null = null;
-          let score: number | null = null;
-
-          if (result !== null && result !== undefined) {
-            const resultData = result as { hops: number; paths: number; score: number };
-            distance = resultData.hops;
-            paths = resultData.paths;
-            score = resultData.score;
-          }
+          const distance = result?.hops ?? null;
+          const paths = result?.paths ?? null;
+          const score = result ? calculateTrustScore(result.hops, result.paths) : null;
 
           const trust: TrustInfo = {
             distance,

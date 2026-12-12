@@ -226,12 +226,11 @@ export default function NoteThreadContent({
     let cancelled = false;
     (async () => {
       try {
-        const res = await wot.getDistanceBatch(missing, { includeScores: false });
+        const res = await wot.getDistanceBatch(missing);
         if (cancelled) return;
         const next: Record<string, number | null> = {};
         for (const p of missing) {
-          const r = res[p] as { hops: number } | null | undefined;
-          next[p] = r && typeof r.hops === "number" ? r.hops : null;
+          next[p] = res[p] ?? null;
         }
         setTrustByPubkey((prev) => ({ ...prev, ...next }));
       } catch {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef } from "react";
-import { useWoTContext } from "nostr-wot-sdk/react";
+import { fetchFollows as fetchSdkFollows } from "nostr-wot-sdk/data";
 import { NodeProfile, NostrNote } from "@/lib/graph/types";
 import {
   getCachedProfile,
@@ -39,8 +39,6 @@ interface UseUserProfileResult {
  * Uses SDK for follows, relays for profile and notes
  */
 export function useUserProfile(): UseUserProfileResult {
-  const { wot } = useWoTContext();
-
   const [profile, setProfile] = useState<NodeProfile | null>(null);
   const [follows, setFollows] = useState<string[]>([]);
   const [followProfiles, setFollowProfiles] = useState<Map<string, NodeProfile>>(
@@ -54,8 +52,6 @@ export function useUserProfile(): UseUserProfileResult {
 
   const currentPubkeyRef = useRef<string | null>(null);
   const oldestNoteTimestampRef = useRef<number | null>(null);
-  const wotRef = useRef(wot);
-  wotRef.current = wot;
 
   /**
    * Fetch profile (kind 0) - checks cache first
@@ -222,23 +218,11 @@ export function useUserProfile(): UseUserProfileResult {
    * Fetch follows - tries SDK first, falls back to relays
    */
   const fetchFollows = useCallback(async (pubkey: string): Promise<string[]> => {
-    // Capture WoT instance to avoid race conditions
-    const wotInstance = wotRef.current;
-
-    // Try SDK first if available
-    if (wotInstance) {
-      try {
-        console.log("[useUserProfile] Fetching follows via SDK...");
-        const follows = await wotInstance.getFollows(pubkey);
-        if (follows && follows.length > 0) {
-          console.log("[useUserProfile] Got", follows.length, "follows from SDK");
-          return follows;
-        }
-      } catch (err) {
-        console.warn("[useUserProfile] SDK getFollows failed, falling back to relays:", err);
-      }
-    } else {
-      console.log("[useUserProfile] SDK not ready, fetching follows from relays...");
+    try {
+      const entry = await fetchSdkFollows(pubkey);
+      if (entry?.follows.length) return entry.follows;
+    } catch (err) {
+      console.warn("[useUserProfile] SDK follows fetch failed, falling back to relays:", err);
     }
 
     // Fall back to relay fetching

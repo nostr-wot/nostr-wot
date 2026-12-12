@@ -10,7 +10,7 @@ import { formatPubkey } from "@/lib/graph/transformers";
 import { isPubkey } from "@/lib/graph/oracle";
 import { LocalGraphSource, ExtensionGraphSource, type GraphSource } from "@/lib/graph/sources";
 import type { GraphExtension } from "@/lib/graph/extension";
-import type { CrawlProgress } from "@nostr-wot/graph";
+import type { CrawlProgress } from "@nostr-wot/wot/graph";
 import type { NodeProfile } from "@/lib/graph/types";
 
 const RELAYS = ["wss://purplepag.es", "wss://relay.damus.io", "wss://nos.lol"];
