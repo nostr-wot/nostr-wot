@@ -232,72 +232,6 @@ export function useUserProfile(): UseUserProfileResult {
   }, [fetchFollowsFromRelays]);
 
   /**
-   * Fetch all user data - streams progressively as data arrives
-   */
-  const fetchUserData = useCallback(
-    async (pubkey: string) => {
-      // Reset state
-      setIsLoading(true);
-      setError(null);
-      setProfile(null);
-      setFollows([]);
-      setFollowProfiles(new Map());
-      setNotes([]);
-      setHasMoreNotes(true);
-      currentPubkeyRef.current = pubkey;
-      oldestNoteTimestampRef.current = null;
-
-      // Track completion for loading state
-      let profileDone = false;
-      let followsDone = false;
-      let notesDone = false;
-
-      const checkAllDone = () => {
-        if (profileDone && followsDone && notesDone) {
-          setIsLoading(false);
-        }
-      };
-
-      // Fetch profile - show immediately when received
-      fetchProfile(pubkey).then((fetchedProfile) => {
-        profileDone = true;
-        setProfile(
-          fetchedProfile || {
-            pubkey,
-            name: undefined,
-            displayName: undefined,
-            picture: undefined,
-            about: undefined,
-            nip05: undefined,
-          }
-        );
-        checkAllDone();
-      });
-
-      // Fetch follows - show immediately and start loading profiles
-      fetchFollows(pubkey).then((fetchedFollows) => {
-        followsDone = true;
-        setFollows(fetchedFollows);
-        checkAllDone();
-
-        // Start streaming follow profiles (don't wait)
-        if (fetchedFollows.length > 0) {
-          streamFollowProfiles(fetchedFollows.slice(0, 100));
-        }
-      });
-
-      // Fetch notes - stream as they arrive
-      fetchNotesStreaming(pubkey);
-      // Mark notes as done after timeout (streaming continues)
-      setTimeout(() => {
-        notesDone = true;
-        checkAllDone();
-      }, RELAY_TIMEOUT);
-    },
-    [fetchProfile, fetchFollows]
-  );
-
-  /**
    * Stream notes as they arrive from relays
    */
   const fetchNotesStreaming = useCallback((pubkey: string, until?: number) => {
@@ -466,6 +400,72 @@ export function useUserProfile(): UseUserProfileResult {
       }
     }
   }, []);
+
+  /**
+   * Fetch all user data - streams progressively as data arrives
+   */
+  const fetchUserData = useCallback(
+    async (pubkey: string) => {
+      // Reset state
+      setIsLoading(true);
+      setError(null);
+      setProfile(null);
+      setFollows([]);
+      setFollowProfiles(new Map());
+      setNotes([]);
+      setHasMoreNotes(true);
+      currentPubkeyRef.current = pubkey;
+      oldestNoteTimestampRef.current = null;
+
+      // Track completion for loading state
+      let profileDone = false;
+      let followsDone = false;
+      let notesDone = false;
+
+      const checkAllDone = () => {
+        if (profileDone && followsDone && notesDone) {
+          setIsLoading(false);
+        }
+      };
+
+      // Fetch profile - show immediately when received
+      fetchProfile(pubkey).then((fetchedProfile) => {
+        profileDone = true;
+        setProfile(
+          fetchedProfile || {
+            pubkey,
+            name: undefined,
+            displayName: undefined,
+            picture: undefined,
+            about: undefined,
+            nip05: undefined,
+          }
+        );
+        checkAllDone();
+      });
+
+      // Fetch follows - show immediately and start loading profiles
+      fetchFollows(pubkey).then((fetchedFollows) => {
+        followsDone = true;
+        setFollows(fetchedFollows);
+        checkAllDone();
+
+        // Start streaming follow profiles (don't wait)
+        if (fetchedFollows.length > 0) {
+          streamFollowProfiles(fetchedFollows.slice(0, 100));
+        }
+      });
+
+      // Fetch notes - stream as they arrive
+      fetchNotesStreaming(pubkey);
+      // Mark notes as done after timeout (streaming continues)
+      setTimeout(() => {
+        notesDone = true;
+        checkAllDone();
+      }, RELAY_TIMEOUT);
+    },
+    [fetchProfile, fetchFollows, fetchNotesStreaming, streamFollowProfiles]
+  );
 
   /**
    * Load more notes - streams progressively

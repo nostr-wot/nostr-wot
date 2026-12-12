@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useEffect, useState, useMemo } from "react";
+import { useCallback, useRef, useEffect, useLayoutEffect, useState, useMemo } from "react";
 import { forceCollide, forceRadial, forceX, forceY } from "d3-force-3d";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
@@ -72,19 +72,6 @@ export default function GraphCanvas({ width, height }: GraphCanvasProps) {
       })
       .slice(0, MAX_VISIBLE_LINKS);
 
-    // Restore previously simulated positions as hints (x/y only, never fx/fy).
-    // Pinning with fx/fy causes new expanded nodes to mix into already-settled
-    // groups because there's no room to move. Let the radial force keep structure.
-    nodes.forEach((node) => {
-      const prev = prevNodePositions.current.get(node.id);
-      if (prev) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (node as any).x = prev.x;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (node as any).y = prev.y;
-      }
-    });
-
     // Pre-compute positions for large graphs (radial layout by distance)
     if (useStaticLayout) {
       const nodesByDistance = new Map<number, GraphNode[]>();
@@ -113,6 +100,21 @@ export default function GraphCanvas({ width, height }: GraphCanvasProps) {
 
     return { nodes, links };
   }, [filteredData, useStaticLayout]);
+
+  useLayoutEffect(() => {
+    // Restore previously simulated positions as hints (x/y only, never fx/fy).
+    // Pinning with fx/fy causes new expanded nodes to mix into already-settled
+    // groups because there's no room to move. Let the radial force keep structure.
+    visibleData.nodes.forEach((node) => {
+      const prev = prevNodePositions.current.get(node.id);
+      if (prev) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (node as any).x = prev.x;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (node as any).y = prev.y;
+      }
+    });
+  }, [visibleData.nodes]);
 
   // Pre-compute colors for performance - use calculated trustScore directly
   const nodeColors = useMemo(() => {

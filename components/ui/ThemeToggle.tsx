@@ -2,18 +2,14 @@
 
 import { useTranslations } from "next-intl";
 
-import { useEffect, useState } from "react";
+import { useIsClient } from "@/hooks/useBrowserState";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { SunIcon, MoonIcon } from "@/components/icons";
 
 export function ThemeToggle() {
   const u = useTranslations("ui");
   const { resolvedTheme, setTheme, theme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useIsClient();
 
   const toggleTheme = () => {
     // Cycle through: system -> light -> dark -> system

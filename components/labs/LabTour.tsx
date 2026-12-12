@@ -1,13 +1,15 @@
 'use client';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {useIsClient} from "@/hooks/useBrowserState";
 import {createPortal} from 'react-dom';
 import {Button,Card} from '@/components/ui';
 export type TourStop={target:string;title:string;description:string};
 type Box={top:number;left:number;width:number;height:number};
 export default function LabTour({stops,index,onIndex,onClose}:{stops:TourStop[];index:number;onIndex:(n:number)=>void;onClose:()=>void}){
- const panel=useRef<HTMLDivElement>(null),[box,setBox]=useState<Box>(),[position,setPosition]=useState({top:0,left:0}),[ready,setReady]=useState(false);
+ const panel=useRef<HTMLDivElement>(null),[box,setBox]=useState<Box>(),[position,setPosition]=useState({top:0,left:0});
+ const ready=useIsClient();
  const stop=stops[Math.min(index,stops.length-1)];
- useEffect(()=>{const previous=document.activeElement as HTMLElement|null;const overflow=document.body.style.overflow;document.body.style.overflow='hidden';setReady(true);return()=>{document.body.style.overflow=overflow;if(previous?.isConnected)previous.focus()}},[]);
+ useEffect(()=>{const previous=document.activeElement as HTMLElement|null;const overflow=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=overflow;if(previous?.isConnected)previous.focus()}},[]);
  useLayoutEffect(()=>{if(!ready)return;document.querySelector<HTMLElement>(stop.target)?.scrollIntoView({block:'nearest',behavior:'instant'});const update=()=>{const target=document.querySelector<HTMLElement>(stop.target);if(!target){setBox(undefined);return}const r=target.getBoundingClientRect(),pad=5,w=window.innerWidth,h=window.innerHeight;const b={left:Math.max(8,r.left-pad),top:Math.max(8,r.top-pad),width:Math.min(w-16,r.width+pad*2),height:Math.min(h-16,r.height+pad*2)};setBox(b);const p=panel.current?.getBoundingClientRect(),pw=p?.width||320,ph=p?.height||240,gap=16;let left=b.left,top=b.top+b.height+gap;if(w>=768&&b.left+b.width+gap+pw<=w-12){left=b.left+b.width+gap;top=b.top+(b.height-ph)/2}else if(w>=768&&b.left-gap-pw>=12){left=b.left-gap-pw;top=b.top+(b.height-ph)/2}else if(top+ph>h-12){top=b.top-gap-ph}setPosition({left:Math.max(12,Math.min(w-pw-12,left)),top:Math.max(12,Math.min(h-ph-12,top))})};update();const observer=new ResizeObserver(update);observer.observe(document.documentElement);if(panel.current)observer.observe(panel.current);const target=document.querySelector(stop.target);if(target)observer.observe(target);window.addEventListener('resize',update);window.addEventListener('scroll',update,true);const frame=requestAnimationFrame(update);panel.current?.focus();return()=>{observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener('resize',update);window.removeEventListener('scroll',update,true)}},[ready,stop]);
  if(!ready)return null;
  return createPortal(<div className="lab-tour-layer" onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();onClose()}if(e.key==='Tab'){const buttons=panel.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');if(!buttons?.length)return;const first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&(document.activeElement===first||document.activeElement===panel.current)){e.preventDefault();last.focus()}else if(!e.shiftKey&&(document.activeElement===last||document.activeElement===panel.current)){e.preventDefault();first.focus()}}}}>

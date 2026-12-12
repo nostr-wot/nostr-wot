@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useEffect, useState, useMemo } from "react";
+import { useCallback, useRef, useEffect, useLayoutEffect, useState, useMemo } from "react";
 import { forceCollide, forceRadial, forceX, forceY } from "d3-force-3d";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
@@ -66,8 +66,12 @@ export default function GraphCanvas3D({ width, height }: GraphCanvas3DProps) {
       })
       .slice(0, MAX_VISIBLE_LINKS_3D);
 
+    return { nodes, links };
+  }, [filteredData]);
+
+  useLayoutEffect(() => {
     // Restore previously simulated positions as hints
-    nodes.forEach((node) => {
+    visibleData.nodes.forEach((node) => {
       const prev = prevNodePositions.current.get(node.id);
       if (prev) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -78,9 +82,7 @@ export default function GraphCanvas3D({ width, height }: GraphCanvas3DProps) {
         (node as any).z = prev.z;
       }
     });
-
-    return { nodes, links };
-  }, [filteredData]);
+  }, [visibleData.nodes]);
 
   // Pre-compute colors - use calculated trustScore directly
   const nodeColors = useMemo(() => {

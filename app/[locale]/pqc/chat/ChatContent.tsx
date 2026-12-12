@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { Badge, Button, Input, Section } from "@/components/ui";
 import {
@@ -36,6 +36,21 @@ import {
   watchExtensionInbox,
   type ExtensionIdentity,
 } from "@/lib/client/pqExtension";
+
+// The extension can inject its API after hydration.
+function subscribeExtension(notify: () => void) {
+  if (hasExtension()) return () => {};
+  const timer = window.setInterval(() => {
+    if (!hasExtension()) return;
+    window.clearInterval(timer);
+    notify();
+  }, 1000);
+  const stop = window.setTimeout(() => window.clearInterval(timer), 10_000);
+  return () => {
+    window.clearInterval(timer);
+    window.clearTimeout(stop);
+  };
+}
 
 /** How long a published message may stay unseen before we stop implying it is in flight. */
 const STALL_AFTER_MS = 30_000;
@@ -295,13 +310,13 @@ function RelayActivityStrip({
   onOpen: () => void;
   t: ReturnType<typeof useTranslations>;
 }) {
-  const [syncing, setSyncing] = useState(false);
+  const [settledActivity, setSettledActivity] = useState<RelayActivity["last"]>(null);
+  const syncing = activity.last !== null && activity.last !== settledActivity;
 
   // A flash on each arrival, so an event that lands while you are reading is not missed.
   useEffect(() => {
     if (!activity.last) return;
-    setSyncing(true);
-    const timer = setTimeout(() => setSyncing(false), 1400);
+    const timer = setTimeout(() => setSettledActivity(activity.last), 1400);
     return () => clearTimeout(timer);
   }, [activity.last]);
 
@@ -409,7 +424,7 @@ export default function ChatContent() {
   >("generating");
 
   const [extension, setExtension] = useState<ExtensionIdentity | null>(null);
-  const [extensionAvailable, setExtensionAvailable] = useState(false);
+  const extensionAvailable = useSyncExternalStore(subscribeExtension, hasExtension, () => false);
   const [extensionError, setExtensionError] = useState("");
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -449,19 +464,6 @@ export default function ChatContent() {
 
   const addTrace = useCallback((entry: Omit<TraceEntry, "id" | "at">) => {
     setTrace(prev => [{ ...entry, id: nextId(), at: Date.now() }, ...prev].slice(0, 120));
-  }, []);
-
-  // Relays are not an archive, so the history is kept here too. Restored before the
-  // first trace is added, and written back whenever it grows.
-  useEffect(() => {
-    const saved = readEventLog();
-    if (!saved.length) return;
-    // Deduped by id: React runs this effect twice in development, and appending blindly
-    // would double the log, collide list keys, and then write the doubled copy back.
-    setTrace(prev => {
-      const seen = new Set(prev.map(e => e.id));
-      return [...prev, ...saved.filter(e => !seen.has(e.id))];
-    });
   }, []);
 
   // Debounced: a single send produces three or four entries, and each write serialises
@@ -545,27 +547,40 @@ export default function ChatContent() {
    * visit and every crawler. It takes a deliberate click instead.
    */
   useEffect(() => {
-    const saved = readSession();
-    const a = saved ? identityFromMnemonic(t("alice"), saved.alice) : createIdentity(t("alice"));
-    const b = saved ? identityFromMnemonic(t("bob"), saved.bob) : createIdentity(t("bob"));
+    // Load the saved history before adding this visit's entries. Deferring the
+    // browser work also lets a canceled mount skip key derivation altogether.
+    const restore = window.requestAnimationFrame(() => {
+      const savedTrace = readEventLog();
+      if (savedTrace.length) {
+        setTrace(prev => {
+          const seen = new Set(prev.map(entry => entry.id));
+          return [...prev, ...savedTrace.filter(entry => !seen.has(entry.id))];
+        });
+      }
+      const saved = readSession();
+      const a = saved ? identityFromMnemonic(t("alice"), saved.alice) : createIdentity(t("alice"));
+      const b = saved ? identityFromMnemonic(t("bob"), saved.bob) : createIdentity(t("bob"));
 
-    namesRef.current.set(a.pubkey, a.label);
-    namesRef.current.set(b.pubkey, b.label);
-    reservePalettes([a.pubkey, b.pubkey]); // Alice first, Bob second, always
-    setAlice(a);
-    setBob(b);
-    addTrace({
-      from: "—",
-      kind: "info",
-      label: t("trace.identitiesCreated"),
-      detail: t("trace.identitiesDetail"),
+      namesRef.current.set(a.pubkey, a.label);
+      namesRef.current.set(b.pubkey, b.label);
+      reservePalettes([a.pubkey, b.pubkey]); // Alice first, Bob second, always
+      setAlice(a);
+      setBob(b);
+      addTrace({
+        from: "—",
+        kind: "info",
+        label: t("trace.identitiesCreated"),
+        detail: t("trace.identitiesDetail"),
+      });
+
+      if (saved?.published) {
+        void begin(a, b, true); // already on the relays; just find the keys again
+      } else {
+        setPhase("idle");
+      }
     });
-
-    if (saved?.published) {
-      void begin(a, b, true); // already on the relays; just find the keys again
-    } else {
-      setPhase("idle");
-    }
+    return () => window.cancelAnimationFrame(restore);
+    // Initialize this chat once. Later navigations use the active identities.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -578,26 +593,6 @@ export default function ChatContent() {
       stopB();
     };
   }, [alice, bob, addTrace, nameFor, receive]);
-
-  // Extensions inject `window.nostr` at their own pace, sometimes after hydration, so a
-  // single check on mount would show "not found" for the life of the page.
-  useEffect(() => {
-    if (hasExtension()) {
-      setExtensionAvailable(true);
-      return;
-    }
-    const timer = setInterval(() => {
-      if (hasExtension()) {
-        setExtensionAvailable(true);
-        clearInterval(timer);
-      }
-    }, 1000);
-    const stop = setTimeout(() => clearInterval(timer), 10_000);
-    return () => {
-      clearInterval(timer);
-      clearTimeout(stop);
-    };
-  }, []);
 
   useEffect(() => {
     if (!extension) return;

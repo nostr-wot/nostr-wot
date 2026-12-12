@@ -1,7 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
+
+import { useIsClient, useMediaQuery } from "@/hooks/useBrowserState";
 
 type Theme = "system" | "light" | "dark";
 
@@ -21,55 +23,44 @@ export function useTheme() {
   return context;
 }
 
-function getSystemTheme(): "light" | "dark" {
-  if (typeof window === "undefined") return "light";
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+const readServerPreference = () => null;
+
+function readPreference(): Theme | null {
+  try {
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
+    if (savedTheme === "system" && localStorage.getItem("theme-manual") === "true") return savedTheme;
+  } catch {}
+  return null;
+}
+
+function subscribeToPreference(notify: () => void) {
+  window.addEventListener("storage", notify);
+  return () => window.removeEventListener("storage", notify);
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [preference, setPreference] = useState<Theme | null>(null);
+  const saved = useSyncExternalStore(subscribeToPreference, readPreference, readServerPreference);
   const pathname = usePathname();
-  const theme: Theme = preference ?? (/(^|\/)labs(\/|$)/.test(pathname) ? "dark" : "system");
+  const theme: Theme = preference ?? saved ?? (/(^|\/)labs(\/|$)/.test(pathname) ? "dark" : "system");
+  const mounted = useIsClient();
+  const prefersDark = useMediaQuery("(prefers-color-scheme: dark)");
+  const resolvedTheme = mounted && (theme === "dark" || (theme === "system" && prefersDark))
+    ? "dark"
+    : "light";
+
   const setTheme = (value: Theme) => {
     setPreference(value);
     try { localStorage.setItem("theme", value); localStorage.setItem("theme-manual", "true"); } catch {}
   };
-  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
-  const [mounted, setMounted] = useState(false);
 
-  // Load saved theme from localStorage on mount
-  useEffect(() => {
-    try {
-      const savedTheme = localStorage.getItem("theme") as Theme | null;
-      if (savedTheme && ["system", "light", "dark"].includes(savedTheme) &&
-        (savedTheme !== "system" || localStorage.getItem("theme-manual") === "true")) setPreference(savedTheme);
-    } catch {}
-    setMounted(true);
-  }, []);
-
-  // Update resolved theme and apply class to document
   useEffect(() => {
     if (!mounted) return;
-
-    const updateResolvedTheme = () => {
-      const resolved = theme === "system" ? getSystemTheme() : theme;
-      setResolvedTheme(resolved);
-
-      const root = document.documentElement;
-      root.classList.remove("light", "dark");
-      root.classList.add(resolved);
-    };
-
-    updateResolvedTheme();
-
-    // Listen for system theme changes when in system mode
-    if (theme === "system") {
-      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-      const handleChange = () => updateResolvedTheme();
-      mediaQuery.addEventListener("change", handleChange);
-      return () => mediaQuery.removeEventListener("change", handleChange);
-    }
-  }, [theme, mounted]);
+    const root = document.documentElement;
+    root.classList.remove("light", "dark");
+    root.classList.add(resolvedTheme);
+  }, [resolvedTheme, mounted]);
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, resolvedTheme }}>

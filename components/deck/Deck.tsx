@@ -1,11 +1,12 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import HeroAnimation from "@/components/HeroAnimation";
 import AnimatedWotLogo from "@/components/icons/AnimatedWotLogo";
 import { CTAIllustration } from "@/components/icons/CTAIllustration";
 import { locales, localeNames, type Locale } from "@/i18n/config";
 import type { Slide, Resource, DeckMessages } from "./types";
 import Tour from "./Tour";
+import { useIsClient } from "@/hooks/useBrowserState";
 function Arrow({ back = false }: { back?: boolean }) {
   return (
     <svg
@@ -99,6 +100,23 @@ function Art({
     />
   );
 }
+function subscribeHash(notify: () => void) {
+  window.addEventListener("hashchange", notify);
+  return () => window.removeEventListener("hashchange", notify);
+}
+
+function readHash() {
+  return location.hash;
+}
+
+function shouldShowTour() {
+  try {
+    return localStorage.getItem("nostr-guide-tour-v1") !== "seen";
+  } catch {
+    return true;
+  }
+}
+
 export default function Deck({
   locale,
   slides,
@@ -110,9 +128,12 @@ export default function Deck({
   ui: DeckMessages["ui"];
   resources: Resource[];
 }) {
-  const [index, setIndex] = useState(0),
-    [modal, setModal] = useState<"info" | "index" | null>(null),
-    [tour, setTour] = useState(false);
+  const hash = useSyncExternalStore(subscribeHash, readHash, () => "");
+  const index = Math.max(0, Math.min(slides.length - 1, Math.floor(Number(hash.slice(1)) || 1) - 1));
+  const [modal, setModal] = useState<"info" | "index" | null>(null);
+  const [tourChoice, setTour] = useState<boolean>();
+  const client = useIsClient();
+  const tour = tourChoice ?? (client && shouldShowTour());
   const dialog = useRef<HTMLDialogElement>(null),
     info = useRef<HTMLButtonElement>(null),
     menu = useRef<HTMLButtonElement>(null),
@@ -134,28 +155,12 @@ export default function Deck({
     } catch {}
   }
   useEffect(() => {
-    const read = () =>
-      Math.max(
-        0,
-        Math.min(
-          slides.length - 1,
-          Math.floor(Number(location.hash.slice(1)) || 1) - 1,
-        ),
-      );
-    const hash = () => {
-      setIndex(read());
+    const closeOnNavigation = () => {
       setModal(null);
       dialog.current?.close();
     };
-    hash();
-    try {
-      setTour(localStorage.getItem("nostr-guide-tour-v1") !== "seen");
-    } catch {
-      setTour(true);
-    }
-    window.addEventListener("hashchange", hash);
-    return () => window.removeEventListener("hashchange", hash);
-  }, [slides.length]);
+    return subscribeHash(closeOnNavigation);
+  }, []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (

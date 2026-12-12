@@ -12,38 +12,22 @@ import { Badge } from "@/components/ui";
 type SortField = "trust" | "distance" | "name";
 type SortDirection = "asc" | "desc";
 
-export default function ListView() {
-  const u = useTranslations("ui");
-  const t = useTranslations("playground");
-  const { filteredData, getProfile } = useGraph();
-  const { select } = useNodeSelection();
-
-  const [sortField, setSortField] = useState<SortField>("trust");
-  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
-
-  const sortedNodes = useMemo(() => {
-    const sorted = sortNodes(filteredData.nodes, sortField);
-    return sortDirection === "desc" ? sorted : sorted.reverse();
-  }, [filteredData.nodes, sortField, sortDirection]);
-
-  const handleSort = (field: SortField) => {
-    if (sortField === field) {
-      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
-    } else {
-      setSortField(field);
-      setSortDirection("desc");
-    }
-  };
-
-  const SortHeader = ({
-    field,
-    children,
-  }: {
-    field: SortField;
-    children: React.ReactNode;
-  }) => (
+function SortHeader({
+  field,
+  children,
+  sortField,
+  sortDirection,
+  onSort,
+}: {
+  field: SortField;
+  children: React.ReactNode;
+  sortField: SortField;
+  sortDirection: SortDirection;
+  onSort: (field: SortField) => void;
+}) {
+  return (
     <button
-      onClick={() => handleSort(field)}
+      onClick={() => onSort(field)}
       className="flex items-center gap-1 text-left font-medium text-gray-400 hover:text-white transition-colors"
     >
       {children}
@@ -67,6 +51,30 @@ export default function ListView() {
       )}
     </button>
   );
+}
+
+export default function ListView() {
+  const u = useTranslations("ui");
+  const t = useTranslations("playground");
+  const { filteredData, getProfile } = useGraph();
+  const { select } = useNodeSelection();
+
+  const [sortField, setSortField] = useState<SortField>("trust");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
+
+  const sortedNodes = useMemo(() => {
+    const sorted = sortNodes(filteredData.nodes, sortField);
+    return sortDirection === "desc" ? sorted : sorted.reverse();
+  }, [filteredData.nodes, sortField, sortDirection]);
+
+  const handleSort = (field: SortField) => {
+    if (sortField === field) {
+      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
+    } else {
+      setSortField(field);
+      setSortDirection("desc");
+    }
+  };
 
   return (
     <div className="h-full overflow-auto bg-gray-50 dark:bg-gray-900">
@@ -74,13 +82,13 @@ export default function ListView() {
         <thead className="sticky top-0 bg-gray-100 dark:bg-gray-800 z-10">
           <tr className="text-sm">
             <th className="px-4 py-3 text-left">
-              <SortHeader field="name">{t("graph.colName")}</SortHeader>
+              <SortHeader onSort={handleSort} sortField={sortField} sortDirection={sortDirection} field="name">{t("graph.colName")}</SortHeader>
             </th>
             <th className="px-4 py-3 text-left">
-              <SortHeader field="trust">{t("graph.colTrust")}</SortHeader>
+              <SortHeader onSort={handleSort} sortField={sortField} sortDirection={sortDirection} field="trust">{t("graph.colTrust")}</SortHeader>
             </th>
             <th className="px-4 py-3 text-left">
-              <SortHeader field="distance">{t("graph.colDistance")}</SortHeader>
+              <SortHeader onSort={handleSort} sortField={sortField} sortDirection={sortDirection} field="distance">{t("graph.colDistance")}</SortHeader>
             </th>
             <th className="px-4 py-3 text-left text-gray-400">
               {t("graph.colPaths")}

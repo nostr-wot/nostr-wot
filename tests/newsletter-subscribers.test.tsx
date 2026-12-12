@@ -6,7 +6,7 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { NextRequest } from 'next/server';
-import { createElement } from 'react';
+import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
 import { NewsletterForm } from '../components/ui/NewsletterForm';
@@ -139,10 +139,12 @@ test('newsletter persistence, validation and delivery boundaries', async (t) => 
         de: ['E-Mail-Adresse', 'bevorzugte Sprache'],
       };
       for (const locale of locales) {
-        const html = renderToStaticMarkup(createElement(NextIntlClientProvider, {
-          locale, timeZone: 'UTC', messages: { home: { newsletter: { placeholder: 'Email', subscribe: 'Subscribe', subscribing: 'Saving', success: 'Saved' } } },
-          children: createElement(NewsletterForm),
-        }));
+        const messages = { home: { newsletter: { placeholder: 'Email', subscribe: 'Subscribe', subscribing: 'Saving', success: 'Saved' } } };
+        const html = renderToStaticMarkup(
+          <NextIntlClientProvider locale={locale} timeZone="UTC" messages={messages}>
+            <NewsletterForm />
+          </NextIntlClientProvider>,
+        );
         for (const phrase of expected[locale]) assert.ok(html.includes(phrase), `${locale}: ${phrase}`);
         assert.ok(html.includes('newsletter-storage'));
       }

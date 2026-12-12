@@ -1,17 +1,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createElement } from 'react';
+import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { NextIntlClientProvider } from 'next-intl';
 import ReadingTime from '../components/ui/ReadingTime';
 
 function render(locale: string, value: string) {
   const ui = JSON.parse(readFileSync(new URL(`../messages/${locale}/ui.json`, import.meta.url), 'utf8'));
-  return renderToStaticMarkup(createElement(NextIntlClientProvider, {
-    locale, messages: { ui }, timeZone: 'UTC',
-    children: createElement(ReadingTime, { value }),
-  }));
+  return renderToStaticMarkup(
+    <NextIntlClientProvider locale={locale} messages={{ ui }} timeZone="UTC">
+      <ReadingTime value={value} />
+    </NextIntlClientProvider>,
+  );
 }
 
 test('cached reading-time estimates display in every supported locale', () => {

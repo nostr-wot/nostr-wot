@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/routing";
 import { useState, useEffect, useCallback, Fragment, type ReactNode } from "react";
 import {
   AnimatedWotLogo,
@@ -338,7 +339,7 @@ export default function PitchContent() {
           </h2>
           <div className="pitch-divider" />
           <p>{t("slide14.description")}</p>
-          <Feat><a href="/docs" className="pitch-link pitch-link-inline">{t("slide14.feat1")}</a></Feat>
+          <Feat><Link href="/docs" className="pitch-link pitch-link-inline">{t("slide14.feat1")}</Link></Feat>
           <Feat>{t("slide14.feat2")}</Feat>
           <Feat>{t("slide14.feat3")}</Feat>
         </SolutionSlide>
