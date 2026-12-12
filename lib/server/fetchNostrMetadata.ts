@@ -1,4 +1,4 @@
-import { fetchProfile, fetchFollows, relaysForAuthor } from "@nostr-wot/data";
+import { fetchProfile, fetchFollows, relaysForAuthor } from "nostr-wot-sdk/data";
 import { npubToHex } from "@/lib/graph/transformers";
 import { memoizeProfile } from "./cache";
 
@@ -17,7 +17,7 @@ export type ServerProfileMetadata = {
 };
 
 /**
- * Server-side profile metadata fetch. Uses @nostr-wot/data which routes
+ * Server-side profile metadata fetch. Uses nostr-wot-sdk/data which routes
  * through the NIP-65 outbox model and resolves on the first relay
  * response (sub-second cold loads). Concurrent with follow-count.
  */

@@ -1,5 +1,5 @@
 import { verifyEvent, type Event, type SimplePool } from "nostr-tools";
-import type { CrawlPool } from "@nostr-wot/graph";
+import type { CrawlPool } from "@nostr-wot/wot/graph";
 import { isPubkey } from "./oracle";
 export const DISCOVERY_RELAYS = ["wss://purplepag.es", "wss://relay.damus.io", "wss://nos.lol"];
 export const GRAPH_RELAYS = ["wss://purplepag.es", "wss://relay.damus.io", "wss://nos.lol", "wss://relay.primal.net"];

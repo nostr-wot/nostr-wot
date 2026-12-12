@@ -1,4 +1,4 @@
-import { GraphStorage, LocalGraph, GraphCrawler, calculateScore, type CrawlPool, type CrawlProgress } from "@nostr-wot/graph";
+import { GraphStorage, LocalGraph, GraphCrawler, calculateScore, type CrawlPool, type CrawlProgress } from "@nostr-wot/wot/graph";
 import { SimplePool, verifyEvent, type Event } from "nostr-tools";
 import { isPubkey, type OracleDistance } from "./oracle";
 import { namespaceFor, registerGraph, saveGraphRecord, withDatabaseLock, type SavedGraph } from "./databases";
