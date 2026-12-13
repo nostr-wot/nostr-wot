@@ -36,7 +36,7 @@ jobs:
           printf '\nNEXT_PUBLIC_BASE_URL=https://nostrwot.com\nSITE_BASE_URL=https://nostrwot.com\n' >> .env
 
       - name: Upload production files via SCP
-        uses: appleboy/scp-action@v0.1.4
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
         with:
           host: ${{ secrets.SSH_HOST_PROD }}
           username: ${{ secrets.SSH_USER_PROD }}
@@ -46,7 +46,7 @@ jobs:
           overwrite: true
 
       - name: Activate the healthy release via SSH
-        uses: appleboy/ssh-action@v1.0.0
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         with:
           host: ${{ secrets.SSH_HOST_PROD }}
           username: ${{ secrets.SSH_USER_PROD }}
