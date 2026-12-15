@@ -1,0 +1,58 @@
+---
+title: "NIP-82 gives software releases a relay-native data model"
+description: "The merged draft defines relay-queryable events for applications, releases, executable assets, curation, certificate proofs and software catalogs."
+excerpt: "NIP-82 separates an application from its releases and downloadable assets, making hashes, platforms and versions queryable without turning a catalog into a trust guarantee."
+date: "2026-12-13"
+publishedAt: "2026-12-15"
+backfilled: false
+type: "story"
+tags: ["Nostr","Protocol","Software Distribution","Security","Ecosystem"]
+featuredImage: "/images/news/nip-82-gives-software-releases-a-relay-native-data-model.svg"
+translationKey: "nip-82-gives-software-releases-a-relay-native-data-model"
+sources:
+  - title: "NIP-82: Software Applications"
+    url: "https://github.com/nostr-protocol/nips/blob/8efedb126340e6e04fe23f79ce733ad525e3e9dc/82.md"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-13"
+  - title: "Zapstore specification pull request"
+    url: "https://github.com/nostr-protocol/nips/pull/2526"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-13"
+  - title: "NIP-51 after the release-set change"
+    url: "https://github.com/nostr-protocol/nips/blob/8efedb126340e6e04fe23f79ce733ad525e3e9dc/51.md"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-13"
+published: true
+---
+
+[NIP-82](https://github.com/nostr-protocol/nips/blob/8efedb126340e6e04fe23f79ce733ad525e3e9dc/82.md), merged into the Nostr protocol repository on 13 December 2026, defines a common event model for software catalogs. It separates the description of an application from a particular release and from the files that can be installed. The proposal is marked draft and optional. Its merge establishes a specification, not adoption by existing stores or clients.
+
+The practical problem is discovery. A software catalog needs to answer several different questions: what an application is, which version is current, which file fits a device, who curated the listing and where the catalog can be queried. Putting all of that into one document makes updates and verification harder. NIP-82 assigns each part its own event kind and links them with Nostr references.
+
+## Six event kinds, six jobs
+
+Kind 32267 describes an application. Kind 30063 describes a software release. Kind 3063 describes a downloadable asset. Kind 30267 contains curated application sets, while kind 30509 records a certificate identity proof and kind 10067 lists relays used as software catalogs.
+
+That separation allows a release to point to several assets, such as Android packages for different architectures, without copying the full application description into every file entry. A catalog relay can index those relationships, and a client can query only the objects it needs.
+
+The same design also narrows the meaning of kind 30063. The merged change removes the older NIP-51 use of that kind as a generic release-artifact set. NIP-51 still defines lists and sets, but software release metadata now belongs to NIP-82.
+
+## An asset must identify what it is
+
+An asset event carries a SHA-256 hash, version, MIME type and supported platforms. Platform identifiers can distinguish operating systems, processor architectures and runtimes. Android assets can also include version codes and signing-certificate fingerprints. These fields let an installer compare the downloaded bytes with the event and reject a package intended for a different environment.
+
+NIP-82 says executable assets should be usable with the named platform and its standard runtime. Packages such as `.deb` and `.rpm`, which may rely on a distribution's dependency resolver, are outside that definition. Native binaries should statically link their dependencies where practical. The goal is a reference that resolves to an installable artifact rather than another hidden chain of package lookups.
+
+This is a data model, not a malware scanner. A hash proves that downloaded bytes match the advertised bytes. It does not prove that those bytes are safe, reproducible or published by someone the user trusts.
+
+## Certificate proofs connect identities
+
+Kind 30509 can associate a Nostr identity with a software-signing certificate. The proof can carry creation, expiry and revocation information. A client can therefore check whether a certificate was valid when a release was published and whether the publisher later revoked the association.
+
+The link still needs a trust policy. A catalog may be curated by an organization, a developer or a community, and different users may choose different curators. NIP-82 describes how those claims travel over relays. It does not select a trusted publisher on the user's behalf.
+
+## What changes for users and builders
+
+For users, the likely benefit is portability. A compatible client could compare catalogs, follow a publisher's release history and verify an asset without depending on one store database. For builders, the specification provides stable event boundaries for publishing, indexing and installing software.
+
+The limitations matter just as much. NIP-82 is optional, so stores must implement it before those workflows exist in practice. Installers still need to verify hashes, certificate status and platform compatibility. Curators still need to investigate what they list. The merged specification makes the evidence queryable; it does not make the decision automatic.

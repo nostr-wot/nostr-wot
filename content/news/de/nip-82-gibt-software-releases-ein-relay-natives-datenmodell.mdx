@@ -1,0 +1,58 @@
+---
+title: "NIP-82 gibt Software-Releases ein Relay-natives Datenmodell"
+description: "Der zusammengeführte Entwurf definiert abfragbare Events für Anwendungen, Releases, ausführbare Dateien, Kuratierung, Zertifikate und Kataloge."
+excerpt: "NIP-82 trennt eine Anwendung von ihren Releases und Dateien, sodass Hashes, Plattformen und Versionen abfragbar werden, ohne Vertrauen zu garantieren."
+date: "2026-12-13"
+publishedAt: "2026-12-15"
+backfilled: false
+type: "story"
+tags: ["Nostr","Protokoll","Softwareverteilung","Sicherheit","Ökosystem"]
+featuredImage: "/images/news/nip-82-gives-software-releases-a-relay-native-data-model.svg"
+translationKey: "nip-82-gives-software-releases-a-relay-native-data-model"
+sources:
+  - title: "NIP-82: Softwareanwendungen"
+    url: "https://github.com/nostr-protocol/nips/blob/8efedb126340e6e04fe23f79ce733ad525e3e9dc/82.md"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-13"
+  - title: "Pull Request zur Zapstore-Spezifikation"
+    url: "https://github.com/nostr-protocol/nips/pull/2526"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-13"
+  - title: "NIP-51 nach der Änderung des Release-Sets"
+    url: "https://github.com/nostr-protocol/nips/blob/8efedb126340e6e04fe23f79ce733ad525e3e9dc/51.md"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-13"
+published: true
+---
+
+[NIP-82](https://github.com/nostr-protocol/nips/blob/8efedb126340e6e04fe23f79ce733ad525e3e9dc/82.md), am 13. Dezember 2026 in das Nostr-Protokoll-Repository aufgenommen, definiert ein gemeinsames Eventmodell für Softwarekataloge. Es trennt die Beschreibung einer Anwendung von einem bestimmten Release und den installierbaren Dateien. Der Vorschlag ist als Entwurf und optional markiert. Die Aufnahme schafft eine Spezifikation, belegt aber keine Nutzung durch bestehende Stores oder Clients.
+
+Das praktische Problem ist die Auffindbarkeit. Ein Katalog muss beantworten, was eine Anwendung ist, welche Version aktuell ist, welche Datei zu einem Gerät passt, wer den Eintrag kuratiert hat und wo der Katalog abfragbar ist. Alles in einem Dokument erschwert Aktualisierung und Prüfung. NIP-82 weist jedem Teil einen Eventtyp zu und verbindet sie mit Nostr-Referenzen.
+
+## Sechs Eventtypen, sechs Aufgaben
+
+Kind 32267 beschreibt eine Anwendung. Kind 30063 beschreibt ein Software-Release. Kind 3063 beschreibt eine herunterladbare Datei. Kind 30267 enthält kuratierte Anwendungssammlungen, Kind 30509 dokumentiert einen Zertifikatsnachweis und Kind 10067 listet Relays auf, die als Softwarekataloge dienen.
+
+Durch diese Trennung kann ein Release auf mehrere Dateien verweisen, etwa Android-Pakete für verschiedene Architekturen, ohne die gesamte Anwendungsbeschreibung zu kopieren. Ein Katalog-Relay kann die Beziehungen indexieren, während ein Client nur benötigte Objekte abfragt.
+
+Das Design grenzt auch Kind 30063 ein. Die zusammengeführte Änderung entfernt dessen frühere Nutzung in NIP-51 als allgemeines Release-Artefakt-Set. NIP-51 definiert weiterhin Listen und Sets, aber Metadaten zu Software-Releases gehören nun zu NIP-82.
+
+## Eine Datei muss sich selbst beschreiben
+
+Ein Datei-Event enthält SHA-256-Hash, Version, MIME-Typ und unterstützte Plattformen. Plattformkennungen können Betriebssystem, Prozessorarchitektur und Laufzeit unterscheiden. Android-Dateien können außerdem Versionscodes und Fingerabdrücke von Signaturzertifikaten enthalten. Ein Installer kann die geladenen Bytes mit dem Event vergleichen und ein Paket für eine andere Umgebung ablehnen.
+
+NIP-82 verlangt, dass ausführbare Dateien mit der genannten Plattform und ihrer Standardlaufzeit nutzbar sind. Pakete wie `.deb` und `.rpm`, die auf den Abhängigkeitsauflöser einer Distribution angewiesen sein können, fallen nicht unter diese Definition. Native Binärdateien sollten Abhängigkeiten nach Möglichkeit statisch verknüpfen. Das Ziel ist eine Referenz auf ein installierbares Artefakt statt einer verborgenen Kette weiterer Paketabfragen.
+
+Dies ist ein Datenmodell, kein Malware-Scanner. Ein Hash beweist, dass geladene Bytes den angekündigten entsprechen. Er beweist nicht, dass sie sicher, reproduzierbar oder von einer vertrauenswürdigen Person veröffentlicht sind.
+
+## Zertifikatsnachweise verbinden Identitäten
+
+Kind 30509 kann eine Nostr-Identität mit einem Software-Signaturzertifikat verbinden. Der Nachweis kann Erstellung, Ablauf und Widerruf enthalten. Ein Client kann prüfen, ob ein Zertifikat beim Release gültig war und ob die Zuordnung später widerrufen wurde.
+
+Die Verbindung benötigt weiterhin eine Vertrauensrichtlinie. Ein Katalog kann von einer Organisation, einem Entwickler oder einer Gemeinschaft kuratiert werden, und Nutzer können unterschiedliche Kuratoren wählen. NIP-82 beschreibt den Transport dieser Behauptungen über Relays. Es wählt nicht automatisch einen vertrauenswürdigen Herausgeber.
+
+## Was sich für Nutzer und Entwickler ändert
+
+Für Nutzer liegt der mögliche Vorteil in der Portabilität. Ein kompatibler Client könnte Kataloge vergleichen, Release-Verläufe verfolgen und eine Datei prüfen, ohne von einer einzelnen Datenbank abzuhängen. Für Entwickler bietet die Spezifikation stabile Grenzen zwischen Veröffentlichung, Indexierung und Installation.
+
+Die Grenzen sind ebenso wichtig. NIP-82 ist optional, also müssen Stores es umsetzen, bevor diese Abläufe praktisch existieren. Installer müssen weiterhin Hashes, Zertifikatsstatus und Kompatibilität prüfen. Kuratoren müssen ihre Einträge weiterhin untersuchen. Die Spezifikation macht Belege abfragbar; sie automatisiert nicht die Entscheidung.
