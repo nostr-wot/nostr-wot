@@ -1,0 +1,58 @@
+---
+title: "NIP-82 donne aux versions logicielles un modèle natif des relais"
+description: "Le brouillon fusionné définit des événements interrogeables pour applications, versions, fichiers exécutables, curation, certificats et catalogues."
+excerpt: "NIP-82 sépare une application de ses versions et fichiers, rendant hachages, plateformes et versions interrogeables sans faire du catalogue une garantie de confiance."
+date: "2026-12-13"
+publishedAt: "2026-12-15"
+backfilled: false
+type: "story"
+tags: ["Nostr","Protocole","Distribution de logiciels","Sécurité","Écosystème"]
+featuredImage: "/images/news/nip-82-gives-software-releases-a-relay-native-data-model.svg"
+translationKey: "nip-82-gives-software-releases-a-relay-native-data-model"
+sources:
+  - title: "NIP-82 : Applications logicielles"
+    url: "https://github.com/nostr-protocol/nips/blob/8efedb126340e6e04fe23f79ce733ad525e3e9dc/82.md"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-13"
+  - title: "Pull request de la spécification Zapstore"
+    url: "https://github.com/nostr-protocol/nips/pull/2526"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-13"
+  - title: "NIP-51 après la modification des ensembles de versions"
+    url: "https://github.com/nostr-protocol/nips/blob/8efedb126340e6e04fe23f79ce733ad525e3e9dc/51.md"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-13"
+published: true
+---
+
+[NIP-82](https://github.com/nostr-protocol/nips/blob/8efedb126340e6e04fe23f79ce733ad525e3e9dc/82.md), fusionnée dans le dépôt du protocole Nostr le 13 décembre 2026, définit un modèle commun d'événements pour les catalogues de logiciels. Elle sépare la description d'une application, une version précise et les fichiers installables. La proposition est marquée comme brouillon et facultative. La fusion établit une spécification, pas son adoption par les boutiques ou clients existants.
+
+Le problème pratique est celui de la découverte. Un catalogue doit indiquer ce qu'est une application, sa version actuelle, le fichier adapté à un appareil, l'auteur de la sélection et le relais à interroger. Réunir ces réponses dans un seul document complique mises à jour et vérification. NIP-82 attribue chaque partie à un type d'événement et les relie par des références Nostr.
+
+## Six types d'événements, six rôles
+
+Le type 32267 décrit une application. Le type 30063 décrit une version logicielle. Le type 3063 décrit un fichier téléchargeable. Le type 30267 contient des ensembles d'applications sélectionnées, le type 30509 enregistre une preuve d'identité par certificat et le type 10067 liste les relais servant de catalogues.
+
+Cette séparation permet à une version de pointer vers plusieurs fichiers, par exemple des paquets Android pour différentes architectures, sans répéter la description complète. Un relais de catalogue peut indexer ces relations et un client peut interroger uniquement les objets nécessaires.
+
+Cette conception précise aussi le sens du type 30063. La modification fusionnée supprime son ancien usage dans NIP-51 comme ensemble générique d'artefacts de version. NIP-51 continue de définir listes et ensembles, mais les métadonnées des versions logicielles relèvent maintenant de NIP-82.
+
+## Un fichier doit indiquer ce qu'il est
+
+Un événement de fichier contient un hachage SHA-256, une version, un type MIME et les plateformes compatibles. Les identifiants peuvent distinguer système d'exploitation, architecture du processeur et environnement d'exécution. Les fichiers Android peuvent aussi inclure codes de version et empreintes de certificats. Un installateur peut comparer les octets téléchargés avec l'événement et refuser un paquet destiné à un autre environnement.
+
+NIP-82 prévoit que les exécutables fonctionnent avec la plateforme indiquée et son environnement standard. Les paquets comme `.deb` et `.rpm`, qui peuvent dépendre du résolveur d'une distribution, sont hors de cette définition. Les binaires natifs devraient lier statiquement leurs dépendances lorsque cela est possible. L'objectif est une référence menant à un artefact installable, pas à une chaîne cachée de recherches.
+
+Il s'agit d'un modèle de données, pas d'un détecteur de logiciels malveillants. Un hachage prouve que les octets reçus correspondent à ceux annoncés. Il ne prouve pas qu'ils sont sûrs, reproductibles ou publiés par une personne de confiance.
+
+## Les preuves de certificat relient des identités
+
+Le type 30509 peut associer une identité Nostr à un certificat de signature logicielle. La preuve peut inclure création, expiration et révocation. Un client peut vérifier si le certificat était valide lors de la publication et si l'association a ensuite été révoquée.
+
+Ce lien exige encore une politique de confiance. Un catalogue peut être sélectionné par une organisation, une personne ou une communauté, et chaque utilisateur peut choisir ses curateurs. NIP-82 décrit le transport de ces affirmations sur les relais. Elle ne choisit pas un éditeur fiable à la place de l'utilisateur.
+
+## Ce qui change pour utilisateurs et développeurs
+
+Pour les utilisateurs, le bénéfice probable est la portabilité. Un client compatible pourrait comparer des catalogues, suivre l'historique d'un éditeur et vérifier un fichier sans dépendre d'une base unique. Pour les développeurs, la spécification fournit des frontières stables entre publication, indexation et installation.
+
+Les limites comptent autant. NIP-82 est facultative, donc les boutiques doivent l'implémenter avant que ces parcours existent. Les installateurs doivent toujours vérifier hachages, certificats et compatibilité. Les curateurs doivent toujours examiner leurs sélections. La spécification rend les preuves interrogeables; elle n'automatise pas la décision.
