@@ -1,0 +1,58 @@
+---
+title: "NIP-82 dá aos lançamentos de software um modelo nativo de relays"
+description: "O rascunho incorporado define eventos consultáveis para aplicativos, lançamentos, ativos executáveis, curadoria, certificados e catálogos."
+excerpt: "A NIP-82 separa um aplicativo de seus lançamentos e arquivos, tornando hashes, plataformas e versões consultáveis sem transformar o catálogo em garantia de confiança."
+date: "2026-12-13"
+publishedAt: "2026-12-15"
+backfilled: false
+type: "story"
+tags: ["Nostr","Protocolo","Distribuição de software","Segurança","Ecossistema"]
+featuredImage: "/images/news/nip-82-gives-software-releases-a-relay-native-data-model.svg"
+translationKey: "nip-82-gives-software-releases-a-relay-native-data-model"
+sources:
+  - title: "NIP-82: Aplicativos de software"
+    url: "https://github.com/nostr-protocol/nips/blob/8efedb126340e6e04fe23f79ce733ad525e3e9dc/82.md"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-13"
+  - title: "Pull request da especificação Zapstore"
+    url: "https://github.com/nostr-protocol/nips/pull/2526"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-13"
+  - title: "NIP-51 após a mudança do conjunto de lançamentos"
+    url: "https://github.com/nostr-protocol/nips/blob/8efedb126340e6e04fe23f79ce733ad525e3e9dc/51.md"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-13"
+published: true
+---
+
+A [NIP-82](https://github.com/nostr-protocol/nips/blob/8efedb126340e6e04fe23f79ce733ad525e3e9dc/82.md), incorporada ao repositório do protocolo Nostr em 13 de dezembro de 2026, define um modelo comum de eventos para catálogos de software. Ela separa a descrição de um aplicativo de um lançamento específico e dos arquivos instaláveis. A proposta está marcada como rascunho e opcional. A incorporação estabelece uma especificação, não a adoção por lojas ou clientes existentes.
+
+O problema prático é a descoberta. Um catálogo precisa responder o que é um aplicativo, qual é a versão atual, qual arquivo serve para um dispositivo, quem selecionou a listagem e onde o catálogo pode ser consultado. Colocar tudo em um único documento dificulta atualizações e verificação. A NIP-82 atribui cada parte a um tipo de evento e conecta as partes com referências Nostr.
+
+## Seis tipos de evento, seis funções
+
+O tipo 32267 descreve um aplicativo. O 30063 descreve um lançamento. O 3063 descreve um ativo para download. O 30267 contém conjuntos selecionados de aplicativos, o 30509 registra uma prova de identidade por certificado e o 10067 lista relays usados como catálogos.
+
+Essa separação permite que um lançamento aponte para vários ativos, como pacotes Android para arquiteturas diferentes, sem copiar a descrição completa em cada arquivo. Um relay de catálogo pode indexar as relações, e o cliente pode consultar apenas os objetos necessários.
+
+O desenho também restringe o significado do tipo 30063. A mudança remove seu uso anterior na NIP-51 como conjunto genérico de artefatos de lançamento. A NIP-51 continua definindo listas e conjuntos, mas os metadados de lançamentos de software agora pertencem à NIP-82.
+
+## Um ativo precisa dizer o que é
+
+O evento de um ativo inclui hash SHA-256, versão, tipo MIME e plataformas compatíveis. Os identificadores distinguem sistema operacional, arquitetura do processador e ambiente de execução. Ativos Android também podem incluir códigos de versão e impressões digitais de certificados. Assim, um instalador compara os bytes baixados com o evento e rejeita um pacote destinado a outro ambiente.
+
+A NIP-82 diz que ativos executáveis devem funcionar com a plataforma indicada e seu ambiente padrão. Pacotes como `.deb` e `.rpm`, que podem depender do resolvedor da distribuição, ficam fora dessa definição. Binários nativos devem, quando viável, vincular dependências de forma estática. O objetivo é uma referência que leve a um artefato instalável, não a uma cadeia oculta de consultas.
+
+Isso é um modelo de dados, não um detector de malware. Um hash prova que os bytes baixados correspondem aos anunciados. Não prova que sejam seguros, reproduzíveis ou publicados por alguém confiável.
+
+## Provas de certificado conectam identidades
+
+O tipo 30509 pode associar uma identidade Nostr a um certificado de assinatura de software. A prova pode incluir criação, vencimento e revogação. O cliente consegue verificar se o certificado era válido quando o lançamento foi publicado e se a associação foi revogada depois.
+
+A conexão ainda precisa de uma política de confiança. Um catálogo pode ser selecionado por uma organização, um desenvolvedor ou uma comunidade, e usuários podem escolher curadores diferentes. A NIP-82 descreve como essas afirmações circulam por relays. Ela não escolhe um publicador confiável pelo usuário.
+
+## O que muda para usuários e construtores
+
+Para usuários, o benefício provável é a portabilidade. Um cliente compatível poderia comparar catálogos, acompanhar o histórico de lançamentos e verificar um ativo sem depender de um único banco de dados. Para construtores, a especificação oferece limites estáveis para publicar, indexar e instalar software.
+
+As limitações importam. A NIP-82 é opcional, portanto as lojas precisam implementá-la antes que esses fluxos existam na prática. Instaladores ainda devem verificar hashes, certificados e compatibilidade. Curadores ainda precisam investigar o que listam. A especificação torna a evidência consultável; não torna a decisão automática.
