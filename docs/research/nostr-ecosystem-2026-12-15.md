@@ -34,4 +34,4 @@ The 1200 by 630 SVG was rendered and visually inspected. The device outlines, si
 
 ## Publication state
 
-The scoped branch is `automation/ecosystem-2026-12-15-amber-7`. Pull request 196 is open at https://github.com/nostr-wot/nostr-wot/pull/196. Hosted checks, deployment, live pages and the Nostr queue are pending. LinkedIn is intentionally ineligible because Amber is a third-party project. Newsletter files, subscribers and sender workflows were not touched.
+The scoped branch is `automation/ecosystem-2026-12-15-amber-7`. Pull request 196 is open at https://github.com/nostr-wot/nostr-wot/pull/196. The first exact-head run failed because the directory checkedAt date lagged the new verification date and five translated summaries crossed the metadata fitter's safe word boundary. Both records were corrected. Hosted checks, deployment, live pages and the Nostr queue are pending. LinkedIn is intentionally ineligible because Amber is a third-party project. Newsletter files, subscribers and sender workflows were not touched.
