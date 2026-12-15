@@ -1,0 +1,58 @@
+---
+title: "NIP-82 offre alle release software un modello nativo dei relay"
+description: "La bozza unita definisce eventi interrogabili per applicazioni, release, file eseguibili, selezioni, prove di certificato e cataloghi software."
+excerpt: "NIP-82 separa un'applicazione dalle sue release e dai file scaricabili, rendendo hash, piattaforme e versioni interrogabili senza trasformare il catalogo in una garanzia."
+date: "2026-12-13"
+publishedAt: "2026-12-15"
+backfilled: false
+type: "story"
+tags: ["Nostr","Protocollo","Distribuzione software","Sicurezza","Ecosistema"]
+featuredImage: "/images/news/nip-82-gives-software-releases-a-relay-native-data-model.svg"
+translationKey: "nip-82-gives-software-releases-a-relay-native-data-model"
+sources:
+  - title: "NIP-82: Applicazioni software"
+    url: "https://github.com/nostr-protocol/nips/blob/8efedb126340e6e04fe23f79ce733ad525e3e9dc/82.md"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-13"
+  - title: "Pull request della specifica Zapstore"
+    url: "https://github.com/nostr-protocol/nips/pull/2526"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-13"
+  - title: "NIP-51 dopo il cambiamento degli insiemi di release"
+    url: "https://github.com/nostr-protocol/nips/blob/8efedb126340e6e04fe23f79ce733ad525e3e9dc/51.md"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-13"
+published: true
+---
+
+[NIP-82](https://github.com/nostr-protocol/nips/blob/8efedb126340e6e04fe23f79ce733ad525e3e9dc/82.md), integrata nel repository del protocollo Nostr il 13 dicembre 2026, definisce un modello comune di eventi per i cataloghi software. Separa la descrizione di un'applicazione da una release specifica e dai file installabili. La proposta è contrassegnata come bozza e facoltativa. L'integrazione stabilisce una specifica, non dimostra l'adozione da parte di store o client esistenti.
+
+Il problema pratico è la scoperta. Un catalogo deve rispondere a domande diverse: che cosa sia un'applicazione, quale versione sia corrente, quale file sia adatto a un dispositivo, chi abbia curato la scheda e dove interrogare il catalogo. Riunire tutto in un documento rende più difficili aggiornamenti e verifiche. NIP-82 assegna ogni parte a un tipo di evento e le collega con riferimenti Nostr.
+
+## Sei tipi di evento, sei compiti
+
+Il tipo 32267 descrive un'applicazione. Il 30063 descrive una release. Il 3063 descrive un file scaricabile. Il 30267 contiene raccolte curate di applicazioni, il 30509 registra una prova di identità tramite certificato e il 10067 elenca i relay usati come cataloghi.
+
+Questa separazione permette a una release di puntare a più file, per esempio pacchetti Android per architetture differenti, senza copiare l'intera descrizione in ogni voce. Un relay di catalogo può indicizzare le relazioni e un client può interrogare solo gli oggetti necessari.
+
+Il progetto restringe anche il significato del tipo 30063. La modifica elimina il precedente uso in NIP-51 come insieme generico di artefatti di release. NIP-51 continua a definire liste e insiemi, ma i metadati delle release software appartengono ora a NIP-82.
+
+## Un file deve identificare che cosa contiene
+
+L'evento di un file contiene hash SHA-256, versione, tipo MIME e piattaforme supportate. Gli identificatori possono distinguere sistema operativo, architettura del processore e runtime. I file Android possono includere anche codici versione e impronte dei certificati di firma. Un installer può così confrontare i byte scaricati con l'evento e rifiutare un pacchetto destinato a un ambiente diverso.
+
+NIP-82 afferma che i file eseguibili devono funzionare con la piattaforma indicata e il suo runtime standard. Pacchetti come `.deb` e `.rpm`, che possono dipendere dal risolutore della distribuzione, non rientrano nella definizione. I binari nativi dovrebbero collegare staticamente le dipendenze quando è pratico. L'obiettivo è un riferimento che porti a un artefatto installabile, non a una catena nascosta di risoluzioni.
+
+Questo è un modello di dati, non uno scanner antimalware. Un hash dimostra che i byte scaricati corrispondono a quelli pubblicizzati. Non dimostra che siano sicuri, riproducibili o pubblicati da una persona affidabile.
+
+## Le prove dei certificati collegano le identità
+
+Il tipo 30509 può associare un'identità Nostr a un certificato di firma software. La prova può indicare creazione, scadenza e revoca. Un client può verificare se il certificato era valido alla pubblicazione e se l'associazione è stata successivamente revocata.
+
+Il collegamento richiede comunque una politica di fiducia. Un catalogo può essere curato da un'organizzazione, uno sviluppatore o una comunità, e utenti diversi possono scegliere curatori diversi. NIP-82 descrive come queste affermazioni viaggiano sui relay. Non sceglie un editore affidabile per conto dell'utente.
+
+## Che cosa cambia per utenti e sviluppatori
+
+Per gli utenti, il beneficio probabile è la portabilità. Un client compatibile potrebbe confrontare cataloghi, seguire la cronologia di un editore e verificare un file senza dipendere da un unico database. Per gli sviluppatori, la specifica offre confini stabili tra pubblicazione, indicizzazione e installazione.
+
+I limiti sono altrettanto importanti. NIP-82 è facoltativa, quindi gli store devono implementarla prima che questi flussi esistano nella pratica. Gli installer devono ancora verificare hash, certificati e compatibilità. I curatori devono ancora indagare ciò che elencano. La specifica rende interrogabili le prove; non rende automatica la decisione.
