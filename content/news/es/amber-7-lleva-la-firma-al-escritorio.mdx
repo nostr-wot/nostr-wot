@@ -1,0 +1,60 @@
+---
+title: "Amber 7 lleva su firmador de Nostr al escritorio y la línea de comandos"
+description: "Amber 7.0 añade firmadores para Windows, macOS y Linux, un cliente de línea de comandos, rutas locales NIP-46 y NIP-5F y más controles de límites en Android."
+excerpt: "El firmador ahora cubre Android, escritorio y terminal, mantiene visibles las aprobaciones y añade rutas locales que pueden evitar relés públicos."
+date: "2026-12-14"
+publishedAt: "2026-12-15"
+backfilled: false
+type: "story"
+tags: ["Nostr","Signer","NIP-46","NIP-55"]
+featuredImage: "/images/news/amber-7-expands-signing-to-desktop.svg"
+translationKey: "amber-7-expands-signing-to-desktop"
+sources:
+  - title: "Amber v7.0.0 release"
+    url: "https://github.com/greenart7c3/Amber/releases/tag/v7.0.0"
+    publisher: "greenart7c3/Amber"
+    date: "2026-12-14"
+  - title: "Amber v7.0.1 release"
+    url: "https://github.com/greenart7c3/Amber/releases/tag/v7.0.1"
+    publisher: "greenart7c3/Amber"
+    date: "2026-12-14"
+  - title: "Amber v7.0.0 source commit"
+    url: "https://github.com/greenart7c3/Amber/commit/09b273e83f8890bf2e15656c1ad094412ab844fc"
+    publisher: "greenart7c3/Amber"
+    date: "2026-12-14"
+  - title: "Amber v7.0.1 source commit"
+    url: "https://github.com/greenart7c3/Amber/commit/4c29dc4d4997692f55bb430c5d60eb550d0e286a"
+    publisher: "greenart7c3/Amber"
+    date: "2026-12-14"
+published: true
+---
+
+Amber publicó la [versión 7.0.0](https://github.com/greenart7c3/Amber/releases/tag/v7.0.0) el 14 de diciembre y, seis horas después, la [7.0.1](https://github.com/greenart7c3/Amber/releases/tag/v7.0.1). La versión principal amplía el proyecto desde un firmador para Android a un firmador para Windows, macOS y Linux, además de un cliente de línea de comandos. La versión de mantenimiento corrige un informe de cierre anormal falso en Android cuando el fabricante del teléfono detiene el servicio de conectividad de Amber en segundo plano.
+
+Un firmador conserva la clave privada en una aplicación y pide al usuario aprobar las solicitudes de otro software. Amber ya cumplía ese papel en Android mediante NIP-55 y NIP-46. La versión 7 extiende el mismo modelo de permisos a aplicaciones de escritorio y flujos de terminal.
+
+## La aprobación en escritorio pasa a ser una ruta principal
+
+La aplicación de escritorio se conecta con clientes NIP-46 y guarda los secretos de las cuentas en el almacén de credenciales del sistema operativo. Amber indica que los datos de cada cuenta están cifrados en reposo y que la aplicación exige una frase de acceso. En Windows 10 y 11, Windows Hello puede desbloquear el firmador, con la frase de acceso como alternativa.
+
+Las solicitudes pueden llegar mediante relés públicos, un relé WebSocket local o un socket local NIP-5F. El listener WebSocket usa `ws://127.0.0.1:7777` por defecto y se puede desactivar o mover a otro puerto. NIP-5F permite que herramientas de línea de comandos usen el mismo proceso de aprobación y permisos que las aplicaciones bunker. Estas rutas locales reducen la dependencia de relés públicos para software en la misma máquina, pero siguen siendo servicios locales que el operador debe configurar y proteger.
+
+La versión también añade un cliente `amber` para Windows, macOS y Linux. Se empareja con Amber mediante una URI `bunker://` o `nostrconnect://`, puede leerla desde la entrada estándar para que el secreto no entre en el historial del shell y ofrece estado legible o en JSON.
+
+## Android puede reenviar solicitudes a un bunker remoto
+
+Android incorpora la opción "Login as bunker proxy". Una solicitud NIP-55 de una app de Android puede reenviarse a un bunker NIP-46 remoto en lugar de firmarse con una clave guardada en el teléfono. Amber también añade un relé WebSocket local en Android y transmite solicitudes NIP-55 grandes mediante su proveedor de contenido cuando no caben en un Intent.
+
+Las pantallas de aprobación por lotes agrupan solicitudes por aplicación y tipo, muestran la cuenta usada para cada firma y permiten aprobación parcial. Las notas también describen un estado de relés más claro, vistas previas de zaps privados y vistas binarias para cargas NIP-44 v3 que no son texto legible.
+
+## La versión ajusta varios límites
+
+La versión 7 rechaza conexiones NIP-46 vencidas o revocadas, verifica la clave del remitente antes de usar una clave de cuenta y limita solicitudes de remitentes desconocidos. Valida la entrada hexadecimal de PSBT y rechaza firmar una PSBT cuyo sighash no compromete todas las salidas. Las actualizaciones solo aceptan eventos de versión firmados por la clave del desarrollador y exigen un hash de descarga.
+
+Otros cambios reducen la superficie de interfaces locales. El FileProvider sirve solo rutas concretas, los iconos se cargan por HTTPS, las redirecciones WebDAV no pueden salir de HTTPS, el WebSocket local recibe controles más estrictos y los Intents NIP-55 entrantes se procesan de forma aislada. Son afirmaciones de implementación de las notas de versión, no una auditoría de seguridad independiente.
+
+## Qué verificar antes de depender de Amber 7
+
+Conviene usar 7.0.1 en lugar de 7.0.0 porque incluye la corrección publicada el mismo día. La página ofrece paquetes Android, instaladores de escritorio, archivos de línea de comandos, hashes SHA-256, un manifiesto y una firma separada. La etiqueta v7.0.1 apunta al commit [4c29dc4](https://github.com/greenart7c3/Amber/commit/4c29dc4d4997692f55bb430c5d60eb550d0e286a).
+
+Esta revisión confirmó los registros públicos de versión, etiquetas de código, metadatos de archivos y comportamiento documentado. No instaló paquetes, verificó la firma, inspeccionó los almacenes de credenciales ni ejecutó solicitudes de firma. Una instalación nueva debería empezar con una cuenta Nostr desechable, verificar el archivo descargado, revisar cada alcance de aprobación y probar la ruta local o por relés antes de mover una clave valiosa.
