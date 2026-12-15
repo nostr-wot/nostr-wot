@@ -34,4 +34,10 @@ The 1200 by 630 SVG was rendered and visually inspected. The device outlines, si
 
 ## Publication state
 
-The scoped branch is `automation/ecosystem-2026-12-15-amber-7`. Pull request 196 is open at https://github.com/nostr-wot/nostr-wot/pull/196. The first exact-head run failed because the directory checkedAt date lagged the new verification date and five translated summaries crossed the metadata fitter's safe word boundary. Both records were corrected. Hosted checks, deployment, live pages and the Nostr queue are pending. LinkedIn is intentionally ineligible because Amber is a third-party project. Newsletter files, subscribers and sender workflows were not touched.
+Pull request 196 merged at commit 1e9ad45d4a85d1bbc43f6074bc0b8b3f483e54e3 after exact-head run 49505443298 passed all required checks. Production run 49506138554 passed deployment activation plus live homepage and sitemap verification.
+
+The English and Spanish article routes and directory records were verified live on 2026-12-15T09:34:20.120Z. The canonical English page and social preview metadata render the Amber 7 title, summary and 15 December publication time.
+
+The Nostr social copy is live-eligible and remains pending in the hosted queue. Current main has no durable receipt for this path, so no delivery is claimed and no sender was invoked or retried. LinkedIn is intentionally ineligible because Amber is a third-party project.
+
+Newsletter files, subscribers and sender workflows were not touched.
