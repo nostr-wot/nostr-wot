@@ -1,0 +1,48 @@
+---
+title: "NIP-29 mantiene le reazioni dentro la chiamata"
+description: "Una modifica alla NIP-29 definisce un formato comune per le reazioni nelle chiamate LiveKit senza pubblicarle sui relay Nostr."
+excerpt: "Una modifica alla NIP-29 definisce un formato comune per le reazioni nelle chiamate LiveKit senza pubblicarle sui relay Nostr."
+date: "2026-12-27"
+publishedAt: "2026-12-29"
+backfilled: false
+type: "story"
+tags: ["Nostr","NIP","Protocol","Ecosystem"]
+featuredImage: "/images/news/nip-29-keeps-call-reactions-in-the-room.svg"
+translationKey: "nip-29-keeps-call-reactions-in-the-room"
+sources:
+  - title: "NIP-29 reaction specification"
+    url: "https://github.com/nostr-protocol/nips/blob/8b67ed190132be48668d8d0e04384e25f842435c/29.md#reactions-in-av-spaces"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-27"
+  - title: "NIP-29 pull request #2583"
+    url: "https://github.com/nostr-protocol/nips/pull/2583"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-27"
+  - title: "LiveKit data packets"
+    url: "https://docs.livekit.io/transport/data/packets/"
+    publisher: "LiveKit"
+    date: "2026-12-29"
+published: true
+---
+
+La [pull request #2583 della NIP-29](https://github.com/nostr-protocol/nips/pull/2583) è stata integrata il 27 dicembre 2026. Definisce come i client possono inviare reazioni nei gruppi Nostr che usano LiveKit per le chiamate. La reazione è un messaggio per chi è nella stanza, non un evento Nostr firmato. Chi entra dopo non riceve le reazioni precedenti.
+
+La distinzione conta quando il gruppo usa più client. Lo stesso tocco può essere un segnale breve durante la chiamata, non un dato che resta associato al gruppo. I client possono concordare su cosa ricevere senza scegliere lo stesso punto dello schermo o la stessa animazione.
+
+## Un pacchetto invece di un flusso
+
+Il [testo integrato](https://github.com/nostr-protocol/nips/blob/8b67ed190132be48668d8d0e04384e25f842435c/29.md#reactions-in-av-spaces) richiede un solo messaggio dati affidabile sul topic `nostr.reaction`, inviato all'intera stanza. Il contenuto è testo UTF-8: un emoji Unicode o un URL HTTPS per l'immagine di un emoji personalizzato. Non è un oggetto JSON. Il ricevente deve scartare gli altri formati e un client che non mostra immagini personalizzate può scartare gli URL.
+
+È un pacchetto, non un flusso di testo o di byte. Un flusso impone al ricevente di mantenere uno stato fino alla chiusura. Una reazione non ne ha bisogno. Il trasporto gestisce già i ritentativi e i duplicati entro i propri limiti. Il mittente non deve quindi ripetere un invio fallito. La [documentazione LiveKit sui pacchetti](https://docs.livekit.io/transport/data/packets/) chiarisce che la consegna affidabile non è garantita. Una reazione assente non dimostra che nessuno abbia toccato il pulsante.
+
+## La stanza identifica il mittente
+
+Il client ricava il mittente dall'identità del partecipante associata al messaggio, non da un campo del contenuto. I primi 64 caratteri rappresentano la chiave pubblica Nostr in esadecimale minuscolo. Un suffisso può distinguere due connessioni della stessa persona. Chi riceve deve ignorare la reazione se ancora non riconosce il partecipante. La visualizzazione può rispettare anche le preferenze di silenziamento e blocco.
+
+Poter ascoltare non significa poter inviare. Serve il permesso LiveKit `canPublishData`. La specifica raccomanda ai relay di ometterlo dai token di solo ascolto e ai client di nascondere il comando quando manca. Ricevere, mostrare e inviare sono operazioni distinte.
+
+## Cosa verificare in un client
+
+Per verificare l'interoperabilità, usa due client compatibili nella stessa stanza. Controlla che la reazione appaia brevemente per chi è già connesso, venga ignorata se arriva da un partecipante sconosciuto e non ricompaia per chi entra dopo. Verifica separatamente la vista di solo ascolto. Per le reazioni con URL, un client può mostrare l'immagine e l'altro ignorarla. La specifica lo consente: non è un errore del formato condiviso.
+
+Il testo integrato non aggiunge reazioni a un'app installata. Non definisce un archivio delle chiamate, non impone una resa visiva e non promette la consegna dopo una disconnessione. Offre ai client che lo implementano un modo comune di mostrare un segnale dal vivo senza pubblicarlo come evento Nostr.
