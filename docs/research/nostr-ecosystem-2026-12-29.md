@@ -16,3 +16,12 @@ Airhop is newly indexed. Its mobile project began before this review window. [CL
 - Obelisk v0.4.0, nak v0.23.0 and Mostro v0.20.5. GitHub release records reviewed. Airhop was selected for concrete Linux distribution and distinct reader utility. https://github.com/obelisk-app/obelisk/releases/tag/v0.4.0 https://github.com/fiatjaf/nak/releases/tag/v0.23.0 https://github.com/MostroP2P/mostro/releases/tag/v0.20.5
 
 The accompanying JSON records source URLs, release timestamps, checked distribution channels and deduplication keys. The original SVG was rendered to a 1200 × 630 PNG for visual inspection. Product hardware operation was not tested. Hosted checks and deployment are tracked for the exact committed tree. The article supplies Nostr copy only; LinkedIn is intentionally ineligible.
+
+## Publication outcome
+
+The website is live. [PR #212](https://github.com/nostr-wot/nostr-wot/pull/212) passed [exact-head CI](https://github.com/nostr-wot/nostr-wot/actions/runs/52489366423); GitHub tested the same tree that was merged. The [production build and deployment](https://github.com/nostr-wot/nostr-wot/actions/runs/52490026579) passed for `0c39184f95a7ab5f15d8c9b1f4ae33ec21253407`. The English and Spanish article routes and project records were checked and the result recorded at 2026-12-29T09:34:13Z.
+
+- [English article](https://nostrwot.com/news/2026-12-29/airhop-brings-its-bluetooth-mesh-to-linux) and [Spanish article](https://nostrwot.com/es/news/2026-12-29/airhop-lleva-su-malla-bluetooth-a-linux)
+- [English project entry](https://nostrwot.com/projects/airhop) and [Spanish project entry](https://nostrwot.com/es/projects/airhop)
+
+The Nostr copy is live-eligible in the existing hosted queue. The durable ledger had no Airhop receipt when checked at 2026-12-29T09:34:13Z. LinkedIn is intentionally ineligible under the platform and team policy.
