@@ -1,0 +1,48 @@
+---
+title: "NIP-29 hält Reaktionen im Anruf"
+description: "Eine Änderung an NIP-29 vereinheitlicht Reaktionen in LiveKit-Anrufen, ohne sie auf Nostr-Relays zu veröffentlichen."
+excerpt: "Eine Änderung an NIP-29 vereinheitlicht Reaktionen in LiveKit-Anrufen, ohne sie auf Nostr-Relays zu veröffentlichen."
+date: "2026-12-27"
+publishedAt: "2026-12-29"
+backfilled: false
+type: "story"
+tags: ["Nostr","NIP","Protocol","Ecosystem"]
+featuredImage: "/images/news/nip-29-keeps-call-reactions-in-the-room.svg"
+translationKey: "nip-29-keeps-call-reactions-in-the-room"
+sources:
+  - title: "NIP-29 reaction specification"
+    url: "https://github.com/nostr-protocol/nips/blob/8b67ed190132be48668d8d0e04384e25f842435c/29.md#reactions-in-av-spaces"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-27"
+  - title: "NIP-29 pull request #2583"
+    url: "https://github.com/nostr-protocol/nips/pull/2583"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-27"
+  - title: "LiveKit data packets"
+    url: "https://docs.livekit.io/transport/data/packets/"
+    publisher: "LiveKit"
+    date: "2026-12-29"
+published: true
+---
+
+Der [Pull Request #2583 zu NIP-29](https://github.com/nostr-protocol/nips/pull/2583) wurde am 27. Dezember 2026 übernommen. Er beschreibt, wie Clients in Nostr-Gruppen mit LiveKit-Anrufen Reaktionen senden können. Die Reaktion ist eine Nachricht an die Anwesenden im Raum, kein signiertes Nostr-Event. Wer später dazukommt, bekommt die früheren Reaktionen nicht nachträglich angezeigt.
+
+Das ist wichtig, wenn eine Gruppe verschiedene Clients nutzt. Ein Fingertipp kann ein kurzes Signal während des Anrufs auslösen, statt einen dauerhaften Eintrag in der Gruppe zu erzeugen. Clients können sich über das Nachrichtenformat verständigen, ohne dieselbe Animation oder Position auf dem Bildschirm zu nutzen.
+
+## Ein Paket statt eines Streams
+
+Der [übernommene Text](https://github.com/nostr-protocol/nips/blob/8b67ed190132be48668d8d0e04384e25f842435c/29.md#reactions-in-av-spaces) verlangt eine einzelne zuverlässige Datennachricht mit dem Topic `nostr.reaction` an den ganzen Raum. Ihr Inhalt ist UTF-8-Text: ein Unicode-Emoji oder eine HTTPS-URL zum Bild eines benutzerdefinierten Emojis. Es handelt sich nicht um ein JSON-Objekt. Empfänger müssen andere Formate verwerfen. Clients ohne Unterstützung für eigene Emoji-Bilder dürfen auch URLs verwerfen.
+
+Es handelt sich um ein Paket, nicht um einen Text- oder Byte-Stream. Bei einem Stream muss der Empfänger bis zum Ende einen Zustand vorhalten. Eine Reaktion braucht das nicht. Der Transport behandelt Wiederholungen und Duplikate bereits im Rahmen seiner Möglichkeiten. Der Absender darf einen fehlgeschlagenen Versand daher nicht erneut versuchen. Die [LiveKit-Dokumentation zu Datenpaketen](https://docs.livekit.io/transport/data/packets/) erklärt, dass auch der zuverlässige Modus keine Zustellung garantiert. Eine fehlende Reaktion beweist nicht, dass niemand getippt hat.
+
+## Der Raum liefert die Absenderidentität
+
+Der Client bestimmt den Absender anhand der Teilnehmeridentität der Nachricht, nicht anhand eines Felds im Inhalt. Die ersten 64 Zeichen stehen für den öffentlichen Nostr-Schlüssel in kleingeschriebener Hexadezimaldarstellung. Ein Suffix kann zwei Verbindungen derselben Person unterscheiden. Kennt der Empfänger den Teilnehmer noch nicht, muss er die Reaktion verwerfen. Die Anzeige kann außerdem Stummschaltungen und Sperren des Empfängers berücksichtigen.
+
+Zuhören zu dürfen bedeutet nicht, auch senden zu dürfen. Zum Senden ist die LiveKit-Berechtigung `canPublishData` nötig. Laut Spezifikation sollen Relays sie in reinen Zuhörer-Tokens weglassen und Clients die Schaltfläche ausblenden, wenn die Berechtigung fehlt. Empfangen, Anzeigen und Senden sind getrennte Entscheidungen.
+
+## Was sich im Client testen lässt
+
+Für einen Interoperabilitätstest kommen zwei kompatible Clients in denselben Raum. Die Reaktion sollte für bereits Anwesende kurz erscheinen, von unbekannten Teilnehmern ignoriert und späteren Teilnehmern nicht erneut angezeigt werden. Die Zuhöreransicht lässt sich getrennt testen. Bei einer URL-Reaktion kann ein Client das Bild darstellen, während der andere es bewusst ignoriert. Die Spezifikation erlaubt diesen Unterschied. Er ist kein Fehler im gemeinsamen Format.
+
+Die Änderung am Text fügt installierten Apps keine Reaktionen hinzu. Sie definiert auch kein Anrufarchiv, schreibt keine Darstellung vor und verspricht keine Zustellung nach einer Unterbrechung. Clients, die sie umsetzen, erhalten ein gemeinsames Format für ein kurzes Signal, das nicht als Nostr-Event veröffentlicht wird.

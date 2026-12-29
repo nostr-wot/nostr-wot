@@ -1,0 +1,48 @@
+---
+title: "NIP-29 keeps call reactions in the room"
+description: "A merged NIP-29 change gives LiveKit calls a common reaction format without writing each reaction to a Nostr relay."
+excerpt: "A merged NIP-29 change gives LiveKit calls a common reaction format without writing each reaction to a Nostr relay."
+date: "2026-12-27"
+publishedAt: "2026-12-29"
+backfilled: false
+type: "story"
+tags: ["Nostr","NIP","Protocol","Ecosystem"]
+featuredImage: "/images/news/nip-29-keeps-call-reactions-in-the-room.svg"
+translationKey: "nip-29-keeps-call-reactions-in-the-room"
+sources:
+  - title: "NIP-29 reaction specification"
+    url: "https://github.com/nostr-protocol/nips/blob/8b67ed190132be48668d8d0e04384e25f842435c/29.md#reactions-in-av-spaces"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-27"
+  - title: "NIP-29 pull request #2583"
+    url: "https://github.com/nostr-protocol/nips/pull/2583"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-27"
+  - title: "LiveKit data packets"
+    url: "https://docs.livekit.io/transport/data/packets/"
+    publisher: "LiveKit"
+    date: "2026-12-29"
+published: true
+---
+
+[NIP-29 pull request #2583](https://github.com/nostr-protocol/nips/pull/2583) merged on 27 December 2026. It defines how clients may send reactions in Nostr groups that use LiveKit for calls. The reaction is a message to people in the room, not a signed Nostr event. Joining the call later does not give someone a list of reactions they missed.
+
+That distinction matters if a group mixes clients. The same tap can mean a brief signal during a call rather than a durable record attached to the group. Clients can agree on what to receive without agreeing on where a reaction appears on screen or how it is animated.
+
+## One packet instead of a stream
+
+The [merged text](https://github.com/nostr-protocol/nips/blob/8b67ed190132be48668d8d0e04384e25f842435c/29.md#reactions-in-av-spaces) calls for a single reliable data message on the topic `nostr.reaction`, sent to the whole room. Its payload is plain UTF-8: one Unicode emoji, or one HTTPS URL for a custom emoji image. It is not a JSON object. A receiver must discard anything outside those two forms, and a client that does not render custom images can discard the URL form too.
+
+This is a packet, not a text or byte stream. A stream gives a receiver a flow to manage until the sender closes it. A reaction needs no such ongoing state. The transport already handles retry and duplicate suppression within its own limits, so the sender must not add a retry after a failed send. The [LiveKit packet documentation](https://docs.livekit.io/transport/data/packets/) also explains that reliable delivery is best effort. A missing reaction is not proof that someone never tapped.
+
+## The room supplies the sender
+
+The client gets the sender from the participant identity on the message, not from a field in the payload. The first 64 characters of that identity represent the Nostr public key in lowercase hex. A device suffix can distinguish two connections for one person. A recipient that does not yet recognize the participant must drop the reaction. Display can also respect the recipient's mute and block settings.
+
+The ability to listen does not imply permission to send. Sending requires the LiveKit grant `canPublishData`. The specification says relays should omit it for listen-only tokens, and clients should hide the reaction control when it is absent. Receiving, rendering and sending are separate decisions.
+
+## What a client should verify
+
+A useful interoperability check is to put two supporting clients in the same room. Verify that a reaction appears briefly for someone already connected, is ignored from an unknown participant, and is not replayed to a late arrival. Check the listen-only view separately. When a URL reaction is allowed, test the case where one client renders it and the other deliberately ignores it. This is a difference the spec permits, not a failure of the shared message format.
+
+The merge does not add reactions to an installed app. It also does not define a call archive, prescribe a visual treatment or promise delivery across a disconnection. It gives implementing clients a common way to show a small piece of live feedback without turning it into a published Nostr event.

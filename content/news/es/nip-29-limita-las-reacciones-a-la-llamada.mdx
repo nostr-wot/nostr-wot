@@ -1,0 +1,48 @@
+---
+title: "NIP-29 limita las reacciones a la llamada"
+description: "Un cambio en NIP-29 da a las llamadas de LiveKit un formato común para las reacciones sin escribirlas en un relay de Nostr."
+excerpt: "Un cambio en NIP-29 da a las llamadas de LiveKit un formato común para las reacciones sin escribirlas en un relay de Nostr."
+date: "2026-12-27"
+publishedAt: "2026-12-29"
+backfilled: false
+type: "story"
+tags: ["Nostr","NIP","Protocol","Ecosystem"]
+featuredImage: "/images/news/nip-29-keeps-call-reactions-in-the-room.svg"
+translationKey: "nip-29-keeps-call-reactions-in-the-room"
+sources:
+  - title: "NIP-29 reaction specification"
+    url: "https://github.com/nostr-protocol/nips/blob/8b67ed190132be48668d8d0e04384e25f842435c/29.md#reactions-in-av-spaces"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-27"
+  - title: "NIP-29 pull request #2583"
+    url: "https://github.com/nostr-protocol/nips/pull/2583"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-27"
+  - title: "LiveKit data packets"
+    url: "https://docs.livekit.io/transport/data/packets/"
+    publisher: "LiveKit"
+    date: "2026-12-29"
+published: true
+---
+
+El [pull request #2583 de NIP-29](https://github.com/nostr-protocol/nips/pull/2583) se integró el 27 de diciembre de 2026. Define cómo pueden enviar reacciones los clientes de grupos Nostr que usan LiveKit para sus llamadas. La reacción es un mensaje para quienes están en la sala, no un evento firmado de Nostr. Quien entra más tarde no recibe una lista de reacciones anteriores.
+
+La diferencia importa cuando el grupo usa varios clientes. El mismo toque puede ser una señal breve durante una llamada en vez de un registro asociado al grupo. Los clientes pueden ponerse de acuerdo sobre qué recibir sin compartir una animación ni un lugar en la pantalla.
+
+## Un paquete en lugar de un flujo
+
+El [texto integrado](https://github.com/nostr-protocol/nips/blob/8b67ed190132be48668d8d0e04384e25f842435c/29.md#reactions-in-av-spaces) pide un único mensaje de datos fiable con el tema `nostr.reaction`, enviado a toda la sala. El contenido es texto UTF-8: un emoji Unicode o una URL HTTPS de una imagen de emoji personalizado. No es un objeto JSON. El receptor debe descartar lo que no tenga uno de esos formatos. Un cliente que no muestra imágenes personalizadas puede descartar las URL.
+
+Es un paquete, no un flujo de texto o de bytes. Un flujo obliga al receptor a mantener estado hasta que se cierre. Una reacción no necesita ese estado. El transporte ya gestiona los reintentos y los duplicados dentro de sus límites, así que el emisor no debe reintentar un envío fallido. La [documentación de paquetes de LiveKit](https://docs.livekit.io/transport/data/packets/) aclara que la entrega fiable es de mejor esfuerzo. Si falta una reacción, eso no demuestra que nadie la haya enviado.
+
+## La sala identifica al emisor
+
+El cliente toma la identidad del participante que acompaña al mensaje, no un campo de su contenido. Los primeros 64 caracteres de esa identidad representan la clave pública Nostr en hexadecimal minúsculo. Un sufijo permite distinguir dos dispositivos de la misma persona. Un receptor que aún no reconoce al participante debe descartar la reacción. La interfaz también puede respetar los silencios y bloqueos de quien recibe.
+
+Poder escuchar no implica poder enviar. El envío exige el permiso `canPublishData` de LiveKit. La especificación recomienda que los relays lo omitan en los tokens de solo escucha y que los clientes oculten el control cuando no esté presente. Recibir, mostrar y enviar son decisiones distintas.
+
+## Qué conviene verificar en un cliente
+
+Una prueba de interoperabilidad consiste en poner dos clientes compatibles en la misma sala. Comprueba que una reacción se vea brevemente para quien ya está conectado, que se ignore si viene de un participante desconocido y que no aparezca para quien se incorpora más tarde. Verifica por separado la vista de solo escucha. Con una reacción por URL, prueba que un cliente pueda mostrarla mientras el otro decide ignorarla. Esa diferencia está permitida y no es un fallo del formato común.
+
+La integración del texto no añade reacciones a una aplicación instalada. Tampoco define un archivo de llamadas, exige un diseño visual ni promete entrega tras un corte de conexión. Ofrece a los clientes que lo implementen una forma común de mostrar una señal en vivo sin publicarla como evento de Nostr.

@@ -1,0 +1,48 @@
+---
+title: "NIP-29 garde les réactions dans l’appel"
+description: "Une modification de NIP-29 définit un format commun pour les réactions dans les appels LiveKit sans les publier sur les relais Nostr."
+excerpt: "Une modification de NIP-29 définit un format commun pour les réactions dans les appels LiveKit sans les publier sur les relais Nostr."
+date: "2026-12-27"
+publishedAt: "2026-12-29"
+backfilled: false
+type: "story"
+tags: ["Nostr","NIP","Protocol","Ecosystem"]
+featuredImage: "/images/news/nip-29-keeps-call-reactions-in-the-room.svg"
+translationKey: "nip-29-keeps-call-reactions-in-the-room"
+sources:
+  - title: "NIP-29 reaction specification"
+    url: "https://github.com/nostr-protocol/nips/blob/8b67ed190132be48668d8d0e04384e25f842435c/29.md#reactions-in-av-spaces"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-27"
+  - title: "NIP-29 pull request #2583"
+    url: "https://github.com/nostr-protocol/nips/pull/2583"
+    publisher: "nostr-protocol/nips"
+    date: "2026-12-27"
+  - title: "LiveKit data packets"
+    url: "https://docs.livekit.io/transport/data/packets/"
+    publisher: "LiveKit"
+    date: "2026-12-29"
+published: true
+---
+
+La [pull request #2583 de NIP-29](https://github.com/nostr-protocol/nips/pull/2583) a été intégrée le 27 décembre 2026. Elle précise comment les clients peuvent envoyer des réactions dans les groupes Nostr qui utilisent LiveKit pour leurs appels. Une réaction est un message destiné aux personnes présentes dans la salle, pas un événement Nostr signé. Une personne qui arrive plus tard ne reçoit pas la liste des réactions précédentes.
+
+Cette distinction est utile quand le groupe réunit plusieurs clients. Un même geste peut rester un signal bref pendant l’appel au lieu de devenir une trace attachée au groupe. Les clients peuvent s’accorder sur le message à recevoir sans adopter la même animation ni l’afficher au même endroit.
+
+## Un paquet plutôt qu’un flux
+
+Le [texte intégré](https://github.com/nostr-protocol/nips/blob/8b67ed190132be48668d8d0e04384e25f842435c/29.md#reactions-in-av-spaces) prévoit un seul message de données fiable sur le topic `nostr.reaction`, envoyé à toute la salle. Son contenu est du texte UTF-8 : un emoji Unicode ou une URL HTTPS vers une image d’emoji personnalisé. Ce n’est pas un objet JSON. Le destinataire doit ignorer les autres formats. Un client qui n’affiche pas les images personnalisées peut aussi ignorer les URL.
+
+Il s’agit d’un paquet, pas d’un flux de texte ou d’octets. Un flux oblige le destinataire à conserver un état jusqu’à sa fermeture. Une réaction n’en a pas besoin. Le transport gère déjà les retransmissions et les doublons dans les limites de son fonctionnement. L’expéditeur ne doit donc pas répéter un envoi qui a échoué. La [documentation LiveKit sur les paquets](https://docs.livekit.io/transport/data/packets/) précise que la livraison fiable reste sans garantie. Une réaction absente ne prouve pas que personne n’a appuyé sur le bouton.
+
+## La salle identifie l’expéditeur
+
+Le client se base sur l’identité du participant associée au message, pas sur un champ du contenu. Les 64 premiers caractères représentent la clé publique Nostr en hexadécimal minuscule. Un suffixe peut distinguer deux connexions d’une même personne. Le destinataire doit ignorer la réaction s’il ne reconnaît pas encore le participant. L’affichage peut aussi tenir compte de ses réglages de masquage et de blocage.
+
+Pouvoir écouter ne donne pas le droit d’envoyer. L’envoi demande la permission LiveKit `canPublishData`. La spécification recommande aux relais de l’omettre des jetons d’écoute seule et aux clients de masquer la commande si elle manque. Recevoir, afficher et envoyer sont trois décisions distinctes.
+
+## Quoi vérifier dans un client
+
+Pour vérifier l’interopérabilité, réunir deux clients compatibles dans la même salle. Vérifier que la réaction apparaît brièvement pour une personne déjà connectée, est ignorée si le participant est inconnu et n’est pas rejouée pour les nouveaux arrivants. Vérifier à part la vue en écoute seule. Avec une réaction par URL, un client peut afficher l’image tandis que l’autre l’ignore. La spécification autorise cet écart : ce n’est pas un défaut du format commun.
+
+L’intégration du texte n’ajoute pas de réactions aux applications installées. Elle ne définit pas d’archive d’appel, n’impose pas de style visuel et ne garantit pas la livraison après une déconnexion. Elle donne aux clients qui l’implémentent un mécanisme commun pour montrer un signe en direct sans le publier comme événement Nostr.
