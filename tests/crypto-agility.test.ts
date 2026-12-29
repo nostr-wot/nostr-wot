@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { GET } from '../app/.well-known/crypto-agility.json/route';
+
+test('a new UTC day renews the declaration without replacing the dated TLS evidence', async (t) => {
+  const origin = 'https://nostrwot.com';
+  const now = t.mock.method(Date, 'now', () => Date.parse('2026-12-31T23:59:59Z'));
+  const response = GET();
+  assert.match(response.headers.get('content-type')!, /^application\/json/);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  const text = await response.text();
+  assert.equal(await GET().text(), text);
+  const manifest = JSON.parse(text);
+  assert.equal(manifest.version, 3);
+  assert.equal(manifest.subject.id, origin);
+  assert.equal(manifest.generatedAt, '2026-12-31T00:00:00Z');
+  assert.equal(manifest.expiresAt, '2027-01-30T00:00:00Z');
+  const [inventory] = manifest.evidence;
+  assert.equal(inventory.uri, origin + '/.well-known/crypto-agility-inventory.json');
+  const receipt = readFileSync('public/.well-known/crypto-agility-inventory.json');
+  assert.equal(JSON.parse(receipt.toString()).subject, origin);
+  assert.equal(createHash('sha256').update(receipt).digest('hex'), inventory.digest.value);
+  now.mock.mockImplementation(() => Date.parse('2027-01-01T00:00:00Z'));
+  const next = await GET().json();
+  assert.equal(next.generatedAt, '2027-01-01T00:00:00Z');
+  assert.equal(next.expiresAt, '2027-01-31T00:00:00Z');
+  assert.deepEqual(next.evidence, manifest.evidence);
+});

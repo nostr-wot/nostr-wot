@@ -1,0 +1,43 @@
+{
+  "version": 3,
+  "manifestType": "crypto-agility",
+  "subject": {
+    "kind": "origin",
+    "id": "https://nostrwot.com",
+    "environment": "production"
+  },
+  "observations": [],
+  "evidence": [
+    {
+      "id": "tls-inventory",
+      "subjectId": "https://nostrwot.com",
+      "purpose": "inventory",
+      "mediaType": "application/json",
+      "uri": "https://nostrwot.com/.well-known/crypto-agility-inventory.json",
+      "digest": {
+        "algorithm": "sha-256",
+        "value": "40901398828e9d2ee3883d95e37362245d6857b94016578ba112d0d7b1f4fdac"
+      }
+    }
+  ],
+  "migration": [],
+  "profiles": [
+    {
+      "id": "public-https-origin",
+      "endpointRole": "server",
+      "deviceClass": "server",
+      "protocol": "TLS 1.3",
+      "keyEstablishment": [
+        "X25519MLKEM768",
+        "X25519"
+      ],
+      "authentication": [
+        "ecdsa_secp256r1_sha256"
+      ],
+      "fallback": "allow-classical",
+      "evidenceIds": [
+        "tls-inventory"
+      ]
+    }
+  ]
+}
