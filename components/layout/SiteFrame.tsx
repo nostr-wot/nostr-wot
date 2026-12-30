@@ -6,7 +6,7 @@ import { usePathname } from "@/i18n/routing";
 import { Header, Footer, PageTransition } from "@/components/layout";
 
 const PeopleNetwork = dynamic(() => import("@/components/illustrations/PeopleNetwork"), { ssr: false });
-const networkPages = new Set(["/", "/features", "/about", "/oracle", "/download"]);
+const networkPages = new Set(["/", "/features", "/guides", "/docs", "/news", "/about", "/oracle", "/download"]);
 
 export default function SiteFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname().replace(/\/$/, "") || "/";

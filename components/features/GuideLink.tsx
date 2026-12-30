@@ -23,7 +23,7 @@ export function GuideLink({ locale, guide, Icon, title, description, variant = "
       href={guideHref(guide, locale)}
       className={`group flex h-full items-start rounded-lg hover:no-underline ${compact ? "gap-3 py-2" : "gap-4 py-5 md:py-6"} ${focusRing}`}
     >
-      <span aria-hidden="true" className="mt-0.5 shrink-0 text-primary-dark dark:text-indigo-300">
+      <span aria-hidden="true" className={`shrink-0 text-primary-dark dark:text-indigo-300 ${compact ? "mt-0.5" : "grid size-11 place-items-center rounded-2xl bg-indigo-100/80 dark:bg-indigo-900/50 motion-safe:transition-transform motion-safe:group-hover:-rotate-6"}`}>
         <Icon className="size-6" />
       </span>
       <div className="min-w-0 flex-1 wrap-anywhere">
@@ -33,7 +33,7 @@ export function GuideLink({ locale, guide, Icon, title, description, variant = "
         <p className={`mt-1 leading-relaxed text-gray-600 dark:text-gray-400 ${compact ? "text-sm" : "text-base"}`}>{description}</p>
       </div>
       {!compact && (
-        <span aria-hidden="true" className="mt-1.5 shrink-0 text-gray-500 group-hover:text-primary-dark dark:group-hover:text-indigo-300 dark:text-gray-400">
+        <span aria-hidden="true" className="mt-1.5 shrink-0 text-gray-500 motion-safe:transition-transform motion-safe:group-hover:translate-x-1 group-hover:text-primary-dark dark:group-hover:text-indigo-300 dark:text-gray-400">
           <ChevronRightIcon className="size-4" />
         </span>
       )}

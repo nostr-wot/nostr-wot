@@ -1,0 +1,87 @@
+.scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: #413971;
+  --signal: #5c55dc;
+  --paper: #fffefa;
+  --fold: #c7c5ff;
+  --crease: #ebe9ff;
+  --sky: #e5f5ff;
+  --ridge: #dfdaff;
+  --bank: #a5b4fc;
+  --mint: #7ed5be;
+}
+
+:global(.dark) .scene {
+  color: #d9d6ff;
+  --signal: #abaaff;
+  --paper: #282748;
+  --fold: #54538d;
+  --crease: #434171;
+  --sky: #34345d;
+  --ridge: #55528c;
+  --bank: #696bb9;
+  --mint: #35887f;
+}
+
+.report {
+  stroke-dashoffset: -53;
+  stroke-dasharray: 0.1 101;
+}
+
+.reader {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .beacon { animation: light 4.5s ease-in-out infinite; }
+
+  .inner, .middle, .outer {
+    animation: broadcast 4.5s ease-in-out infinite;
+  }
+
+  .middle { animation-delay: 180ms; }
+  .outer { animation-delay: 360ms; }
+  .later { --lag: 380ms; }
+
+  .report {
+    animation: deliver 4.5s ease-in-out var(--lag, 0s) infinite backwards;
+  }
+
+  .reader {
+    animation: nod 4.5s ease-in-out var(--lag, 0s) infinite backwards;
+  }
+
+  .rays {
+    animation: respond 4.5s ease-out var(--lag, 0s) infinite backwards;
+  }
+
+}
+
+@keyframes light {
+  0%, 28%, 100% { fill: #ff866c; }
+  12% { fill: #ffdf62; }
+}
+
+@keyframes broadcast {
+  0%, 28%, 100% { opacity: .42; }
+  12% { opacity: 1; }
+}
+
+@keyframes deliver {
+  0%, 16% { opacity: 0; stroke-dashoffset: 0; }
+  19%, 51% { opacity: 1; }
+  54%, 100% { opacity: 0; stroke-dashoffset: -100; }
+}
+
+@keyframes nod {
+  0%, 50%, 71%, 100% { transform: none; }
+  58% { transform: translateY(-6px) rotate(-4deg); }
+}
+
+@keyframes respond {
+  0%, 49%, 78%, 100% { opacity: 0; }
+  56%, 65% { opacity: 1; }
+}

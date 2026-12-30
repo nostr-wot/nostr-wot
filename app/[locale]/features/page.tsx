@@ -11,7 +11,7 @@ import {
   SettingsIcon,
   UserAddIcon,
 } from "@/components/icons";
-import { NetworkHub } from "@/components/illustrations/NetworkHub";
+import { SignerScene } from "@/components/illustrations/chapters/SignerScene";
 import { CodeBlock, ExternalLinkButton, focusRing, LinkButton, PageHero, Section } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { Link } from "@/i18n/routing";
@@ -92,8 +92,8 @@ export default async function FeaturesPage({ params }: Props) {
           align="left"
           title={t("hero.title")}
           subtitle={t("hero.description")}
-          network="hub"
-          artwork={<NetworkHub />}
+          variant="chapter"
+          artwork={<SignerScene />}
         >
           <SignerActions />
         </PageHero>
@@ -114,7 +114,7 @@ export default async function FeaturesPage({ params }: Props) {
           </ul>
         </Section>
 
-        <Section padding="sm" className="border-t border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+        <Section padding="sm" className="border-t border-gray-200 bg-white/75 dark:border-gray-800 dark:bg-gray-900/60">
           <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-14">
             <div>
               <h2 className="text-3xl font-bold tracking-tight">{t("api.title")}</h2>

@@ -10,8 +10,8 @@ import type { NewsPostMeta } from '@/lib/news';
 import { generateOpenGraph, generateTwitter, getFullUrl } from '@/lib/metadata';
 import { type Locale, locales, defaultLocale } from '@/i18n/config';
 import { NewsList } from '@/components/news/NewsList';
-import { NewsCard } from '@/components/news';
-import { ScrollReveal } from '@/components/ui';
+import { NewsScene } from '@/components/illustrations/chapters/NewsScene';
+import { PageHero, ScrollReveal, focusRing } from '@/components/ui';
 import { JsonLd, breadcrumbJsonLd, collectionPageJsonLd } from '@/lib/jsonld';
 import { NewsletterSection } from '@/components/layout/NewsletterSection';
 
@@ -161,10 +161,15 @@ export default async function NewsPage({ params, searchParams }: Props) {
     <>
       <JsonLd data={[collectionLd, crumbsLd]} />
       <main>
-        <h1 className="sr-only">{t('title')}</h1>
-
-        <div className="mx-auto grid max-w-screen-2xl gap-8 px-6 py-10 lg:grid-cols-[minmax(0,1fr)_260px] lg:px-8 xl:grid-cols-[190px_minmax(0,1fr)_260px]">
-          <div className="min-w-0 lg:col-start-1 lg:row-start-1 xl:col-start-2">
+        <PageHero variant="chapter" align="left" title={t('indexTitle')} subtitle={t('subtitle')} artwork={<NewsScene />}>
+          {archiveMonths.length > 0 && (
+            <a href="#news-archive" className={`mt-5 inline-flex rounded font-semibold text-primary-dark hover:underline dark:text-indigo-300 ${focusRing}`}>
+              {t('archive.title')}
+            </a>
+          )}
+        </PageHero>
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 pb-16 pt-6 lg:grid-cols-[minmax(0,1fr)_270px]">
+          <div className="min-w-0">
           {/* Filtered results header */}
           {isFiltered && posts.length > 0 && (
             <ScrollReveal animation="fade-up">
@@ -194,7 +199,7 @@ export default async function NewsPage({ params, searchParams }: Props) {
 
           <NewsList key={JSON.stringify([locale, query, selectedTags, page])} posts={posts} featured={!isFiltered && page === 1} />
 
-          {/* Empty state — the state this section ships in. */}
+
           {!isFiltered && allPosts.length === 0 && (
             <ScrollReveal animation="fade-up" delay={100}>
               <div className="max-w-2xl mx-auto rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 bg-gray-50/60 dark:bg-gray-800/30 px-8 py-16 text-center">
@@ -231,14 +236,7 @@ export default async function NewsPage({ params, searchParams }: Props) {
 
           </div>
 
-          <aside aria-labelledby="latest-news-heading" className="min-w-0 lg:col-span-2 xl:col-span-1 xl:col-start-1 xl:row-start-1">
-            <h2 id="latest-news-heading" className="mb-2 border-b border-gray-300 pb-3 text-base font-bold dark:border-gray-700">{t('latest')}</h2>
-            <div className="divide-y divide-gray-200 dark:divide-gray-800">
-              {allPosts.slice(0, 8).map(post => <NewsCard key={post.slug} post={post} variant="headline" />)}
-            </div>
-          </aside>
-
-          <aside className="min-w-0 space-y-8 lg:col-start-2 lg:row-start-1 xl:col-start-3" aria-label={t('layout.resources')}>
+          <aside className="min-w-0 space-y-8" aria-label={t('layout.resources')}>
             <NewsletterSection variant="compact" />
             {archiveMonths.length > 0 && (
               <section id="news-archive" aria-labelledby="archive-heading" className="scroll-mt-24">

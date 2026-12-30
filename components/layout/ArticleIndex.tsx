@@ -7,8 +7,10 @@ import type { GuidePostMeta } from '@/lib/guides';
 import { getFullUrl } from '@/lib/metadata';
 import { JsonLd } from '@/lib/jsonld';
 import { BlogCard, BlogSidebar } from '@/components/blog';
-import { GuideCard, GuideSidebar } from '@/components/guides';
-import { ScrollReveal, Section } from '@/components/ui';
+import { GuideCard } from '@/components/guides';
+import { GuideScene } from '@/components/illustrations/chapters/GuideScene';
+import { ArticleSidebar } from './ArticleSidebar';
+import { PageHero, ScrollReveal, Section } from '@/components/ui';
 import { NewsletterSection } from './NewsletterSection';
 
 type ArticleIndexProps = {
@@ -60,14 +62,20 @@ export async function ArticleIndex({ section, locale, posts, tags, searchParams 
   return (
     <main>
       <JsonLd data={jsonLd} />
-      <Section padding="lg" className="pt-24">
-        <div className="mx-auto max-w-3xl text-center">
-          <h1 className="mb-4 text-3xl font-bold md:text-4xl">{t('title')}</h1>
-          <p className="text-lg text-gray-600 dark:text-gray-400">{t('subtitle')}</p>
-        </div>
-      </Section>
+      {isBlog ? (
+        <Section padding="lg" className="pt-24">
+          <div className="mx-auto max-w-3xl text-center">
+            <h1 className="mb-4 text-3xl font-bold md:text-4xl">{t('title')}</h1>
+            <p className="text-lg text-gray-600 dark:text-gray-400">{t('subtitle')}</p>
+          </div>
+        </Section>
+      ) : (
+        <PageHero variant="chapter" align="left" title={t('indexTitle')} subtitle={t('subtitle')} artwork={<GuideScene />}>
+          <ArticleSidebar key={JSON.stringify([selectedTags, query])} variant="toolbar" section="guides" {...sidebarProps} allPosts={searchable} />
+        </PageHero>
+      )}
 
-      <div className="mx-auto max-w-7xl px-6 pb-16">
+      <div className={`mx-auto px-6 pb-16 ${isBlog ? "max-w-7xl" : "max-w-6xl pt-6"}`}>
         <div className="lg:flex lg:gap-8">
           <div className="min-w-0 flex-1">
             {featured && (
@@ -81,16 +89,16 @@ export async function ArticleIndex({ section, locale, posts, tags, searchParams 
 
             {grid.length > 0 && (
               <section>
-                <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
                     {isFiltered ? t('searchResults', { count: results.length }) : t(isBlog ? 'latestPosts' : 'allGuides')}
                   </h2>
                   {isFiltered && <Link href={path} className="text-sm text-primary hover:underline">{t('clearFilters')}</Link>}
                 </div>
-                <div className={`grid md:grid-cols-2 ${isBlog ? 'gap-8' : 'gap-6 lg:grid-cols-3'}`}>
+                <div className={`grid md:grid-cols-2 ${isBlog ? 'gap-8' : 'gap-x-12 border-t border-gray-200 dark:border-gray-800'}`}>
                   {grid.map((post, index) => (
                     <ScrollReveal key={post.slug} animation="fade-up" delay={100 + (index % 3) * 50}>
-                      {isBlog ? <BlogCard post={post} /> : <GuideCard guide={post} />}
+                      {isBlog ? <BlogCard post={post} /> : <GuideCard guide={post} variant="row" />}
                     </ScrollReveal>
                   ))}
                 </div>
@@ -110,13 +118,13 @@ export async function ArticleIndex({ section, locale, posts, tags, searchParams 
             )}
           </div>
 
-          <aside className={`mt-8 w-full shrink-0 lg:mt-0 ${isBlog ? 'lg:w-80' : 'lg:w-72'}`}>
-            <div key={JSON.stringify([selectedTags, query])} className="lg:sticky lg:top-24">
-              {isBlog
-                ? <BlogSidebar {...sidebarProps} allPosts={searchable} />
-                : <GuideSidebar {...sidebarProps} allGuides={searchable} />}
-            </div>
-          </aside>
+          {isBlog && (
+            <aside className="mt-8 w-full shrink-0 lg:mt-0 lg:w-80">
+              <div key={JSON.stringify([selectedTags, query])} className="lg:sticky lg:top-24">
+                <BlogSidebar {...sidebarProps} allPosts={searchable} />
+              </div>
+            </aside>
+          )}
         </div>
 
         <ScrollReveal animation="fade-left" delay={200}>

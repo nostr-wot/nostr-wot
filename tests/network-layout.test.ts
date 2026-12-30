@@ -32,3 +32,16 @@ test("the web follows scroll in both directions and skips interpolation for redu
   assert.equal(sceneAt(anchors, 800, false)?.to, home);
   assert.equal(sceneAt(anchors, 815, false)?.from, demo);
 });
+
+test("chapter backgrounds leave the main illustration in the foreground", () => {
+  for (const width of [272, 352, 448]) {
+    const frame = { left: 70, top: 90, width, height: width * 260 / 480 };
+    const left = positions("chapter", frame, false);
+    const right = positions("chapter", frame, true);
+    for (const [i, p] of left.entries()) {
+      assert.ok(p.radius <= 5 && right[i].radius <= 5);
+      assert.ok(Math.abs(p.x + right[i].x - 2 * frame.left - width) < 0.001);
+      assert.equal(p.y, right[i].y);
+    }
+  }
+});

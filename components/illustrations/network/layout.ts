@@ -13,7 +13,7 @@ export const edges = [
   [9, 12], [9, 14], [9, 17], [10, 11], [10, 12], [10, 15], [11, 15],
 ] as const;
 
-export type Stage = "home" | "demo" | "hub" | "sides";
+export type Stage = "home" | "demo" | "hub" | "sides" | "chapter";
 export type Point = { x: number; y: number; radius: number };
 export type Frame = { left: number; top: number; width: number; height: number };
 export const clamp = (n: number) => Math.max(0, Math.min(n, 1));
@@ -28,6 +28,10 @@ export function positions(stage: Stage, frame: Frame, right: boolean): Point[] {
     const portrait = i < 2;
     const size = [46, 36, 27, 6, 9, 4, 8, 6, 5, 11, 7, 4, 5, 5, 6, 8, 5, 5][i];
     const fromEdge = (dx: number) => left + (right ? width - dx : dx);
+    if (stage === "chapter") {
+      // Small signals only. Each introduction has its own foreground drawing.
+      return { x: fromEdge((x - .04) * width), y: top + y * height, radius: Math.min(5, size * .48) };
+    }
     if (stage === "hub") {
       // The center is occupied by the brand mark.
       const scale = width / 500;

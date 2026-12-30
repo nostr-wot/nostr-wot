@@ -7,6 +7,7 @@ export function startNetwork(sky: HTMLElement, control: HTMLButtonElement, pause
   const context = canvas.getContext("2d");
   if (!context) return;
   const ctx = context;
+  const frame = sky.parentElement!;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const faces = Array.from(sky.querySelectorAll("div"));
   const sides = [faces.slice(0, 3), faces.slice(3)];
@@ -68,6 +69,8 @@ export function startNetwork(sky: HTMLElement, control: HTMLButtonElement, pause
     const stage = scene && (scene.progress < .5 ? scene.from : scene.to);
     const distance = stage ? Math.max(0, y - stage.top - stage.height, stage.top - y - height) : Infinity;
     const visible = stage && distance < 60;
+    const playState = visible && animate ? "playing" : "paused";
+    if (frame.dataset.motion !== playState) frame.dataset.motion = playState;
     const ease = animate && points.length ? 1 - Math.exp(-dt * 8) : 1;
     opacity = mix(opacity, visible ? 1 : 0, ease);
     if (opacity < .005 && !visible) {
@@ -88,10 +91,11 @@ export function startNetwork(sky: HTMLElement, control: HTMLButtonElement, pause
     const hub = stage.name === "hub";
     if (sky.dataset.stage !== stage.name) sky.dataset.stage = stage.name;
     if (!points.length) points = stage.layout.map(side => side.map(p => ({ ...p })));
-    const people = mix(from.name === "demo" ? 0 : 1, to.name === "demo" ? 0 : 1, progress);
+    const hasFaces = (name: Stage) => name === "chapter" || name === "demo" ? 0 : 1;
+    const people = mix(hasFaces(from.name), hasFaces(to.name), progress);
     const crossover = Math.sin(progress * Math.PI);
     // Let the two halves fold around the note without drawing over its caption.
-    canvas.style.opacity = String(1 - .82 * crossover);
+    canvas.style.opacity = String(stage.name === "chapter" ? .38 : 1 - .82 * crossover);
     burst = animate ? Math.max(0, burst - dt * 1.6) : 0;
     const drift = stage.name === "home" && width >= 832 ? 1 : .38;
     ctx.clearRect(0, 0, width, height);
@@ -171,6 +175,7 @@ export function startNetwork(sky: HTMLElement, control: HTMLButtonElement, pause
     navigate() { clear(); measure(); },
     pause(value: boolean) { paused = value; schedule(); },
     destroy() {
+      delete frame.dataset.motion;
       events.abort();
       resize.disconnect();
       theme.disconnect();

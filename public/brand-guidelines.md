@@ -106,7 +106,7 @@ Import shared controls from `@/components/ui` and icons from `@/components/icons
 | Action | `Button`, `variant="primary\|secondary\|outline\|ghost\|white\|white-outline"`, `size="sm\|md\|lg"` | Use `type="button"` for non-submit actions. No built-in `loading` prop. |
 | Internal CTA | `LinkButton`, `href` | Locale-aware. Also supports `white` and `white-outline`. |
 | External CTA | `ExternalLinkButton`, `href` | Opens a new tab with `noopener noreferrer`; also has white variants. |
-| Page introduction | `PageHero`, `title`, `subtitle`, `variant="standard\|compact\|showcase"`, `align="left\|center"`, optional `artwork` | Pass an optional action or credit as children. |
+| Page introduction | `PageHero`, `title`, `subtitle`, `variant="standard\|compact\|showcase\|chapter\|inset"`, `align="left\|center"`, optional `artwork` | Pass an optional action or credit as children. |
 | General surface | `Card`, `variant="default\|interactive\|gradient"`, `padding`, `gradient` | Interactive appearance does not create link/button semantics. |
 | Feature summary | `FeatureCard`, `icon`, `title`, `description`, optional `iconBg` | Larger rounded surface used in the media kit. |
 | Status | `Badge`, `variant="primary\|success\|warning\|error\|neutral"`, `size` | Include text; check contrast. |
@@ -218,7 +218,11 @@ The approved illustrated-page direction is **tactile indigo enamel objects, pale
 
 ## Theme, interaction and motion
 
-`SiteFrame` loads one decorative `PeopleNetwork` across home, features, about, oracle and download. Reuse `NetworkHub` for an illustrated introduction on these routes. `data-network` anchors locate the web within the page. Give it clear space around localized text, reserve the gutters for wide download layouts and keep reading pages free of continuous motion. Respect the pause preference and reduced motion. Keep content and navigation available without the canvas or JavaScript.
+`SiteFrame` loads one decorative `PeopleNetwork` across the home, features, guides, developer, news, about, oracle and download pages. Reuse `NetworkHub` for an illustrated introduction on these routes. `data-network` anchors locate the web within the page. Give it clear space around localized text, reserve the gutters for wide download layouts and keep reading pages free of continuous motion. Respect the pause preference and reduced motion. Keep content and navigation available without the canvas or JavaScript.
+
+Use `PageHero variant="chapter"` for Features, Guides and News. The developer introduction uses `variant="inset"` inside the docs layout. Compose the artwork from `components/illustrations/chapters` with the shared 480 × 260 viewBox. The signing request, trail, code preview and broadcast each tell a different story. Restrict looping animation to `prefers-reduced-motion: no-preference` and preserve a fully readable static drawing. The frame controls playback of every scene with `data-motion`.
+
+Keep the desktop navigation in reading order with Download followed by the language code and theme control. The language selector uses a labelled native select. On small screens keep preferences in the menu and Download directly accessible.
 
 Theme state belongs to `ThemeProvider` and `ThemeToggle`. Use `dark:` variants tied to the root class. Test manual light with a dark OS and manual dark with a light OS, not only matching system themes. Labs defaults to dark when no manual preference exists; preserve that behavior unless changing the Labs product itself.
 

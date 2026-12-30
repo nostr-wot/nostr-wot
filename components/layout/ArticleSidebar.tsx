@@ -1,14 +1,15 @@
 "use client";
 
 import {blogFilterUrl, matchesArticle, visibleBlogTopics} from '@/lib/blog-filters';
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {useLocale, useTranslations} from 'next-intl';
 import {Link, useRouter} from '@/i18n/routing';
 import {type Locale, localeNames, locales} from '@/i18n/config';
 import SearchableSelect from '@/components/ui/SearchableSelect';
 
-export function ArticleSidebar({section, tags, currentTags = [], currentQuery = '', currentLocale, translations, allPosts=[]}: {
+export function ArticleSidebar({section, tags, currentTags = [], currentQuery = '', currentLocale, translations, allPosts=[], variant = "sidebar"}: {
   section: 'blog' | 'guides';
+  variant?: 'sidebar' | 'toolbar';
   tags: string[];
   currentTags?: string[];
   currentQuery?: string;
@@ -23,17 +24,26 @@ export function ArticleSidebar({section, tags, currentTags = [], currentQuery = 
   const [topicQuery, setTopicQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const availableLocales = translations ? Object.keys(translations) as Locale[] : [...locales];
+  const filter = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    if (variant !== 'toolbar') return;
+    const dismiss = (event: Event) => {
+      const menu = filter.current;
+      if (menu?.open && !menu.contains(event.target as Node)) menu.open = false;
+    };
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+    };
+  }, [variant]);
+
   const visibleTags = visibleBlogTopics(tags, currentTags, topicQuery);
   const showLanguageSwitcher = availableLocales.length > 1;
 
-  return (
-    <div className="space-y-5">
-      {showLanguageSwitcher && <SearchableSelect
-        label={t('language')} value={currentLocale || locale}
-        options={availableLocales.map(loc => ({ value: loc, label: localeNames[loc] }))}
-        emptyText={t('noOptions')}
-        onSelect={value => router.push(translations?.[value as Locale] ? `/${section}/${translations[value as Locale]}` : `/${section}`, { locale: value as Locale })}
-      />}
+  const topics = (
       <fieldset>
         <legend className="mb-2 text-sm font-semibold">{t('tags')}</legend>
         <label htmlFor={`${section}-topic-search`} className="sr-only">{t('searchTopics')}</label>
@@ -51,10 +61,12 @@ export function ArticleSidebar({section, tags, currentTags = [], currentQuery = 
           {!visibleTags.length && <p className="text-sm text-gray-500">{t('noOptions')}</p>}
         </div>
       </fieldset>
+  );
+  const search = (
       <form onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setSearchOpen(false); }} onKeyDown={event => { if (event.key === 'Escape') setSearchOpen(false); }} className="relative" onSubmit={event => {
         event.preventDefault(); router.push(blogFilterUrl(currentTags, searchQuery, section));
       }}>
-        <label htmlFor={`${section}-sidebar-search`} className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">{t('search')}</label>
+        <label htmlFor={`${section}-sidebar-search`} className={variant === "toolbar" ? "sr-only" : "mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400"}>{t('search')}</label>
         <input id={`${section}-sidebar-search`} type="search" value={searchQuery}
           onFocus={() => setSearchOpen(true)} onChange={event => { setSearchQuery(event.target.value); setSearchOpen(true); }} placeholder={t('searchPlaceholder')}
           className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary dark:border-gray-600 dark:bg-gray-900 dark:text-white" />
@@ -65,8 +77,39 @@ export function ArticleSidebar({section, tags, currentTags = [], currentQuery = 
           <button type="submit" className="w-full px-3 py-2 text-left text-sm text-primary">{t('viewAllResults')}</button>
         </div>}
       </form>
+  );
 
+  if (variant === 'toolbar') {
+    return (
+      <div className="relative mt-5 flex max-w-lg items-center gap-3">
+        <div className="min-w-0 flex-1">{search}</div>
+        <details ref={filter} onKeyDown={event => {
+          if (event.key === 'Escape') {
+            event.currentTarget.open = false;
+            event.currentTarget.querySelector('summary')?.focus();
+          }
+        }}>
+          <summary className="cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold hover:border-primary dark:border-gray-600 dark:bg-gray-900">
+            {t('tags')}{currentTags.length ? ` (${currentTags.length})` : ''}
+          </summary>
+          <div className="absolute inset-x-0 top-full z-20 mt-2 rounded-xl border border-gray-200 bg-white p-4 shadow-lg dark:border-gray-700 dark:bg-gray-900">
+            {topics}
+          </div>
+        </details>
+      </div>
+    );
+  }
 
+  return (
+    <div className="space-y-5">
+      {showLanguageSwitcher && <SearchableSelect
+        label={t('language')} value={currentLocale || locale}
+        options={availableLocales.map(loc => ({ value: loc, label: localeNames[loc] }))}
+        emptyText={t('noOptions')}
+        onSelect={value => router.push(translations?.[value as Locale] ? `/${section}/${translations[value as Locale]}` : `/${section}`, { locale: value as Locale })}
+      />}
+      {topics}
+      {search}
     </div>
   );
 }

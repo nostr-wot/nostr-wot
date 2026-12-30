@@ -1,11 +1,11 @@
-import { ChevronRightIcon } from "@/components/icons";
+import { DeveloperScene } from "@/components/illustrations/chapters/DeveloperScene";
 import { DocLinkCard } from "@/components/docs/DocLinkCard";
 import { serializeJsonLd } from '@/lib/serialize-jsonld';
 import { withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
-import { CodeBlock, InlineCode, LinkButton, ScrollReveal } from "@/components/ui";
+import { CodeBlock, InlineCode, LinkButton, PageHero, focusRing } from "@/components/ui";
 import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl } from "@/lib/metadata";
 import { type Locale } from "@/i18n/config";
 
@@ -62,87 +62,28 @@ export default async function DocsOverviewPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
-      <article className="prose prose-gray dark:prose-invert max-w-none">
-        <ScrollReveal animation="fade-up">
-          <h1>{t("overview.title")}</h1>
-          <Link href="/help" className="mb-5 inline-block text-primary hover:underline">{help("title")} →</Link>
-
-          <p className="lead text-xl text-gray-600 dark:text-gray-400">
-            {t("overview.description")}
-          </p>
-        </ScrollReveal>
-
-        <ScrollReveal animation="fade-up" delay={100}>
-        <div className="grid md:grid-cols-2 gap-6 not-prose my-8">
-          <DocLinkCard href="/passkey-integrations" variant="overview" title={integrations("cardTitle")}>
-            {integrations("cardBody")}
-          </DocLinkCard>
-          <DocLinkCard href="/docs/extension" variant="overview" title={t("overview.extension.title")}>
-            {t("overview.extension.description")} <InlineCode>{t("overview.extension.api")}</InlineCode> {t("overview.extension.forClientSide")}
-          </DocLinkCard>
-          <DocLinkCard href="/docs/oracle" variant="overview" title={t("overview.oracle.title")}>
-            {t("overview.oracle.description")}
-          </DocLinkCard>
-          <DocLinkCard href="/docs/lnbits-proxy" variant="overview" title={t("overview.lnbitsProxy.title")}>
-            {t("overview.lnbitsProxy.description")}
-          </DocLinkCard>
-        </div>
-        </ScrollReveal>
-
-        <ScrollReveal animation="fade-up" delay={150}>
-        <p>
-          {t("overview.fundamentalQuestion")} <em>&quot;{t("overview.question")}&quot;</em>
-        </p>
-
-        <h2>{t("integration.choose")}</h2>
-        </ScrollReveal>
-
-        <ScrollReveal animation="fade-up" delay={200}>
-        <div className="not-prose space-y-4 my-6">
-          <div className="flex items-start gap-4 p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-900">
-            <div className="flex-shrink-0 w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
-              <svg className="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
+      <article>
+        <div className="not-prose">
+          <PageHero variant="inset" align="left" title={t("hero.title")} subtitle={t("hero.subtitle")} artwork={<DeveloperScene />}>
+            <div className="mt-6 flex flex-wrap items-center gap-5">
+              <LinkButton href="/docs/getting-started">{t("sidebar.quickStart")}</LinkButton>
+              <Link href="/help" className={`rounded font-medium text-primary-dark hover:underline dark:text-indigo-300 ${focusRing}`}>{help("title")}</Link>
             </div>
-            <div>
-              <h3 className="font-semibold mb-1">{t("integration.extensionTitle")}</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{t("integration.extensionDescription")}</p>
-              <Link href="/docs/extension" className="text-sm text-primary hover:underline">{t("integration.extensionLink")}</Link>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-4 p-4 bg-green-50 dark:bg-green-950/30 rounded-lg border border-green-200 dark:border-green-900">
-            <div className="flex-shrink-0 w-10 h-10 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
-              <svg className="w-5 h-5 text-green-600 dark:text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2" />
-              </svg>
-            </div>
-            <div>
-              <h3 className="font-semibold mb-1">{t("integration.oracleTitle")}</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{t("integration.oracleDescription")}</p>
-              <Link href="/docs/oracle" className="text-sm text-primary hover:underline">{t("integration.oracleLink")}</Link>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-4 p-4 bg-purple-50 dark:bg-purple-950/30 rounded-lg border border-purple-200 dark:border-purple-900">
-            <div className="flex-shrink-0 w-10 h-10 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
-              <svg className="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <div>
-              <h3 className="font-semibold mb-1">{t("integration.sdkTitle")}</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{t("integration.sdkDescription")}</p>
-              <Link href="/docs/sdk" className="text-sm text-primary hover:underline">{t("integration.sdkLink")}</Link>
+          </PageHero>
+          <h2 className="mb-5 text-2xl tracking-tight">{t("integration.choose")}</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <DocLinkCard href="/docs/extension" title={t("overview.extension.title")}>
+              {t("overview.extension.description")} <InlineCode>{t("overview.extension.api")}</InlineCode> {t("overview.extension.forClientSide")}
+            </DocLinkCard>
+            <DocLinkCard href="/docs/sdk" title={t("integration.sdkTitle")}>{t("integration.sdkDescription")}</DocLinkCard>
+            <DocLinkCard href="/docs/oracle" title={t("overview.oracle.title")}>{t("overview.oracle.description")}</DocLinkCard>
+            <DocLinkCard href="/docs/lnbits-proxy" title={t("overview.lnbitsProxy.title")}>{t("overview.lnbitsProxy.description")}</DocLinkCard>
+            <div className="sm:col-span-2">
+              <DocLinkCard href="/passkey-integrations" title={integrations("cardTitle")}>{integrations("cardBody")}</DocLinkCard>
             </div>
           </div>
         </div>
-        </ScrollReveal>
-
-        <ScrollReveal animation="fade-up" delay={250}>
         <h2>{t("integration.exampleTitle")}</h2>
-
         <p>{t("integration.exampleDescription")}</p>
 
         <CodeBlock
@@ -160,16 +101,6 @@ console.log(hops === null ? "No indexed path within 2 hops" : hops);
 // Use /trust for separate public mute evidence.`}
         />
         <p>{t.rich("integration.sdkCompatibilityLink", { link0: chunks => <Link href="/docs/sdk/wot">{chunks}</Link> })}</p>
-        </ScrollReveal>
-
-        <ScrollReveal animation="fade-up" delay={300}>
-        <div className="not-prose mt-8 flex gap-4">
-          <LinkButton href="/docs/getting-started">
-            {t("labels.getStarted")}
-            <ChevronRightIcon className="size-4" />
-          </LinkButton>
-        </div>
-        </ScrollReveal>
       </article>
     </>
   );

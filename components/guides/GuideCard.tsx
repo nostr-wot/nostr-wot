@@ -7,7 +7,7 @@ export type { GuidePostMeta };
 
 interface GuideCardProps {
   guide: GuidePostMeta;
-  featured?: boolean;
+  variant?: 'standard' | 'featured' | 'row';
 }
 
 const difficultyColors = {
@@ -45,11 +45,11 @@ const tagColors: Record<string, string> = {
   'Advanced':         'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300',
 };
 
-export function GuideCard({ guide, featured = false }: GuideCardProps) {
+export function GuideCard({ guide, variant = 'standard' }: GuideCardProps) {
   const t = useTranslations('guides.difficulty');
   const difficultyLabel = guide.difficulty && t(guide.difficulty);
   const tags = guideTopics(guide, difficultyLabel)
-    .slice(0, 2)
+    .slice(0, variant === 'row' ? 1 : 2)
     .map(label => ({ label, className: tagColors[label] }));
 
   if (guide.difficulty && difficultyLabel) {
@@ -61,7 +61,7 @@ export function GuideCard({ guide, featured = false }: GuideCardProps) {
       post={guide}
       href={`/guides/${guide.slug}`}
       date={guide.date}
-      variant={featured ? 'featured' : 'standard'}
+      variant={variant}
       tags={tags}
     />
   );

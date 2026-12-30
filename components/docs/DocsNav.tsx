@@ -41,9 +41,16 @@ export function DocsNav({ sections }: { sections: NavSection[] }) {
     };
   }, [pathname, sections]);
 
-  const filtered = sections.map(section => ({ ...section, links: section.links.filter(link => query.trim() || !link.parentPath || pathname === link.parentPath || pathname.startsWith(link.parentPath + '/')).filter(link =>
-    `${section.title} ${link.label}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())
-  ) })).filter(section => section.links.length > 0);
+  const term = query.trim().toLocaleLowerCase();
+  const filtered = sections.map(section => ({
+    ...section,
+    links: section.links.filter(link => {
+      // Search includes every method. On the overview, show the destinations first.
+      if (term) return `${section.title} ${link.label}`.toLocaleLowerCase().includes(term);
+      if (pathname === "/docs") return !link.href.includes("#") && !link.href.startsWith("/docs/sdk/");
+      return !link.parentPath || pathname === link.parentPath || pathname.startsWith(link.parentPath + "/");
+    }),
+  })).filter(section => section.links.length > 0);
 
   const content = () => <>
     <input type="search" value={query} onChange={event => setQuery(event.target.value)}
