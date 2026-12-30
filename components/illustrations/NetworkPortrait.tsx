@@ -110,8 +110,10 @@ function Beanie() {
 
 const portraits = [Curls, Glasses, Topknot, Beanie] as const;
 
+export type PortraitIndex = 0 | 1 | 2 | 3;
+
 /** Decorative graph nodes can repeat on a page without sharing SVG IDs. */
-export function NetworkPortrait({ person, className }: { person: 0 | 1 | 2 | 3; className?: string }) {
+export function NetworkPortrait({ person, className }: { person: PortraitIndex; className?: string }) {
   const Portrait = portraits[person];
   return (
     <svg

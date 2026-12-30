@@ -3,6 +3,7 @@ import { newsPath } from '@/lib/news-path.mjs';
 import { articleTitle, withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { newsArtwork } from '@/lib/news-artwork';
 import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 import { getNewsPost, getNewsTranslationPaths, getRelatedNews, getAllNews, getAllNewsTags } from '@/lib/news';
@@ -165,8 +166,8 @@ export default async function NewsPostPage({ params }: Props) {
             <div className="max-w-5xl mx-auto px-6 mb-12">
               <div className="relative aspect-[2/1] rounded-2xl overflow-hidden">
                 <Image
-                  src={post.featuredImage}
-                  alt={post.title}
+                  src={newsArtwork(post.featuredImage)}
+                  alt=""
                   fill
                   className="object-cover"
                   priority
