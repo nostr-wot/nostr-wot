@@ -3,7 +3,7 @@
 Check Bob, Carol and Bob again at one hop. An unreached author may still have a path beyond the selected depth. Repeated inputs keep their positions.
 
 ```sh
-npm install nostr-wot-sdk@4.0.0
+npm install nostr-wot-sdk@4.0.1
 ```
 
 Save as `batch.mts`.

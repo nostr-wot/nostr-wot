@@ -3,7 +3,7 @@
 Look up a synthetic profile through an in-memory transport. For live data, remove the transport and supply your own relay URLs. Those relays will see the requested public key.
 
 ```sh
-npm install nostr-wot-sdk@4.0.0
+npm install nostr-wot-sdk@4.0.1
 ```
 
 Save as `profile.mts`.
