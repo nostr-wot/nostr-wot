@@ -3,7 +3,7 @@
 Simulate a failed local lookup. An unavailable result means the search failed. Keep the author visible until the application can make an informed decision.
 
 ```sh
-npm install nostr-wot-sdk@4.0.1
+npm install nostr-wot-sdk@4.0.2
 ```
 
 Save as `outage.mts`.

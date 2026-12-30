@@ -1,5 +1,5 @@
 {
-  "version": "4.0.1",
+  "version": "4.0.2",
   "package": "nostr-wot-sdk",
   "tasks": [
     {
@@ -24,7 +24,7 @@
       "code": "import { createClient } from 'nostr-wot-sdk';\nimport { demoGraph } from 'nostr-wot-sdk/testing';\n\nconst { source, alice, carol } = demoGraph();\nconst client = createClient({ trust: source });\ntry {\n  const result = await client.trust.distance({ from: alice, to: carol, maxHops: 2 });\n  console.log(result.status === 'found' ? `${result.hops} hops` : result.status);\n} finally {\n  client.close();\n}",
       "destinations": [],
       "permissions": [],
-      "install": "npm install nostr-wot-sdk@4.0.1",
+      "install": "npm install nostr-wot-sdk@4.0.2",
       "url": "https://nostrwot.com/sdk/quickstart.md",
       "source": "https://github.com/nostr-wot/nostr-wot-sdk/blob/main/examples/recipes/quickstart.mts"
     },
@@ -50,7 +50,7 @@
       "code": "import { createClient } from 'nostr-wot-sdk';\nimport { demoTransport } from 'nostr-wot-sdk/testing';\n\nconst client = createClient({\n  relays: ['wss://demo.invalid'],\n  transport: demoTransport(),\n});\ntry {\n  const npub = 'npub1hwamhwamhwamhwamhwamhwamhwamhwamhwamhwamhwamhwamhwasxw04hu';\n  const profile = await client.profiles.get(npub);\n  console.log(profile?.name ?? 'Profile missing');\n} finally {\n  client.close();\n}",
       "destinations": [],
       "permissions": [],
-      "install": "npm install nostr-wot-sdk@4.0.1",
+      "install": "npm install nostr-wot-sdk@4.0.2",
       "url": "https://nostrwot.com/sdk/profile.md",
       "source": "https://github.com/nostr-wot/nostr-wot-sdk/blob/main/examples/recipes/profile.mts"
     },
@@ -78,7 +78,7 @@
       "code": "'use client';\n\nimport { createRoot } from 'react-dom/client';\nimport { createClient } from 'nostr-wot-sdk';\nimport { demoGraph } from 'nostr-wot-sdk/testing';\nimport { NostrProvider, useTrustDistance } from 'nostr-wot-sdk/react';\n\nconst { source, alice, carol } = demoGraph();\n\nfunction Distance() {\n  const state = useTrustDistance({ from: alice, to: carol, maxHops: 2 });\n  if (state.status === 'error') return <p>{state.error.message}</p>;\n  if (state.status === 'unavailable') return <p>Graph unavailable</p>;\n  if (state.status !== 'ready') return <p>Loading…</p>;\n  return <p>{state.data.status === 'found' ? `${state.data.hops} hops` : 'Out of range'}</p>;\n}\n\nconst client = createClient({ trust: source });\nconst root = createRoot(document.getElementById('root')!);\nroot.render(<NostrProvider client={client}><Distance /></NostrProvider>);\n\nwindow.addEventListener('pagehide', () => {\n  root.unmount();\n  client.close();\n}, { once: true });",
       "destinations": [],
       "permissions": [],
-      "install": "npm install nostr-wot-sdk@4.0.1 react react-dom @types/react @types/react-dom",
+      "install": "npm install nostr-wot-sdk@4.0.2 react react-dom @types/react @types/react-dom",
       "url": "https://nostrwot.com/sdk/react.md",
       "source": "https://github.com/nostr-wot/nostr-wot-sdk/blob/main/examples/recipes/react.tsx"
     },
@@ -104,7 +104,7 @@
       "code": "import { createClient } from 'nostr-wot-sdk';\nimport { demoGraph } from 'nostr-wot-sdk/testing';\n\nconst { source, alice, bob, carol } = demoGraph();\nconst client = createClient({ trust: source });\ntry {\n  const rows = await client.trust.batch({\n    from: alice, targets: [bob, carol, bob], maxHops: 1,\n  });\n  console.log(rows.map(row => row.status).join(', '));\n} finally {\n  client.close();\n}",
       "destinations": [],
       "permissions": [],
-      "install": "npm install nostr-wot-sdk@4.0.1",
+      "install": "npm install nostr-wot-sdk@4.0.2",
       "url": "https://nostrwot.com/sdk/batch.md",
       "source": "https://github.com/nostr-wot/nostr-wot-sdk/blob/main/examples/recipes/batch.mts"
     },
@@ -130,7 +130,7 @@
       "code": "import { createClient } from 'nostr-wot-sdk';\nimport { demoGraph } from 'nostr-wot-sdk/testing';\n\nconst { source, alice, bob } = demoGraph();\nconst client = createClient({\n  trust: {\n    root: alice,\n    local: { ...source.local, getDetails() { throw new Error('Offline'); } },\n  },\n});\ntry {\n  const result = await client.trust.distance({ from: alice, to: bob });\n  if (result.status === 'unavailable') {\n    console.log(result.error.code);\n  }\n} finally {\n  client.close();\n}",
       "destinations": [],
       "permissions": [],
-      "install": "npm install nostr-wot-sdk@4.0.1",
+      "install": "npm install nostr-wot-sdk@4.0.2",
       "url": "https://nostrwot.com/sdk/outage.md",
       "source": "https://github.com/nostr-wot/nostr-wot-sdk/blob/main/examples/recipes/outage.mts"
     },
@@ -156,7 +156,7 @@
       "code": "import { createClient } from 'nostr-wot-sdk';\nimport { demoTransport } from 'nostr-wot-sdk/testing';\n\nconst client = createClient({\n  relays: ['wss://demo.invalid'],\n  transport: demoTransport(),\n});\ntry {\n  const bob = 'b'.repeat(64);\n  const stop = client.profiles.watch(bob, profile => console.log(profile.name));\n  // The demo delivers its first update in a microtask.\n  await Promise.resolve();\n  stop();\n} finally {\n  client.close();\n}",
       "destinations": [],
       "permissions": [],
-      "install": "npm install nostr-wot-sdk@4.0.1",
+      "install": "npm install nostr-wot-sdk@4.0.2",
       "url": "https://nostrwot.com/sdk/watch.md",
       "source": "https://github.com/nostr-wot/nostr-wot-sdk/blob/main/examples/recipes/watch.mts"
     },
@@ -179,7 +179,7 @@
       "code": "import { createClient } from 'nostr-wot-sdk';\n\nconst client = createClient();\ntry {\n  const draft = client.notes.prepare('Hello from Nostr');\n  console.log(draft.kind, draft.content);\n} finally {\n  client.close();\n}",
       "destinations": [],
       "permissions": [],
-      "install": "npm install nostr-wot-sdk@4.0.1",
+      "install": "npm install nostr-wot-sdk@4.0.2",
       "url": "https://nostrwot.com/sdk/prepare.md",
       "source": "https://github.com/nostr-wot/nostr-wot-sdk/blob/main/examples/recipes/prepare.mts"
     },
@@ -204,7 +204,7 @@
       "code": "import { createClient, type NostrSigner } from 'nostr-wot-sdk';\n\n// An application can ask a signer for approval without handling its keys.\nconst signer: NostrSigner = {\n  async getPublicKey() { return 'b'.repeat(64); },\n  async signEvent() { throw new Error('Request declined'); },\n};\n\nconst client = createClient({ signer });\ntry {\n  const draft = client.notes.prepare('A draft for review');\n  await client.events.sign(draft);\n} catch (error) {\n  if (!(error instanceof Error)) throw error;\n  console.log(error.message);\n} finally {\n  client.close();\n}",
       "destinations": [],
       "permissions": [],
-      "install": "npm install nostr-wot-sdk@4.0.1",
+      "install": "npm install nostr-wot-sdk@4.0.2",
       "url": "https://nostrwot.com/sdk/signer.md",
       "source": "https://github.com/nostr-wot/nostr-wot-sdk/blob/main/examples/recipes/signer.mts"
     }

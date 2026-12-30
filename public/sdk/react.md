@@ -3,7 +3,7 @@
 Mount a client once and use its trust source from a child component. Start with a React TypeScript app whose HTML contains a div with the id "root".
 
 ```sh
-npm install nostr-wot-sdk@4.0.1 react react-dom @types/react @types/react-dom
+npm install nostr-wot-sdk@4.0.2 react react-dom @types/react @types/react-dom
 ```
 
 Save as `react.tsx`.
