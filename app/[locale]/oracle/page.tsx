@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Badge, LinkButton, ExternalLinkButton, Section, SectionHeader, CodeBlock } from "@/components/ui";
 import { ScrollReveal } from "@/components/ui";
-import { generateAlternates, generateOpenGraph, generateTwitter } from "@/lib/metadata";
+import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl } from "@/lib/metadata";
 import { type Locale } from "@/i18n/config";
 
 type Props = {
@@ -33,8 +33,10 @@ async function pageMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function OraclePage() {
+export default async function OraclePage({ params }: Props) {
+  const { locale } = await params;
   const t = await getTranslations("oracle");
+  const capabilities = ["distance", "mutes", "batch", "hosting"];
 
   // JSON-LD structured data
   // Using WebApplication type for API server (subtype of SoftwareApplication)
@@ -46,21 +48,16 @@ export default async function OraclePage() {
     "applicationSubCategory": "API Server",
     "operatingSystem": "Linux, Docker",
     "description": t("meta.description"),
-    "url": "https://nostrwot.com/oracle",
+    "url": getFullUrl("/oracle", locale as Locale),
+    "inLanguage": locale,
     "downloadUrl": "https://github.com/nostr-wot/nostr-wot-oracle/releases",
-    "softwareVersion": "0.3.0",
+    "softwareVersion": "0.3.1",
     "offers": {
       "@type": "Offer",
       "price": "0",
       "priceCurrency": "USD",
     },
-    "featureList": [
-      "Directed follow distance",
-      "Public mute-list evidence",
-      "Graph revision-aware query caching",
-      "Self-hostable with Docker",
-      "REST API with batch support",
-    ],
+    "featureList": capabilities.map(key => t(`showcase.${key}.description`)),
     "author": {
       "@type": "Organization",
       "name": "Nostr Web of Trust",
@@ -111,7 +108,7 @@ export default async function OraclePage() {
       <Section background="gray" padding="md">
         <SectionHeader title={t("showcase.featuresTitle")} />
         <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
-          {["distance", "mutes", "batch", "hosting"].map(key => <div key={key} className="border-t border-primary/20 pt-6">
+          {capabilities.map(key => <div key={key} className="border-t border-primary/20 pt-6">
             <h3 className="text-xl font-semibold mb-3">{t(`showcase.${key}.title`)}</h3>
             <p className="text-gray-600 dark:text-gray-400 leading-relaxed">{t(`showcase.${key}.description`)}</p>
           </div>)}
@@ -119,7 +116,7 @@ export default async function OraclePage() {
       </Section>
 
       <Section padding="md">
-        <div id="public-instance" className="scroll-mt-24 grid gap-12 lg:grid-cols-2 items-start">
+        <div id="public-instance" className="scroll-mt-24 grid grid-cols-1 gap-12 lg:grid-cols-2 items-start">
           <div>
             <h2 className="text-3xl font-bold mb-4">{t("publicInstance.title")}</h2>
             <p className="text-lg text-gray-600 dark:text-gray-400 mb-6">{t("publicInstance.subtitle")}</p>

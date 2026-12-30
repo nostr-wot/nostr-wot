@@ -3,8 +3,8 @@ import { withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
-import { ScrollReveal, Section, SectionHeader, AccordionList } from "@/components/ui";
-import { generateAlternates, generateOpenGraph, generateTwitter } from "@/lib/metadata";
+import { PageHero, ScrollReveal, Section, SectionHeader, AccordionList } from "@/components/ui";
+import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl } from "@/lib/metadata";
 import { type Locale } from "@/i18n/config";
 
 type Props = {
@@ -45,7 +45,8 @@ async function pageMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function SupportPage() {
+export default async function SupportPage({ params }: Props) {
+  const { locale } = await params;
   const t = await getTranslations("support");
 
   const faqItems = FAQ_KEYS.map((key) => ({
@@ -58,7 +59,8 @@ export default async function SupportPage() {
     "@type": "WebPage",
     "name": t("meta.title"),
     "description": t("meta.description"),
-    "url": "https://nostrwot.com/support",
+    "url": getFullUrl("/support", locale as Locale),
+    "inLanguage": locale,
     "publisher": {
       "@type": "Organization",
       "name": "Nostr Web of Trust",
@@ -66,7 +68,7 @@ export default async function SupportPage() {
       "contactPoint": {
         "@type": "ContactPoint",
         "contactType": "customer support",
-        "url": "https://nostrwot.com/contact",
+        "url": getFullUrl("/contact", locale as Locale),
       },
     },
   };
@@ -96,14 +98,7 @@ export default async function SupportPage() {
       />
       <main>
         {/* Hero */}
-        <section className="py-16 bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-950">
-          <ScrollReveal animation="fade-up">
-            <div className="max-w-4xl mx-auto px-6 text-center">
-              <h1 className="text-4xl font-bold mb-4">{t("hero.title")}</h1>
-              <p className="text-xl text-gray-600 dark:text-gray-400">{t("hero.subtitle")}</p>
-            </div>
-          </ScrollReveal>
-        </section>
+        <PageHero variant="compact" title={t("hero.title")} subtitle={t("hero.subtitle")} />
 
         {/* Ways to get help */}
         <section className="py-12">

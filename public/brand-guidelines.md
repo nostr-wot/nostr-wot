@@ -102,17 +102,18 @@ Import shared controls from `@/components/ui` and icons from `@/components/icons
 
 | Need | Component/API | Notes |
 | --- | --- | --- |
-| Action | `Button`, `variant="primary\|secondary\|outline\|ghost"`, `size="sm\|md\|lg"` | Use `type="button"` for non-submit actions. No built-in `loading` prop. |
+| Action | `Button`, `variant="primary\|secondary\|outline\|ghost\|white\|white-outline"`, `size="sm\|md\|lg"` | Use `type="button"` for non-submit actions. No built-in `loading` prop. |
 | Internal CTA | `LinkButton`, `href` | Locale-aware. Also supports `white` and `white-outline`. |
 | External CTA | `ExternalLinkButton`, `href` | Opens a new tab with `noopener noreferrer`; also has white variants. |
+| Page introduction | `PageHero`, `title`, `subtitle`, `variant="standard\|compact"` | Pass an optional action or credit as children. |
 | General surface | `Card`, `variant="default\|interactive\|gradient"`, `padding`, `gradient` | Interactive appearance does not create link/button semantics. |
 | Feature summary | `FeatureCard`, `icon`, `title`, `description`, optional `iconBg` | Larger rounded surface used on the home page. |
 | Status | `Badge`, `variant="primary\|success\|warning\|error\|neutral"`, `size` | Include text; check contrast. |
-| Field | `Input` / `TextArea`, `label`, `error`, `hint`, native field props | Always provide a stable `id` or `name`. Error/hint text currently lacks automatic ARIA linkage. |
+| Field | `Input` / `TextArea`, `label`, `error`, `hint`, native field props | Pass a unique `id` for repeated names. The shared field connects its label and feedback automatically. |
 | Tabs | `Tabs`, `items: {id,label,content}[]`, `label` | Nonempty list, arrow/Home/End navigation; inactive panels stay in HTML. |
 | Disclosure | `AccordionList`, `items: {question,answer,richAnswer?}[]` | Native details/summary. Use plain text unless the HTML source is trusted. |
 | Dialog | `Modal`, `open`, `onClose`, `title`, `closeLabel`, `size="lg\|xl"` | Escape, outside click, focus trap, focus restoration, scroll lock. |
-| Tooltip | `Tooltip`, `label`, `trigger="self\|child"`, `announce` | Use `child` for an already focusable link/button; avoid duplicate tab stops. |
+| Tooltip | `Tooltip`, `label`, `trigger="self\|child"`, `announce` | Use `child` for an already focusable link or button. Use `align="start"` or `align="end"` near card edges. |
 | Code sample | `CodeBlock`, `code`, `language`, `showCopy`, `showLineNumbers` | Reuse instead of duplicating syntax/copy UI. |
 | Breadcrumbs | `Breadcrumbs`, `items`, `label` | Shared by article and documentation layouts. |
 
@@ -132,7 +133,7 @@ The media kit's `components/brand/BrandPatterns.tsx` provides live default, inte
 ### Forms, feedback and composition
 
 - One primary action per decision. Use outline/secondary actions for supporting choices and text links for navigation. A disabled or pending action needs a clear label and a reason where the context does not explain it. Preserve context and prevent duplicate submission.
-- Status badges state a fact, such as “Connected” or “No connection”. Use text plus color; do not imply certification. The live kit uses neutral badges to avoid copying the known saturated-text contrast issue.
+- Status badges state a fact, such as “Connected” or “No connection”. Use text plus color; do not imply certification. The shared status variants pair tinted backgrounds with dark text in light mode and light text in dark mode.
 - Keep labels above fields. Provide expected-format guidance before an error, specific recovery guidance after one, and native ARIA links between the field and help/error. The kit's examples are explicitly read-only demonstrations, not a submission form.
 - Empty states explain what is absent and provide a relevant next step. Error states preserve entered data; loading states communicate progress without clearing the context.
 - Disclosures hold optional details, never the only copy of essential instructions. Verify expanded and collapsed states and keyboard operation with `AccordionList`. Dialogs use the existing Modal focus/escape behavior.
@@ -176,7 +177,7 @@ export async function IdentitySection() {
 <ExternalLinkButton href={siteUrl} variant="secondary">{visitLabel}</ExternalLinkButton>
 ```
 
-The basic Button also supports `as="link"`, but the dedicated link components have additional variants. Do not copy their style maps. Button sizes mix utilities with unlayered `.btn` CSS; verify the computed padding and font size before depending on `sm`/`lg` visual differences.
+Button, LinkButton and ExternalLinkButton share the variant map in `components/ui/Button.tsx` and the `.btn`, `.btn-sm` and `.btn-lg` rules in the global stylesheet. Choose the element by behavior. Use a button for an action, a locale-aware link for internal navigation and an external link for a destination that opens in a new tab. `Button as="link"` also accepts the same sizes and colors.
 
 ### Custom icon control with the existing focus treatment
 
@@ -189,20 +190,23 @@ import { CloseIcon } from '@/components/icons';
 </button>
 ```
 
-### Form error linkage with the current Input API
+### Labels and feedback
 
-`Input` accepts native ARIA props, but does not expose an ID for its internally rendered hint/error paragraph. For an explicitly linked message, render that message in the caller rather than displaying it twice.
+`Input` and `TextArea` use `Field` to connect the visible label, hint and error. The error replaces the hint, sets `aria-invalid` and is announced as an alert. The control keeps any additional IDs supplied in `aria-describedby`. Set an explicit ID for repeated field names or a label outside the component.
 
 ```tsx
 import { Input } from '@/components/ui';
 
 <Input id="contact-email" name="email" type="email" label={emailLabel}
-  required aria-invalid={Boolean(emailError)}
-  aria-describedby={emailError ? 'contact-email-error' : undefined} />
-{emailError && <p id="contact-email-error" role="alert" className="mt-1 text-sm text-red-700 dark:text-red-400">{emailError}</p>}
+  required hint={emailHint} error={emailError} />
 ```
 
-The darker error text here is a contrast-conscious treatment, not a new brand color. A future shared error-ID API should replace this caller wiring rather than spawning another Input component.
+### Page-specific patterns
+
+- Use `components/layout/ArticleCard` through the blog, guide and news adapters. Choose `standard` or `featured` and supply the collection’s dates, tags and byline. On reading pages, use `ArticleHeading` with `ArticleByline` or the publication details from `NewsMeta`. `ArticleIndex` handles blog and guide filtering and empty states. News retains its archive and pagination.
+- Use `PolicyLayout` for the localized policy heading, contents navigation and structured data. Keep each policy’s sections in its page.
+- Use `DocLinkCard`, `Endpoint` and `ConfigurationTable` in the docs. Use `CodeBlock` for code and `TerminalBlock` for commands. The common header handles localized clipboard feedback.
+- The graph canvases share `GraphOverlay`. Use `NodeMetrics` with `badges` for detail views or `inline` for a tooltip.
 
 ## Icons, illustrations and photography
 
@@ -220,7 +224,7 @@ The approved illustrated-page direction is **tactile indigo enamel objects, pale
 
 Theme state belongs to `ThemeProvider` and `ThemeToggle`. Use `dark:` variants tied to the root class. Test manual light with a dark OS and manual dark with a light OS, not only matching system themes. Labs defaults to dark when no manual preference exists; preserve that behavior unless changing the Labs product itself.
 
-Reuse `.card-interactive`, `.reveal-in`, `.animated-disclosure` and the existing Header behavior as appropriate. Essential information must remain available in server HTML and under reduced motion. `ScrollReveal` and `StaggerContainer` currently hide content with inline styles until an observer runs; their reduced-motion/no-JavaScript behavior is an audit item, not a pattern to expand onto critical content. `Tabs` documents why it uses `.reveal-in` instead.
+Keep essential information visible in server HTML. `ScrollReveal` and `StaggerContainer` animate visible content after hydration. The entrance is skipped for reduced motion and cancelled on focus. Immediate content uses a CSS entrance so hydration never restarts it. `AnimatedCounter` renders the final value on the server. Use `.animated-disclosure` for disclosures and `.reveal-in` for tabs so a panel keeps its state when selection changes.
 
 Verify actual focus treatment, hover, active/selected, disabled, pending, empty, error and success states relevant to the control. Never rely only on color. A `Card` styled as interactive is still a div; use a real link or button for its action and avoid nested interactive elements.
 
@@ -238,7 +242,7 @@ Verify actual focus treatment, hover, active/selected, disabled, pending, empty,
 - Compare the diff with the closest existing page and shared components; check for copied logos, style maps or translations.
 - Verify each new example uses real exports/props and each referenced asset/path exists.
 - Check layouts at narrow mobile and desktop widths, text expansion, both themes, keyboard focus, reduced motion and collapsed/expanded controls.
-- For code changes, use the repo's current tests and typecheck/build as appropriate. `package.json` still contains `next lint`; check tooling support before claiming that script validates the site.
+- For code changes, run the relevant tests and check types and the production build. `npm run lint` invokes ESLint. `npm run test:parity` checks the content generator against fixtures.
 - Report observed limitations and owner decisions separately. Do not present scan counts as a visual audit or claim screenshots were checked when only source was inspected.
 - Keep this file, the media kit and shared components aligned when a decision changes. Avoid duplicating this guide into another independently maintained document.
 

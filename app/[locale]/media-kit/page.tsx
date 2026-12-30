@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { Badge, LinkButton, ExternalLinkButton, focusRing } from "@/components/ui";
-import { generateAlternates, generateOpenGraph, generateTwitter } from "@/lib/metadata";
+import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl } from "@/lib/metadata";
 import { type Locale } from "@/i18n/config";
 
 type Props = {
@@ -36,7 +36,8 @@ async function pageMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function MediaKitPage() {
+export default async function MediaKitPage({ params }: Props) {
+  const { locale } = await params;
   const t = await getTranslations("mediaKit");
 
   // JSON-LD structured data
@@ -45,7 +46,8 @@ export default async function MediaKitPage() {
     "@type": "WebPage",
     "name": t("meta.title"),
     "description": t("meta.description"),
-    "url": "https://nostrwot.com/media-kit",
+    "url": getFullUrl("/media-kit", locale as Locale),
+    "inLanguage": locale,
     "publisher": {
       "@type": "Organization",
       "name": "Nostr Web of Trust",

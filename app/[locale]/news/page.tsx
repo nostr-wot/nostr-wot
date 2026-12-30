@@ -1,3 +1,4 @@
+import { articleFilters, matchesArticle } from '@/lib/blog-filters';
 import { newsPath } from '@/lib/news-path.mjs';
 import { withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from 'next';
@@ -78,7 +79,7 @@ async function pageMetadata({ params, searchParams }: Props): Promise<Metadata> 
   // A search or tag filter renders its own view of `/news`, not one of the
   // numbered index pages, so it always carries page one's metadata rather
   // than being checked against `?page=`.
-  const isFiltered = typeof sp.q === 'string' || typeof sp.tag === 'string';
+  const { isFiltered } = articleFilters(sp);
   const page = isFiltered ? 1 : parsePage(sp.page);
   const t = await getTranslations('news.meta');
   const pageLabel = page && page > 1
@@ -88,7 +89,7 @@ async function pageMetadata({ params, searchParams }: Props): Promise<Metadata> 
   const description = pageLabel ? `${pageLabel}. ${t('description')}` : t('description');
 
   if (!isFiltered && (page === null || page > pageCount(getAllNews(locale as Locale).length))) {
-    return { title: 'Not Found' };
+    notFound();
   }
 
   return {
@@ -120,28 +121,13 @@ export default async function NewsPage({ params, searchParams }: Props) {
   const totalPages = pageCount(allPosts.length);
 
   const sp = await searchParams;
-  const searchQuery = typeof sp.q === 'string' ? sp.q : undefined;
-  const tagFilter = typeof sp.tag === 'string' ? sp.tag : undefined;
-  const isFiltered = !!(searchQuery || tagFilter);
+  const { query, selectedTags, isFiltered } = articleFilters(sp);
 
   let posts: NewsPostMeta[];
   let page = 1;
 
   if (isFiltered) {
-    // A search or tag filter shows every match at once, not a numbered slice
-    // of it — same as the blog's filtered view.
-    posts = allPosts.filter((post) => {
-      const matchesSearch =
-        !searchQuery ||
-        post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        post.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        post.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase()));
-
-      const matchesTag =
-        !tagFilter || post.tags.some((tag) => tag.toLowerCase() === tagFilter.toLowerCase());
-
-      return matchesSearch && matchesTag;
-    });
+    posts = allPosts.filter(post => matchesArticle(post, query, selectedTags));
   } else {
     const parsedPage = parsePage(sp.page);
     if (parsedPage === null || parsedPage > totalPages) {
@@ -167,7 +153,7 @@ export default async function NewsPage({ params, searchParams }: Props) {
   });
 
   const crumbsLd = breadcrumbJsonLd([
-    { name: 'Home', url: getFullUrl('/', locale as Locale) },
+    { name: (await getTranslations('blog'))('home'), url: getFullUrl('/', locale as Locale) },
     { name: t('title'), url: getFullUrl('/news', locale as Locale) },
   ]);
 
@@ -180,7 +166,7 @@ export default async function NewsPage({ params, searchParams }: Props) {
         <div className="mx-auto grid max-w-screen-2xl gap-8 px-6 py-10 lg:grid-cols-[minmax(0,1fr)_260px] lg:px-8 xl:grid-cols-[190px_minmax(0,1fr)_260px]">
           <div className="min-w-0 lg:col-start-1 lg:row-start-1 xl:col-start-2">
           {/* Filtered results header */}
-          {isFiltered && (
+          {isFiltered && posts.length > 0 && (
             <ScrollReveal animation="fade-up">
               <div className="flex items-center justify-between mb-8">
                 <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
@@ -206,10 +192,10 @@ export default async function NewsPage({ params, searchParams }: Props) {
             </div>
           )}
 
-          <NewsList key={`${locale}:${searchQuery ?? ''}:${tagFilter ?? ''}:${page}`} posts={posts} featured={!isFiltered && page === 1} />
+          <NewsList key={JSON.stringify([locale, query, selectedTags, page])} posts={posts} featured={!isFiltered && page === 1} />
 
           {/* Empty state — the state this section ships in. */}
-          {allPosts.length === 0 && (
+          {!isFiltered && allPosts.length === 0 && (
             <ScrollReveal animation="fade-up" delay={100}>
               <div className="max-w-2xl mx-auto rounded-2xl border border-dashed border-gray-300 dark:border-gray-700 bg-gray-50/60 dark:bg-gray-800/30 px-8 py-16 text-center">
                 <div

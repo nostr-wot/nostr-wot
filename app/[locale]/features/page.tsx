@@ -30,7 +30,7 @@ import {
   AnimatedRocketIcon,
   CheckCircleIcon,
 } from "@/components/icons";
-import { generateAlternates, generateOpenGraph, generateTwitter } from "@/lib/metadata";
+import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl } from "@/lib/metadata";
 import { type Locale } from "@/i18n/config";
 import {
   TrustSpectrumVisualization,
@@ -69,14 +69,14 @@ async function pageMetadata({ params }: Props): Promise<Metadata> {
 const API_EXAMPLE = `// The extension injects window.nostr (NIP-07)
 const pubkey = await window.nostr.getPublicKey();
 const signed = await window.nostr.signEvent(event);
-const ct = await window.nostr.nip44.encrypt(peer, "gm");`;
+const ct = await window.nostr.nip44?.encrypt(peer, "gm");`;
 
 const FULL_API_EXAMPLE = `// Check if a NIP-07 signer is available
 if (window.nostr) {
   // Get the user's public key (with permission)
   const pubkey = await window.nostr.getPublicKey();
 
-  // Sign a Nostr event — private key never leaves the vault
+  // Sign a Nostr event without sharing the private key
   const signed = await window.nostr.signEvent({
     kind: 1,
     created_at: Math.floor(Date.now() / 1000),
@@ -84,30 +84,33 @@ if (window.nostr) {
     content: "Hello from a NIP-07 app",
   });
 
-  // Encrypt / decrypt DMs (NIP-04 and NIP-44)
-  const nip44Cipher = await window.nostr.nip44.encrypt(peerPubkey, "gm");
-  const plaintext = await window.nostr.nip04.decrypt(peerPubkey, dmCiphertext);
+  // Optional NIP-07 methods depend on the signer.
+  if (window.nostr.nip44) {
+    const ciphertext = await window.nostr.nip44.encrypt(peerPubkey, "gm");
+    const plaintext = await window.nostr.nip44.decrypt(peerPubkey, ciphertext);
+  }
+  const relays = await window.nostr.getRelays?.();
 
-  // Read the user's preferred relays (NIP-65)
-  const relays = await window.nostr.getRelays();
-}
-
-// Web of Trust lives in the SDK / Oracle, not the extension:
-//   import { getTrustScore } from "nostr-wot-sdk";
-//   const score = await getTrustScore(pubkey);`;
+  // Experimental Web of Trust must be enabled separately.
+  if (window.nostr.wot) {
+    const hops = await window.nostr.wot.getDistance(peerPubkey);
+  }
+}`;
 
 // Data arrays
 const COMPATIBLE_APPS = ["Primal", "Coracle", "Snort", "Habla", "Yakihonne"];
 
 const MODE_CARDS = [
-  { key: "remote", icon: ServerIcon, iconColor: "text-blue-500", iconBg: "bg-gradient-to-br from-blue-500/10 to-cyan-500/10" },
-  { key: "local", icon: LockIcon, iconColor: "text-emerald-500", iconBg: "bg-gradient-to-br from-emerald-500/10 to-green-500/10" },
-  { key: "hybrid", icon: NetworkIcon, iconColor: "text-primary", iconBg: "bg-gradient-to-br from-primary/20 to-purple-500/20", recommended: true },
+  { key: "remote", features: ["instant", "noStorage", "default", "selfHosted"], icon: ServerIcon, iconColor: "text-blue-500", iconBg: "bg-gradient-to-br from-blue-500/10 to-cyan-500/10" },
+  { key: "local", features: ["privacy", "relays", "offline", "export"], icon: LockIcon, iconColor: "text-emerald-500", iconBg: "bg-gradient-to-br from-emerald-500/10 to-green-500/10" },
+  { key: "hybrid", features: ["fast", "privacy", "coverage", "fallback"], icon: NetworkIcon, iconColor: "text-primary", iconBg: "bg-gradient-to-br from-primary/20 to-purple-500/20", recommended: true },
 ];
 
-export default async function FeaturesPage() {
+export default async function FeaturesPage({ params }: Props) {
+  const { locale } = await params;
   const t = await getTranslations("features");
   const c = await getTranslations("common.buttons");
+  const home = await getTranslations("home");
   const u = await getTranslations("ui");
 
   const GET_STARTED_STEPS = [
@@ -125,7 +128,7 @@ export default async function FeaturesPage() {
       iconBg: "bg-blue-500/10",
       title: t("privacy.remote.title"),
       description: t("privacy.remote.description"),
-      features: [t("privacy.remote.features.noContent"), t("privacy.remote.features.onlyPubkey"), t("pageDetails.approveRequest")],
+      features: [t("privacy.remote.features.signing"), t("privacy.remote.features.publicKey"), t("privacy.remote.features.access")],
     },
     {
       icon: LockIcon,
@@ -133,9 +136,9 @@ export default async function FeaturesPage() {
       iconBg: "bg-primary/10",
       title: t("privacy.local.title"),
       description: t("privacy.local.description"),
-      features: [t("privacy.local.features.noExternal"), t("pageDetails.noTrackingAnalytics"), t("privacy.local.features.export"), t("pageDetails.offline")],
+      features: [t("privacy.local.features.relays"), t("privacy.local.features.payments"), t("privacy.local.features.remoteSigner"), t("pageDetails.noTrackingAnalytics")],
       featured: true,
-      badge: t("pageDetails.maximumPrivacy"),
+      badge: t("privacy.local.badge"),
     },
   ];
 
@@ -146,7 +149,8 @@ export default async function FeaturesPage() {
     "@type": "WebPage",
     "name": `${t("hero.badge")} | Nostr WoT`,
     "description": t("meta.description"),
-    "url": "https://nostrwot.com/features",
+    "url": getFullUrl("/features", locale as Locale),
+    "inLanguage": locale,
     "mainEntity": {
       "@type": "SoftwareApplication",
       "name": u("extension"),
@@ -163,7 +167,7 @@ export default async function FeaturesPage() {
         t("chooseSource.hybrid.features.fallback"),
         t("extensionOverview.i18n.title"),
         t("extensionOverview.wallet.description"),
-        t("wallet.webln.description"),
+        home("wallet.features.webln.description"),
       ],
       "offers": {
         "@type": "Offer",
@@ -290,12 +294,7 @@ export default async function FeaturesPage() {
                 iconBg={card.iconBg}
                 title={t(`chooseSource.${card.key}.title`)}
                 description={t(`chooseSource.${card.key}.description`)}
-                features={[
-                  t(`chooseSource.${card.key}.features.${card.key === "remote" ? "instant" : card.key === "local" ? "privacy" : "fast"}`),
-                  t(`chooseSource.${card.key}.features.${card.key === "remote" ? "noStorage" : card.key === "local" ? "relays" : "privacy"}`),
-                  t(`chooseSource.${card.key}.features.${card.key === "remote" ? "default" : card.key === "local" ? "offline" : "coverage"}`),
-                  t(`chooseSource.${card.key}.features.${card.key === "remote" ? "selfHosted" : card.key === "local" ? "export" : "fallback"}`),
-                ]}
+                features={card.features.map(key => t(`chooseSource.${card.key}.features.${key}`))}
                 bestFor={card.recommended ? undefined : t(`chooseSource.${card.key}.bestFor`)}
                 recommended={card.recommended}
                 recommendedLabel={card.recommended ? t("chooseSource.hybrid.recommended") : undefined}
@@ -389,7 +388,7 @@ export default async function FeaturesPage() {
                   </svg>
                 </div>
                 <h3 className="text-xl font-bold mb-3">{t(`wallet.${card.key}.title`)}</h3>
-                <p className="text-gray-600 dark:text-gray-400">{t(`wallet.${card.key}.description`)}</p>
+                <p className="text-gray-600 dark:text-gray-400">{home(`wallet.features.${card.key}.description`)}</p>
               </div>
             </ScrollReveal>
           ))}
@@ -408,7 +407,7 @@ export default async function FeaturesPage() {
                 </div>
                 <div>
                   <h3 className="font-bold mb-1">{t(`wallet.${item.key}.title`)}</h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{t(`wallet.${item.key}.description`)}</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">{item.key === "webln" ? home("wallet.features.webln.description") : t("wallet.autoApprove.description")}</p>
                 </div>
               </div>
             </ScrollReveal>
@@ -492,7 +491,7 @@ export default async function FeaturesPage() {
           </ScrollReveal>
           <ScrollReveal animation="fade-up" delay={200}>
             <div className="text-center mt-10">
-              <Link href="/docs" className="inline-flex items-center gap-2 text-primary font-medium hover:underline text-lg">
+              <Link href="/docs/extension" className="inline-flex items-center gap-2 text-primary font-medium hover:underline text-lg">
                 {t("api.viewDocs")}
                 <ArrowRightIcon className="w-5 h-5" />
               </Link>
@@ -511,7 +510,7 @@ export default async function FeaturesPage() {
               <LinkButton href="/download" size="lg" className="hover-lift shadow-lg shadow-primary/30">
                 {c("getExtension")}
               </LinkButton>
-              <ExternalLinkButton href="https://github.com/nostr-wot/nostr-wot" variant="secondary" size="lg" className="hover-lift">
+              <ExternalLinkButton href="https://github.com/nostr-wot/nostr-wot-extension" variant="secondary" size="lg" className="hover-lift">
                 {c("viewOnGitHub")}
               </ExternalLinkButton>
             </div>

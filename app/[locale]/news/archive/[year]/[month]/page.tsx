@@ -95,18 +95,19 @@ async function pageMetadata({ params }: Props): Promise<Metadata> {
   const parsed = parseSegments(year, month);
 
   if (!parsed) {
-    return { title: 'Not Found' };
+    notFound();
   }
 
   const posts = getNewsForMonth(parsed.year, parsed.month, locale as Locale);
   if (posts.length === 0) {
-    return { title: 'Not Found' };
+    notFound();
   }
 
   const t = await getTranslations('news');
   const values = { month: monthName(parsed.year, parsed.month, locale), year: parsed.year };
-  const title = t('archive.monthTitle', values);
-  const description = t('archive.monthDescription', values);
+  const date = t('archive.monthTitle', values);
+  const title = t('archive.metaTitle', { date });
+  const description = t('archive.metaDescription', { date });
   const path = archivePath(parsed.year, parsed.month);
 
   return {
@@ -154,7 +155,7 @@ export default async function NewsArchiveMonthPage({ params }: Props) {
   });
 
   const crumbsLd = breadcrumbJsonLd([
-    { name: 'Home', url: getFullUrl('/', locale as Locale) },
+    { name: (await getTranslations('blog'))('home'), url: getFullUrl('/', locale as Locale) },
     { name: t('title'), url: getFullUrl('/news', locale as Locale) },
     { name: title, url },
   ]);

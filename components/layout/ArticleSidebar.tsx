@@ -1,6 +1,6 @@
 "use client";
 
-import {blogFilterUrl, visibleBlogTopics} from '@/lib/blog-filters';
+import {blogFilterUrl, matchesArticle, visibleBlogTopics} from '@/lib/blog-filters';
 import {useState} from 'react';
 import {useLocale, useTranslations} from 'next-intl';
 import {Link, useRouter} from '@/i18n/routing';
@@ -23,10 +23,11 @@ export function ArticleSidebar({section, tags, currentTags = [], currentQuery = 
   const [topicQuery, setTopicQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const availableLocales = translations ? Object.keys(translations) as Locale[] : [...locales];
+  const visibleTags = visibleBlogTopics(tags, currentTags, topicQuery);
   const showLanguageSwitcher = availableLocales.length > 1;
 
   return (
-    <aside className="space-y-5">
+    <div className="space-y-5">
       {showLanguageSwitcher && <SearchableSelect
         label={t('language')} value={currentLocale || locale}
         options={availableLocales.map(loc => ({ value: loc, label: localeNames[loc] }))}
@@ -39,7 +40,7 @@ export function ArticleSidebar({section, tags, currentTags = [], currentQuery = 
         <input id={`${section}-topic-search`} type="search" value={topicQuery} onChange={event => setTopicQuery(event.target.value)} placeholder={t('searchTopics')}
           className="mb-3 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:ring-2 focus:ring-primary dark:border-gray-600 dark:bg-gray-900 dark:text-white" />
         <div className="flex max-h-64 flex-wrap gap-2 overflow-y-auto p-1">
-          {visibleBlogTopics(tags, currentTags, topicQuery).map(tag => {
+          {visibleTags.map(tag => {
             const selected = currentTags.includes(tag);
             return <button key={tag} type="button" aria-pressed={selected}
               onClick={() => router.push(blogFilterUrl(selected ? currentTags.filter(value => value !== tag) : [...currentTags, tag], searchQuery, section))}
@@ -47,7 +48,7 @@ export function ArticleSidebar({section, tags, currentTags = [], currentQuery = 
               {tag}{selected && <span aria-hidden="true" className="ml-1">×</span>}
             </button>;
           })}
-          {!visibleBlogTopics(tags, currentTags, topicQuery).length && <p className="text-sm text-gray-500">{t('noOptions')}</p>}
+          {!visibleTags.length && <p className="text-sm text-gray-500">{t('noOptions')}</p>}
         </div>
       </fieldset>
       <form onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setSearchOpen(false); }} onKeyDown={event => { if (event.key === 'Escape') setSearchOpen(false); }} className="relative" onSubmit={event => {
@@ -58,7 +59,7 @@ export function ArticleSidebar({section, tags, currentTags = [], currentQuery = 
           onFocus={() => setSearchOpen(true)} onChange={event => { setSearchQuery(event.target.value); setSearchOpen(true); }} placeholder={t('searchPlaceholder')}
           className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary dark:border-gray-600 dark:bg-gray-900 dark:text-white" />
         {searchOpen && searchQuery.trim().length >= 2 && <div className="absolute z-50 mt-2 w-full rounded-lg border border-gray-200 bg-white p-1 shadow-lg dark:border-gray-700 dark:bg-gray-900">
-          {allPosts.filter(post => `${post.title} ${post.excerpt} ${post.tags.join(' ')}`.toLowerCase().includes(searchQuery.trim().toLowerCase())).slice(0, 5).map(post => (
+          {allPosts.filter(post => matchesArticle(post, searchQuery, currentTags)).slice(0, 5).map(post => (
             <Link key={post.slug} href={`/${section}/${post.slug}`} className="block rounded px-3 py-2 text-sm text-gray-900 hover:bg-primary/10 focus:bg-primary/10 dark:text-white">{post.title}</Link>
           ))}
           <button type="submit" className="w-full px-3 py-2 text-left text-sm text-primary">{t('viewAllResults')}</button>
@@ -66,6 +67,6 @@ export function ArticleSidebar({section, tags, currentTags = [], currentQuery = 
       </form>
 
 
-    </aside>
+    </div>
   );
 }

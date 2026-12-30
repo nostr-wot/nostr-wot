@@ -24,7 +24,10 @@ export async function BrandPatterns() {
         <div><h3 className={heading}>{t('statusTitle')}</h3><p className={`${copy} mb-6`}>{t('statusCopy')}</p><div className="flex flex-wrap gap-3"><Badge variant="neutral">{t('statusConnected')}</Badge><Badge variant="neutral">{t('statusEmpty')}</Badge></div></div>
       </div>
       <div className="grid lg:grid-cols-2 gap-8">
-        <div><h3 className={heading}>{t('formsTitle')}</h3><p className={`${copy} mb-6`}>{t('formsCopy')}</p><Card><Input id="brand-example-name" label={t('fieldLabel')} value="Nostr WoT" readOnly aria-describedby="brand-example-hint" /><p id="brand-example-hint" className={`mt-2 text-sm ${copy}`}>{t('fieldHint')}</p><div className="mt-6"><Input id="brand-example-error" label={t('fieldLabel')} value="" readOnly aria-invalid="true" aria-describedby="brand-error-text" /><p id="brand-error-text" className="mt-2 text-sm text-red-700 dark:text-red-400">{t('fieldError')}</p></div></Card></div>
+        <div><h3 className={heading}>{t('formsTitle')}</h3><p className={`${copy} mb-6`}>{t('formsCopy')}</p><Card>
+          <Input id="brand-example-name" label={t('fieldLabel')} value="Nostr WoT" readOnly hint={t('fieldHint')} />
+          <div className="mt-6"><Input id="brand-example-error" label={t('fieldLabel')} value="" readOnly error={t('fieldError')} /></div>
+        </Card></div>
         <div><h3 className={heading}>{t('layoutTitle')}</h3><p className={`${copy} mb-6`}>{t('layoutCopy')}</p><dl className="divide-y divide-gray-200 dark:divide-gray-700">{['padding','grid','radius','width'].map(key => <div key={key} className="py-4"><dt className="font-semibold">{t(`${key}Label`)}</dt><dd className={`mt-1 ${copy}`}>{t(`${key}Value`)}</dd></div>)}</dl></div>
       </div>
       <div><h3 className={heading}>{t('behaviorTitle')}</h3><AccordionList items={[{question: t('focusTitle'), answer: t('focusCopy')}, {question: t('disclosureTitle'), answer: t('disclosureCopy')}, {question: t('emptyTitle'), answer: t('emptyCopy')}]} /></div>

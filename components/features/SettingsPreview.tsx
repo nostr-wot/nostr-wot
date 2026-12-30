@@ -34,9 +34,9 @@ export default function SettingsPreview() {
                 <span className="text-sm font-mono text-gray-600 dark:text-gray-400 truncate">{relay}</span>
               </div>
             ))}
-            <button className="w-full p-2 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 text-gray-500 text-sm hover:border-primary hover:text-primary transition-colors">
+            <div className="w-full p-2 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 text-sm text-center">
               {u("addRelay")}
-            </button>
+            </div>
           </div>
         </div>
       </ScrollReveal>

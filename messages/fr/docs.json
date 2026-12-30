@@ -3,7 +3,82 @@
   "navigationNoResults": "Aucune section correspondante.",
   "meta": {
     "title": "Documentation",
-    "description": "Documentation complète pour Nostr Web of Trust. Apprenez à intégrer le filtrage du spam et le scoring de confiance dans votre application."
+    "description": "Intégrez la connexion Nostr, la signature d’événements et les paiements Lightning. Explorez le SDK, l’API Oracle et la configuration du proxy LNbits.",
+    "pageTitle": "Documentation Nostr WoT pour l’extension, le SDK et l’API",
+    "getting-started": {
+      "title": "Interroger le graphe social de Nostr avec l’Oracle",
+      "description": "Avec fetch, mesurez la distance entre deux clés publiques Nostr, interprétez les sauts et vérifiez les listes de masquage côté client ou serveur."
+    },
+    "extension": {
+      "title": "API de l’extension Nostr WoT pour signer avec NIP-07",
+      "description": "Utilisez window.nostr pour lire une clé publique, signer des événements et chiffrer ou déchiffrer des messages. Gérez les refus et l’absence de l’extension."
+    },
+    "oracle": {
+      "title": "API Oracle de Nostr WoT pour les liens et le masquage",
+      "description": "Consultez les chemins et distances entre comptes Nostr, vérifiez les listes publiques de masquage et lancez des requêtes par lots. Exemples de réponses."
+    },
+    "lnbits-proxy": {
+      "title": "Héberger le proxy LNbits pour portefeuilles Lightning",
+      "description": "Déployez le proxy LNbits et configurez l’authentification NIP-98 pour que l’extension Nostr WoT crée des portefeuilles et adresses Lightning sur le serveur."
+    },
+    "sdk": {
+      "title": "Paquets, exemples et migration du SDK Nostr WoT",
+      "description": "Choisissez un paquet TypeScript pour la connexion à Nostr, les messages privés, les relais ou les paiements. Voyez les exemples et mettez à jour vos imports."
+    },
+    "packages": {
+      "core": {
+        "title": "Données Nostr, relais et fichiers",
+        "description": "Installez nostr-wot-sdk pour charger profils et notes, connecter des relais et choisir un signataire. Explorez les hooks React, le stockage et Blossom."
+      },
+      "identity": {
+        "title": "Comptes et coffres chiffrés",
+        "description": "Gérez les comptes Nostr, importez des clés et configurez des coffres chiffrés. Découvrez la reprise par passkey et la signature à distance via Nostr Connect."
+      },
+      "dm": {
+        "title": "Messages privés et boîte de réception",
+        "description": "Créez des messages NIP-17 et vérifiez les enveloppes reçues. Gérez les conversations privées, les fichiers chiffrés et l’historique avec les hooks React."
+      },
+      "wallet": {
+        "title": "Paiements Lightning et zaps",
+        "description": "Connectez un portefeuille via NWC ou utilisez WebLN pour les zaps. Obtenez une facture Lightning pour une note ou un profil et vérifiez le reçu du zap."
+      },
+      "auth": {
+        "title": "Connexion NIP-98 et sessions web",
+        "description": "Ajoutez la connexion NIP-98 à votre appli. Demandez une signature au navigateur, validez la connexion côté serveur et gérez les sessions par cookie ou JWT."
+      },
+      "ui": {
+        "title": "Composants de connexion et thèmes React",
+        "description": "Intégrez Nostr à React avec LoginButton et useSession. Ajoutez la connexion en page ou une fenêtre modale, partagez la session et adaptez les styles CSS."
+      },
+      "wot": {
+        "title": "Distances et requêtes à l’Oracle",
+        "description": "Mesurez la distance entre comptes Nostr, groupez les requêtes et gérez les résultats vides. Vérifiez la compatibilité de l’Oracle et intégrez le SDK à React."
+      },
+      "pq": {
+        "title": "Attestations et messages hybrides",
+        "description": "Vérifiez les attestations de clés Nostr avant d’utiliser les clés post-quantiques. Voyez le format des messages hybrides et les prérequis des deux clients."
+      }
+    },
+    "referenceNotes": [
+      "Voir les exemples et la référence de l’API en anglais.",
+      "Consultez la référence API et les exemples de code en anglais.",
+      "Consultez la référence API en anglais, les exemples et le code source du SDK.",
+      "Consultez la documentation de l’API en anglais avec des exemples et des liens vers le code du SDK."
+    ],
+    "topicDescriptions": {
+      "setup": "Configurez NostrSdkProvider pour partager les relais et l’état de session dans React. Utilisez myPubkey pour définir le compte de départ des requêtes Oracle.",
+      "data": "Chargez les profils, notes et réactions Nostr avec des fonctions ou des hooks React. Configurez les relais par défaut et suivez la mise à jour du cache.",
+      "relay": "Utilisez RelayPool avec votre transport pour suivre les notes Nostr. Configurez les URL des relais, recevez les événements et fermez l’abonnement à la fin.",
+      "signers": "Obtenez la clé publique et signez un événement avec une extension NIP-07. Connectez un signataire distant NIP-46 et réutilisez-le durant toute la session.",
+      "uploads": "Envoyez un fichier sur un serveur Blossom avec nostr-wot-sdk. Signez la requête, vérifiez l’URL, le hachage et la taille puis utilisez le lien dans une note.",
+      "passkey-interoperability": "Vérifiez quels appareils acceptent votre passkey. Récupérez les données compatibles et validez la clé publique Nostr avant de créer un nouvel identifiant.",
+      "messages": "Créez un message privé NIP-17, préparez son enveloppe et vérifiez l’expéditeur à l’ouverture. Les deux signataires doivent prendre en charge NIP-44.",
+      "lifecycle": "Connectez les relais une fois par session. Demandez l’accord pour signer, déchiffrer et payer. Distinguez les requêtes en attente, refusées ou en échec.",
+      "payments": "Envoyez un zap à une adresse Lightning avec WebLN. Apprenez à demander l’autorisation, trouver le point d’accès LNURL et signer un événement de type 9734.",
+      "http-auth": "Configurez quatre routes avec @nostr-wot/auth et appelez loginWithSigner dans le navigateur. Vérifiez l’événement NIP-98 côté serveur pour ouvrir la session.",
+      "ui": "Intégrez LoginButton et useSession dans React. Partagez la session avec NostrSdkProvider et proposez la connexion par extension ou signataire distant NIP-46.",
+      "wot": "Créez un graphe local des abonnements Nostr et mesurez les distances avec @nostr-wot/wot. Voyez les chemins et comparez les requêtes locales à l’API Oracle."
+    }
   },
   "hero": {
     "title": "Documentation",
@@ -96,150 +171,8 @@
       "usingFetch": "// Avec fetch"
     }
   },
-  "extensionSetup": {
-    "title": "Configuration de l'extension",
-    "description": "L'extension WoT injecte l'objet",
-    "api": "window.nostr",
-    "objectInto": "dans chaque page. Vérifiez son existence avant utilisation :",
-    "comments": {
-      "featureDetection": "// Détection de fonctionnalité",
-      "waitForExtension": "// Attendre le chargement de l'extension"
-    }
-  },
-  "getDistance": {
-    "title": "getDistance(targetPubkey)",
-    "description": "Retourne le nombre de sauts entre la pubkey de l'utilisateur et la cible.",
-    "parameters": "Paramètres",
-    "paramName": "Nom",
-    "paramType": "Type",
-    "paramDescription": "Description",
-    "targetPubkey": "Pubkey au format hexadécimal ou npub",
-    "returns": "Retour",
-    "returnsDescription": "Nombre de sauts, ou",
-    "null": "null",
-    "ifNotConnected": "si non connecté.",
-    "example": "Exemple",
-    "cases": {
-      "notConnected": "Non connecté",
-      "thisIsYou": "C'est vous",
-      "directFollow": "Abonnement direct",
-      "hopsAway": "sauts de distance"
-    }
-  },
-  "isInMyWot": {
-    "title": "isInMyWoT(targetPubkey, maxHops?)",
-    "description": "Vérification booléenne si une pubkey est dans votre seuil de Web of Trust.",
-    "parameters": "Paramètres",
-    "paramName": "Nom",
-    "paramType": "Type",
-    "paramDefault": "Par défaut",
-    "paramDescription": "Description",
-    "targetPubkey": "Pubkey au format hexadécimal ou npub",
-    "maxHops": "Nombre maximum de sauts considérés comme « fiables »",
-    "returns": "Retour",
-    "example": "Exemple",
-    "comments": {
-      "defaultThreshold": "// Vérifier avec le seuil par défaut (3 sauts)",
-      "stricterCheck": "// Vérification plus stricte (2 sauts)",
-      "filterList": "// Filtrer une liste de pubkeys"
-    }
-  },
-  "getDistanceBetween": {
-    "title": "getDistanceBetween(fromPubkey, toPubkey)",
-    "description": "Interroge la distance entre deux pubkeys quelconques, pas seulement depuis la vôtre.",
-    "parameters": "Paramètres",
-    "paramName": "Nom",
-    "paramType": "Type",
-    "paramDescription": "Description",
-    "fromPubkey": "Pubkey source",
-    "toPubkey": "Pubkey cible",
-    "returns": "Retour",
-    "example": "Exemple",
-    "comments": {
-      "checkConnection": "// Vérifier le niveau de connexion entre deux autres utilisateurs"
-    }
-  },
-  "oracleDistance": {
-    "title": "GET /distance",
-    "description": "Interroger la distance sociale entre deux pubkeys.",
-    "queryParameters": "Paramètres de requête",
-    "paramName": "Nom",
-    "paramType": "Type",
-    "paramRequired": "Requis",
-    "paramDescription": "Description",
-    "from": "Pubkey source (hexadécimal)",
-    "to": "Pubkey cible (hexadécimal)",
-    "response": "Réponse",
-    "example": "Exemple"
-  },
-  "oracleBatch": {
-    "title": "POST /distance/batch",
-    "description": "Interroger les distances d'une pubkey vers plusieurs cibles.",
-    "requestBody": "Corps de la requête",
-    "response": "Réponse",
-    "example": "Exemple"
-  },
-  "oracleStats": {
-    "title": "GET /stats",
-    "description": "Obtenir les statistiques du graphe indexé.",
-    "response": "Réponse"
-  },
-  "oracleHealth": {
-    "title": "GET /health",
-    "description": "Point d'accès de vérification de l'état pour la surveillance et les répartiteurs de charge.",
-    "response": "Réponse"
-  },
-  "getTrustScore": {
-    "title": "getTrustScore(targetPubkey)",
-    "description": "Retourne un score de confiance normalisé (0-1) basé sur la distance et les bonus de relation.",
-    "parameters": "Paramètres",
-    "paramName": "Nom",
-    "paramType": "Type",
-    "paramDescription": "Description",
-    "targetPubkey": "Pubkey au format hexadécimal ou npub",
-    "returns": "Retour",
-    "returnsDescription": "Score de confiance entre 0 et 1, ou",
-    "null": "null",
-    "ifNotConnected": "si non connecté.",
-    "example": "Exemple",
-    "formula": "Formule : score = baseScore × distanceWeight × (1 + pathBonus)",
-    "distanceWeights": {
-      "title": "Poids de la distance",
-      "hop1": "1 saut = 1.0",
-      "hop2": "2 sauts = 0.5",
-      "hop3": "3 sauts = 0.25",
-      "hop4plus": "4+ sauts = 0.1"
-    },
-    "pathBonuses": {
-      "title": "Bonus de chemins (par chemin supplémentaire)",
-      "hop2": "2 sauts = +15%",
-      "hop3": "3 sauts = +10%",
-      "hop4plus": "4+ sauts = +5%",
-      "max": "Bonus maximum : 50%"
-    }
-  },
-  "getDetails": {
-    "title": "getDetails(targetPubkey)",
-    "description": "Retourne des informations de confiance détaillées incluant la distance, le score, les chemins et les données de relation.",
-    "parameters": "Paramètres",
-    "paramName": "Nom",
-    "paramType": "Type",
-    "paramDescription": "Description",
-    "targetPubkey": "Pubkey au format hexadécimal ou npub",
-    "returns": "Retour",
-    "returnsDescription": "Objet avec la distance, le score, le nombre de chemins, le statut d'abonnement mutuel et les nœuds de pontage.",
-    "example": "Exemple"
-  },
-  "getConfig": {
-    "title": "getConfig()",
-    "description": "Retourne la configuration actuelle de l'extension incluant le mode, les relais et les poids de scoring.",
-    "returns": "Retour",
-    "returnsDescription": "Objet de configuration avec le mode, les relais, les poids de scoring et les paramètres de cache.",
-    "example": "Exemple"
-  },
   "sdk": {
     "title": "Référence du SDK",
-    "description": "Créez des applications Nostr avec des fonctions de récupération de données, des outils de relais, une interface de connexion et des requêtes optionnelles de distance dans le graphe des abonnements.",
     "packagesTitle": "Paquets publiés",
     "packagesDescription": "Huit paquets regroupés selon les besoins de votre application. Ouvrez un paquet puis choisissez une tâche pour consulter son exemple et ses détails d’intégration.",
     "package": "Paquet",
@@ -255,18 +188,18 @@
     "uiDescription": "LoginButton et useSession partagent la session de NostrSdkProvider. Les méthodes incluent NIP-07, NIP-46, la génération et l’importation de clés. Installez directement le paquet UI pour importer ses composants et ses styles.",
     "wotTitle": "Distances du réseau de confiance",
     "wotDescription": "WoT interroge l’Oracle par défaut. getDistance renvoie un nombre ou null ; isInMyWoT renvoie un booléen. getDetails fournit les sauts, un nombre de chemins et des informations optionnelles sur les intermédiaires et les abonnements mutuels. Utilisez des clés publiques hexadécimales valides de 64 caractères.",
-    "migrationTitle": "Migration vers @nostr-wot/wot 1.0.0",
-    "migrationDescription": "La version 1.0.0 a supprimé la détection d’extension, les méthodes de score de confiance et useTrustScore. Utilisez useWoT ou useIsInWoT et lisez leurs objets de résultat. Pour les requêtes locales, fournissez un WoTLocalSource, par exemple WotGraph.asWoTSource() de @nostr-wot/wot/graph. Seuls getDistance, isInMyWoT et filterByWoT utilisent cette source ; les autres méthodes interrogent toujours l’Oracle.",
+    "migrationTitle": "Requêtes locales et distantes",
+    "migrationDescription": "Passez graph.asWoTSource() à WoT pour exécuter getDistance, isInMyWoT et filterByWoT en local. Les autres méthodes, dont getDetails, interrogent toujours Oracle.",
     "oracleLink": "Référence de l’API Oracle",
     "previous": "API de l’extension",
     "next": "API Oracle",
     "compatibilityTitle": "Compatibilité avec Oracle",
-    "compatibilityDescription": "La version publiée @nostr-wot/wot 1.0.0 utilise l’ancien contrat /api/distance/FROM/TO?maxHops= et attend un champ distance. Oracle 0.3.0 utilise /distance?from=&to=&max_hops= et renvoie hops. Changer uniquement l’URL de base ne les rend pas compatibles. Utilisez fetch directement avec Oracle 0.3.0 ou la source du graphe local ci-dessous.",
+    "compatibilityDescription": "La version 3 de @nostr-wot/wot utilise GET /distance et POST /distance/batch. Une erreur HTTP 404 indique une route API introuvable. Vérifiez l’URL de base.",
     "localTitle": "Exemple de graphe local",
     "localDescription": "Chargez et parcourez un graphe local avant de transmettre sa source à WoT. L’exemple React reçoit ce graphe préparé et utilise useIsInWoT ; useWoT demande aussi getDetails à l’Oracle. @nostr-wot/wot/graph possède sa propre API getScore, distincte de l’API de score supprimée de WoT.",
     "passkeys": {
       "title": "Passkeys et récupération",
-      "description": "@nostr-wot/identity/vault fournit des coffres portables, des données de récupération chiffrées et une orchestration fournisseur/relais pour les applications web et natives.",
+      "description": "@nostr-wot/identity/vault gère les coffres portables, la récupération chiffrée, les fournisseurs et les relais pour les applications web et natives.",
       "host": "Votre application crée le compte et effectue la cérémonie native. Fournissez l’identifiant vérifié, le RP et les valeurs PRF aux fonctions ; le SDK n’ouvre pas de fenêtre navigateur et n’autorise aucun domaine. Ne stockez ni ne journalisez la sortie PRF.",
       "example": "L’exemple chiffre un compte existant et ouvre un fichier de récupération. Validez les comptes et la clé publique attendue, appliquez la politique de remplacement et enregistrez le coffre atomiquement. Une nouvelle clé de cache doit être rechiffrée et enregistrée avant utilisation. La classe Vault à mot de passe n’ouvre pas les coffres passkey v2.",
       "adaptersTitle": "Adaptateurs fournisseur et relais",
@@ -304,35 +237,8 @@
       "identity": "Comptes, coffres chiffrés, permissions, approbations de signature et hébergement de signataires distants."
     }
   },
-  "rateLimits": {
-    "title": "Limites de débit",
-    "description": "L'instance publique de l'Oracle sur",
-    "url": "wot-oracle.mappingbitcoin.com",
-    "hasLimits": "a les limites suivantes :",
-    "limits": {
-      "requestsPerMinute": "100 requêtes par minute par IP",
-      "batchCount": "Les requêtes par lot comptent comme 1 requête",
-      "headers": "En-têtes de limitation du débit :"
-    },
-    "selfHost": "Pour des limites plus élevées,",
-    "selfHostLink": "auto-hébergez votre propre instance"
-  },
-  "errorHandling": {
-    "title": "Gestion des erreurs",
-    "comments": {
-      "extensionApi": "// API de l'extension",
-      "timeout": "// La requête a pris trop de temps",
-      "offline": "// Mode local et pas de données en cache",
-      "oracleApi": "// API Oracle - Codes de statut HTTP",
-      "success": "// 200 - Succès",
-      "invalidPubkey": "// 400 - Format de pubkey invalide",
-      "rateLimited": "// 429 - Débit limité",
-      "serverError": "// 500 - Erreur serveur"
-    }
-  },
   "extensionApi": {
     "title": "API de l’extension",
-    "metaDescription": "Référence de l’API de signature NIP-07 de Nostr WoT : identité, signature, relais, chiffrement et erreurs de requête.",
     "intro": "L’extension expose <api>window.nostr</api> pour l’identité, la signature d’événements et le chiffrement des messages NIP-04/NIP-44.",
     "prerequisite": "Installez l’<download>extension</download>, sélectionnez un compte et connectez votre site à l’invite. La signature et le chiffrement nécessitent un compte capable de signer et peuvent demander le déverrouillage du coffre. Lire une clé publique connue ne nécessite pas de le déverrouiller.",
     "setup": "Configuration",
@@ -377,7 +283,7 @@
     "sdkDescription": "Paquets TypeScript pour les données Nostr, les relais, la connexion et les requêtes de graphe local. Consultez les notes de compatibilité de l’API avant d’utiliser les requêtes WoT distantes.",
     "sdkLink": "Documentation du SDK →",
     "exampleTitle": "Exemple rapide",
-    "exampleDescription": "Interrogez directement l’API de l’Oracle v0.3.0. Remplacez ces clés d’exemple par vos propres clés publiques hexadécimales de 64 caractères :",
+    "exampleDescription": "Interrogez directement l’API de l’Oracle v0.3.1. Remplacez ces clés d’exemple par vos propres clés publiques hexadécimales de 64 caractères :",
     "sdkCompatibilityLink": "<link0>Compatibilité du SDK et requêtes de graphe local</link0>",
     "example": "Exemple",
     "notes": "Notes d’intégration",
@@ -438,16 +344,16 @@
   "start": {
     "intro": "Commencez à utiliser Web of Trust en quelques minutes.",
     "queryTitle": "Interroger l’Oracle depuis un navigateur ou un serveur",
-    "queryDescription": "Oracle v0.3.0 prend en charge les requêtes fetch standard. Utilisez des clés publiques hexadécimales complètes de 64 caractères. Aucune extension ni aucun SDK requis.",
+    "queryDescription": "Oracle v0.3.1 prend en charge les requêtes fetch standard. Utilisez des clés publiques hexadécimales complètes de 64 caractères. Aucune extension ni aucun SDK requis.",
     "distanceTitle": "Interroger la distance de suivi",
-    "hopsDescription": "<strong>Valeurs des sauts :</strong> 0 = vous-même, 1 = suivi direct, 2 = compte suivi par quelqu’un que vous suivez. Un résultat null signifie qu’aucun chemin n’a été trouvé à la profondeur demandée dans le graphe indexé. La couverture dépend des relais configurés. L’extension fournit la signature et l’identité ; elle ne répond pas aux requêtes de graphe.",
+    "hopsDescription": "<strong>Valeurs des sauts :</strong> 0 = vous-même, 1 = suivi direct, 2 = compte suivi par quelqu’un que vous suivez. Un résultat null signifie qu’aucun chemin n’a été trouvé à la profondeur demandée dans le graphe indexé. La couverture dépend des relais configurés.",
     "serverDescription": "Pour les applications côté serveur, utilisez l’API REST de l’Oracle. Aucune extension requise.",
     "mutesTitle": "Inclure les indices publics de mise en sourdine",
     "mutesDescription": "La distance de suivi et les observations publiques de mise en sourdine de kind-10000 sont des indices distincts. L’API ne les combine pas en score numérique et ne déchiffre pas les entrées privées de mise en sourdine. Les listes inconnues et celles sans entrées publiques sont des états différents. Définissez explicitement la politique de votre application.",
     "curlTitle": "Utiliser cURL",
     "compatibilityTitle": "Compatibilité du SDK",
-    "compatibilityDescription": "La version publiée <code>@nostr-wot/wot@1.0.0</code> utilise d’anciens points d’accès distants et champs de réponse qu’Oracle v0.3.0 n’expose pas. Les requêtes distantes de distance du SDK peuvent renvoyer null après un 404 : ne l’interprétez pas comme un résultat vérifié du graphe. Utilisez les exemples fetch ci-dessus pour cet Oracle.",
-    "sdkDescription": "Les paquets de données, de relais et d’identité du SDK restent utiles indépendamment. Pour les requêtes de graphe local et l’intégration React, consultez les <link0>exemples vérifiés du SDK</link0>. <code>useTrustScore</code> ne fait pas partie de l’API publiée de WoT 1.0.",
+    "compatibilityDescription": "<code>@nostr-wot/wot</code> v3 prend en charge cette API Oracle. HTTP 404 indique une erreur de l’API. Une réponse réussie avec hops à null indique qu’aucun chemin n’a été trouvé à la profondeur demandée.",
+    "sdkDescription": "Consultez les <link0>exemples de graphes locaux</link0> pour utiliser <code>WotGraph</code> avec React.",
     "nextSteps": "Étapes suivantes",
     "extensionTitle": "API de l’extension",
     "extensionDescription": "Référence complète de l’extension de navigateur",
@@ -462,11 +368,8 @@
     "navigation": "Navigation",
     "toggleNavigation": "Afficher ou masquer la navigation",
     "closeNavigation": "Fermer la navigation",
-    "startDescription": "Commencez à utiliser Nostr Web of Trust en quelques minutes. Guide de démarrage rapide pour l’extension de navigateur et l’API de l’Oracle.",
-    "oracleDescription": "Référence de l’API REST du serveur Oracle de Nostr Web of Trust. Version 0.3.0 : distance de suivi, indices publics de mise en sourdine, disponibilité, opérations par lots et données du graphe.",
     "structuredTitle": "Documentation de Nostr Web of Trust",
-    "structuredDescription": "Documentation complète des API de l’extension Nostr Web of Trust, du SDK et du serveur Oracle.",
-    "lnbitsProxyDescription": "Guide d'auto-hébergement du proxy de provisionnement LNbits : architecture, configuration, référence des endpoints, authentification NIP-98, proxy inverse et supervision."
+    "structuredDescription": "Documentation complète des API de l’extension Nostr Web of Trust, du SDK et du serveur Oracle."
   },
   "oracleApi": {
     "distanceKeys": "<code>from</code> et <code>to</code> : clés publiques source et cible obligatoires.",
@@ -475,7 +378,7 @@
     "bypassCache": "<code>bypass_cache</code> : booléen, false par défaut. Recalcule à partir du graphe actuellement indexé ; ne récupère pas de nouvelles données auprès des relais.",
     "pagination": "<code>pubkey</code> obligatoire ; <code>offset</code> (0 par défaut) et <code>limit</code> (500 par défaut, plafond de 5000) facultatifs. <code>total</code> indique la taille complète de la liste indexée, indépendamment de la taille de page.",
     "title": "API Oracle",
-    "intro": "Version 0.3.0 : distance orientée entre abonnements et observations publiques distinctes de masquage via HTTP. Aucune extension requise.",
+    "intro": "Version 0.3.1 : distance orientée entre abonnements et observations publiques distinctes de masquage via HTTP. Aucune extension requise.",
     "serversTitle": "Serveur public et format des requêtes",
     "baseUrl": "URL de base : <link0>https://wot-oracle.mappingbitcoin.com</link0>. L’Oracle ne nécessite aucune clé API.",
     "requestFormat": "Envoyez les clés publiques sous forme de chaînes hexadécimales complètes de 64 caractères minuscules, et non de npub. Les exemples utilisent des clés publiques fictives pour illustrer la structure des réponses ; les résultats de votre graphe seront différents. Les requêtes POST utilisent <code>Content-Type: application/json</code>.",
@@ -511,7 +414,7 @@
     "mutePolicy": "Les masquages peuvent exprimer une préférence personnelle. L’absence d’observation publique ne constitue pas une recommandation. Les clients décident de l’utilisation de ces observations : la réponse n’applique aucun poids, score agrégé ou exclusion automatique. La distance d’abonnement et les observations de masquage peuvent être lues à des instants légèrement différents pendant l’ingestion.",
     "freshnessTitle": "Couverture et fraîcheur des données",
     "freshnessDescription": "<code>sync.coverage</code> vaut <code>configured_relays_only</code>. Les résultats décrivent les événements indexés depuis les relais configurés sur le serveur, sans garantie de couverture globale ou complète. Les entrées du cache sont invalidées lorsque la révision du graphe change. Ni l’état prêt ni le contournement du cache ne garantissent que les relais ont renvoyé le dernier événement.",
-    "profilesUnavailable": "La mise en cache des profils de type 0, <code>/profiles</code> et <code>include_profiles</code> ne sont pas implémentés dans la version 0.3.0.",
+    "profilesUnavailable": "La mise en cache des profils de type 0, <code>/profiles</code> et <code>include_profiles</code> ne sont pas implémentés dans la version 0.3.1.",
     "errorsTitle": "Limites et erreurs",
     "rateLimits": "Les points d’accès aux données utilisent un seau à jetons par adresse IP configuré par <code>RATE_LIMIT_PER_MINUTE</code>. Les limites dépendent du déploiement ; les requêtes peuvent être rejetées après une rafale même avant qu’une minute ne se soit écoulée. Les routes racine, <code>/health</code> et <code>/ready</code> sont exemptées de cette limitation. Les corps des requêtes sont limités à 1 Mio. Ne supposez pas que chaque réponse contient des en-têtes de limitation de débit.",
     "errorResponse": "Les erreurs de validation et de calcul de l’application renvoient du JSON avec <code>error</code> et <code>code</code> :",
@@ -522,14 +425,14 @@
     "unavailable": "<strong>503 :</strong> <code>QUERY_BUSY</code> lorsque la capacité de traitement est épuisée, ou un état de préparation avec <code>ready: false</code> provenant de <code>/ready</code>.",
     "retryAdvice": "Les paramètres de requête mal formés, le JSON mal formé et les rejets par les intergiciels peuvent utiliser un autre format de corps. Vérifiez le statut HTTP avant d’analyser une réponse comme réussie. Utilisez un nombre limité de tentatives avec des délais croissants en cas de surcharge temporaire.",
     "sdkReference": "Référence du SDK",
-    "source": "Code source de l’API v0.3.0",
+    "source": "Code source de l’API v0.3.1",
     "selfHost": "Guide d’auto-hébergement"
   },
   "lnbitsProxy": {
     "title": "Proxy de provisionnement LNbits",
     "intro": "Un petit service Node placé devant LNbits, qui offre aux clients Nostr une surface réduite et sûre pour provisionner des portefeuilles, réclamer des Lightning Addresses et gérer des autorisations Nostr Wallet Connect. Cette page est un guide d'auto-hébergement : faites tourner votre propre instance sur votre propre LNbits.",
     "whyTitle": "Pourquoi un proxy",
-    "whyDescription": "LNbits expose une API d'administration complète. La confier à une extension de navigateur reviendrait à accorder à chaque client une autorité sur l'instance entière. Le proxy ne publie que la poignée de routes dont un portefeuille a réellement besoin, authentifie les propriétaires avec leur clé Nostr plutôt qu'un mot de passe, et garde l'identifiant super-utilisateur de LNbits sur le serveur, là où il doit rester.",
+    "whyDescription": "Le proxy vérifie à qui appartient le portefeuille et conserve le jeton de provisionnement LNbits sur le serveur.",
     "whyNote": "Les instances LNbits personnalisées ont besoin de cet adaptateur pour que l'interface de gestion des portefeuilles de l'extension fonctionne avec elles. Rien dans l'extension n'est propre à un opérateur.",
     "architectureTitle": "Architecture",
     "architectureDescription": "Les requêtes arrivent sur votre proxy inverse en TLS et sont transmises au service sur la boucle locale. Le service dialogue avec LNbits en HTTP et lit directement deux bases SQLite de LNbits pour les recherches que l'API HTTP n'expose pas.",
@@ -539,25 +442,23 @@
     "prerequisitesNode": "Node.js 24 ou plus récent. Le service utilise le module SQLite intégré, encore expérimental sur les versions antérieures.",
     "prerequisitesLnbits": "Une instance LNbits fonctionnelle avec l'extension <code>lnurlp</code> installée, et l'extension <code>nwcprovider</code> si vous voulez la prise en charge de Nostr Wallet Connect.",
     "prerequisitesBackend": "Un backend Lightning derrière LNbits. Le déploiement de référence utilise phoenixd, mais le proxy se moque de celui que vous employez.",
-    "prerequisitesKey": "La clé API super-utilisateur de LNbits, dont le service se sert pour créer comptes et portefeuilles. Cette clé n'est jamais transmise aux clients.",
+    "prerequisitesKey": "Un compte administrateur LNbits dédié avec un jeton ACL Users-write pour créer des comptes.",
     "installTitle": "Installation et configuration",
-    "installDescription": "Clonez le dépôt, installez l'unique dépendance d'exécution et démarrez le service avec sa configuration dans l'environnement.",
+    "installDescription": "Clonez le dépôt, installez les dépendances et lancez les tests.",
     "envTitle": "Variables d'environnement",
-    "envDescription": "Cinq variables pilotent le service. Une seule est obligatoire.",
-    "envRequired": "obligatoire",
-    "envLnbitsUrl": "URL de base de votre instance LNbits.",
-    "envAdminKey": "Clé API super-utilisateur LNbits. Le service refuse de provisionner sans elle.",
+    "envDescription": "Partez de .env.example et adaptez les chemins à votre serveur.",
+    "envLnbitsUrl": "Origine HTTP locale de LNbits sur 127.0.0.1.",
     "envDbPath": "Chemin vers la base SQLite principale de LNbits.",
     "envLnurlpPath": "Chemin vers la base SQLite de l'extension lnurlp.",
     "envPort": "Port de boucle locale sur lequel le service écoute.",
     "domainWarningTitle": "Changez le domaine avant de déployer",
-    "domainWarningBody": "Le domaine public est une constante dans le code source, pas une variable d'environnement. La vérification NIP-98 rejette tout événement signé dont la balise u ne correspond pas exactement, si bien qu'une copie non modifiée refusera chaque requête de provisionnement sur votre propre domaine. Modifiez la constante dans server.js avec votre nom d'hôte avant de démarrer le service.",
+    "domainWarningBody": "Définissez PUBLIC_ORIGIN sur l’origine HTTPS exacte du proxy. Pour les clients web, ajoutez chaque origine de confiance à BROWSER_ORIGINS. Par défaut, la liste est vide.",
     "endpointsTitle": "Ce que votre instance expose",
-    "endpointsDescription": "Tout ce à quoi le service répond figure ci-dessous. Toute route absente de cette liste renvoie 404, y compris le reste de l'API LNbits.",
+    "endpointsDescription": "Ces exemples couvrent les opérations courantes. Les anciennes routes de provisionnement et de gestion des noms renvoient HTTP 426. Utilisez les routes v2.",
     "provisioningTitle": "Provisionnement de portefeuille",
     "challengeDescription": "Émet un défi aléatoire à usage unique. Sans authentification. Les défis expirent au bout de 60 secondes et sont consommés à la première utilisation réussie.",
     "provisionDescription": "Crée un portefeuille pour une clé publique Nostr, ou renvoie celui qui existe déjà. La réponse contient les clés du portefeuille et porte l'en-tête no-store.",
-    "provisionBody": "Envoyez l'événement NIP-98 signé dans le champ event, avec un nom de portefeuille facultatif.",
+    "provisionBody": "Envoyez le nom du portefeuille dans le corps et l’événement signé et le jeton dans deux en-têtes distincts.",
     "addressTitle": "Lightning Address",
     "claimDescription": "Réclame un nom d'utilisateur Lightning Address pour la clé authentifiée. Crée le lien de paiement LNURL et enregistre le nom sur le compte.",
     "lookupDescription": "Recherche la Lightning Address réclamée par une clé publique. Sans authentification. Le paramètre pubkey est obligatoire et doit faire 64 caractères hexadécimaux minuscules.",
@@ -575,12 +476,12 @@
     "passthroughWallet": "Routes de portefeuille authentifiées, qui exigent un en-tête X-Api-Key et que la vue portefeuille de l'extension utilise.",
     "nip98Title": "Authentification NIP-98",
     "nip98Description": "Le provisionnement et chaque modification de Lightning Address utilisent un défi-réponse avec un événement Nostr signé. Ni mots de passe, ni sessions.",
-    "nip98Step1": "Demandez un défi.",
-    "nip98Step2": "Construisez un événement de type 27235 portant le défi et la requête exacte qu'il autorise.",
-    "nip98Step3": "Signez-le avec la clé Nostr de la personne et envoyez-le dans le champ event du corps POST.",
-    "nip98Step4": "Le service vérifie la signature Schnorr avant de consommer le défi, si bien qu'une tentative ratée ne le gaspille pas.",
+    "nip98Step1": "Sérialisez l’opération une seule fois et calculez le SHA-256 des octets UTF-8 du corps.",
+    "nip98Step2": "Demandez un défi pour l’URL exacte, la méthode et le hachage du corps.",
+    "nip98Step3": "Signez un événement de type 27235 avec les balises ci-dessous. Hachez le jeton comme du texte UTF-8.",
+    "nip98Step4": "Envoyez le corps initial avec l’événement encodé dans Authorization et le jeton dans X-Nostr-Transaction.",
     "nip98TagsTitle": "Balises obligatoires",
-    "nip98TagsDescription": "Les trois balises sont obligatoires et vérifiées à l'identique. La balise u doit être l'URL absolue complète de l'endpoint appelé sur votre propre domaine, et la balise method doit correspondre à la méthode HTTP.",
+    "nip98TagsDescription": "Chaque balise doit figurer une seule fois. Les applications web incluent client-origin avec leur origine HTTPS autorisée. Les clients natifs et les extensions omettent cette balise.",
     "nip98WindowsTitle": "Fenêtres de temps",
     "nip98WindowsDescription": "Deux fenêtres indépendantes s'appliquent : le défi expire 60 secondes après son émission, et le created_at de l'événement doit se situer à moins de 60 secondes de l'heure du serveur. Un client dont l'horloge dérive fortement échouera même avec un défi tout neuf.",
     "nginxTitle": "Proxy inverse",
@@ -590,7 +491,7 @@
     "realIpNote": "Ne sautez ce bloc que si rien ne se trouve entre internet et votre proxy inverse. Gardez les plages d'adresses à jour avec la liste publiée par votre CDN.",
     "processTitle": "Gestion du processus",
     "processDescription": "N'importe quel superviseur convient. Le déploiement de référence utilise pm2, avec la configuration injectée dans l'environnement du processus et la liste des processus enregistrée pour survivre à un redémarrage.",
-    "processEnvNote": "Injectez la clé super-utilisateur via votre superviseur ou un fichier d'environnement qui n'est jamais versionné. Elle ne doit pas vivre dans le dépôt.",
+    "processEnvNote": "Gardez le fichier du jeton hors du dépôt. Réservez son accès au compte du service.",
     "monitoringTitle": "Supervision",
     "monitoringDescription": "Deux veilleurs indépendants méritent d'être en place : un contrôle de santé de l'ensemble, et un chien de garde pour le backend Lightning.",
     "watchdogTitle": "Chien de garde du backend Lightning",
@@ -613,17 +514,23 @@
     "bodyLimitsTitle": "Corps des requêtes",
     "bodyLimitsDescription": "64 Ko pour le provisionnement et les requêtes Lightning Address, 4 Ko pour la création de connexion NWC.",
     "sourceTitle": "Code source",
-    "sourceDescription": "Le service tient dans un seul fichier Node avec une unique dépendance d'exécution. Lisez-le avant de le lancer.",
+    "sourceDescription": "Vérifiez la configuration et le protocole avant le déploiement.",
     "envProvisionDb": "Association entre clé publique et portefeuille, propre à ce service et créée automatiquement.",
     "healthzTitle": "État du service",
-    "healthzDescription": "Ouvre les deux bases LNbits, vérifie que la clé d'administration est configurée et interroge LNbits. Renvoie 200 si tout va bien, sinon 503 avec le motif par dépendance. Sans authentification.",
+    "healthzDescription": "Vérifie les deux bases LNbits, la configuration du jeton et la disponibilité de LNbits. Renvoie 200 ou 503.",
     "ownershipTitle": "Propriété du portefeuille",
     "ownershipDescription": "Une clé publique Nostr est reliée à son portefeuille par la base de données que ce service gère. Les lignes ne sont écrites qu'après vérification d'une signature NIP-98 de cette clé.",
     "ownershipMirror": "LNbits possède sa propre colonne de clé publique sur chaque compte, que le service renseigne pour que l'interface LNbits affiche l'association. Elle n'est jamais relue pour déterminer la propriété : LNbits laisse n'importe quel utilisateur connecté définir cette colonne sur son propre compte sans prouver qu'il détient la clé Nostr.",
     "ownershipPermissionTitle": "Gardez l'association hors de portée de LNbits",
     "ownershipPermission": "Les droits du fichier sont ce qui rend la propriété du portefeuille fiable. Placez-le hors du répertoire de données de LNbits et assurez-vous que l'utilisateur sous lequel tourne LNbits ne puisse pas y écrire.",
     "ownershipMigrate": "Sur une instance qui possède déjà des portefeuilles, importez l'association existante avant de lancer la nouvelle version :",
-    "ownershipMigrateNote": "L'import est idempotent et vérifie que chaque clé publique renvoie toujours au même portefeuille et aux mêmes clés qu'auparavant, en s'arrêtant en erreur sinon. Le script de déploiement l'exécute avant le redémarrage et interrompt le déploiement si la vérification échoue."
+    "ownershipMigrateNote": "L'import est idempotent et vérifie que chaque clé publique renvoie toujours au même portefeuille et aux mêmes clés qu'auparavant, en s'arrêtant en erreur sinon. Le script de déploiement l'exécute avant le redémarrage et interrompt le déploiement si la vérification échoue.",
+    "envToken": "Fichier du jeton Users-write avec les permissions 0600.",
+    "envOrigin": "Origine HTTPS publique du proxy, sans barre oblique finale.",
+    "envBrowser": "Origines HTTPS autorisées pour les navigateurs, séparées par des virgules.",
+    "envAddress": "* Pour un PUBLIC_ORIGIN personnalisé, son hôte est utilisé par défaut. Configurez le transfert LNURL sur ce domaine.",
+    "route": "Route",
+    "perMinute": "Requêtes par minute"
   },
   "packageDocs": {
     "title": "Choisir un paquet",
@@ -636,7 +543,7 @@
     "reference": "Référence API",
     "identity": "Comptes, coffres chiffrés, permissions, approbations de signature et hébergement de signataires distants.",
     "pqTitle": "Attestations post-quantiques",
-    "pqIntro": "Vérifiez les événements kind-10203 avant d’utiliser leurs clés post-quantiques. Le paquet dérive aussi des clés depuis une graine BIP-39 et chiffre des messages hybrides.",
+    "pqIntro": "Vérifiez les événements kind-10203 avant d’utiliser leurs clés post-quantiques. Le SDK dérive des clés d’une graine BIP-39 et chiffre des messages hybrides.",
     "pqNotes": "Une signature valide ne suffit pas : vérifiez usable avant de faire confiance à l’attestation. Dérivez les clés depuis la graine, jamais depuis un nsec. Les messages hybrides exigent un support explicite des deux côtés ; ne réduisez jamais silencieusement la protection.",
     "install": "Installation",
     "installNote": "Utilisez les imports maintenus pour les nouvelles intégrations. Déclarez les paquets directement importés dans vos dépendances. Ajoutez React uniquement pour ses points d’entrée.",
@@ -646,87 +553,87 @@
     "languageNotice": "Cette référence détaillée de l’API est maintenue en anglais et suit le code SDK lié. Les exemples avec des variables applicatives nécessitent votre signataire, vos clés, votre stockage ou votre interface.",
     "storage": {
       "title": "Adaptateurs de stockage",
-      "intro": "Guide d’intégration et référence API : Adaptateurs de stockage."
+      "intro": "Implémentez KeyValueStore, séparez les espaces de noms et choisissez un stockage persistant."
     },
     "data-cache": {
       "title": "Cache de données et collections",
-      "intro": "Guide d’intégration et référence API : Cache de données et collections."
+      "intro": "Actualisez les profils en cache, invalidez l’état et gérez les collections d’événements."
     },
     "data-react": {
       "title": "Hooks de données React",
-      "intro": "Guide d’intégration et référence API : Hooks de données React."
+      "intro": "Lisez les données en temps réel et partagez le signataire actif via le contexte React."
     },
     "relay-hub": {
       "title": "Connexions partagées aux relais",
-      "intro": "Guide d’intégration et référence API : Connexions partagées aux relais."
+      "intro": "Réutilisez les connexions avec RelayHub et gérez la charge des abonnements."
     },
     "relay-management": {
       "title": "Requêtes et état des relais",
-      "intro": "Guide d’intégration et référence API : Requêtes et état des relais."
+      "intro": "Groupez les requêtes, vérifiez l’état des relais et fermez les abonnements."
     },
     "blob-management": {
       "title": "Fichiers chiffrés et gestion des blobs",
-      "intro": "Guide d’intégration et référence API : Fichiers chiffrés et gestion des blobs."
+      "intro": "Envoyez des données chiffrées, annulez les envois, répliquez ou supprimez des fichiers."
     },
     "accounts": {
       "title": "Comptes, importation et dérivation",
-      "intro": "Guide d’intégration et référence API : Comptes, importation et dérivation."
+      "intro": "Validez les clés importées et dérivez des sous-comptes à partir d’une phrase de récupération."
     },
     "password-vault": {
       "title": "Coffre par mot de passe et accès aux clés",
-      "intro": "Guide d’intégration et référence API : Coffre par mot de passe et accès aux clés."
+      "intro": "Créez, ouvrez et verrouillez un coffre. Limitez l’accès aux clés à une fonction de rappel."
     },
     "permissions": {
       "title": "Permissions et autorisations",
-      "intro": "Guide d’intégration et référence API : Permissions et autorisations."
+      "intro": "Gérez les autorisations, les refus et les demandes de confirmation selon la destination."
     },
     "signing": {
       "title": "Signature et approbation",
-      "intro": "Guide d’intégration et référence API : Signature et approbation."
+      "intro": "Reliez la validation, le déverrouillage et la signature pour les lots et comptes distants."
     },
     "bunker": {
       "title": "Exécuter un signataire Nostr Connect",
-      "intro": "Guide d’intégration et référence API : Exécuter un signataire Nostr Connect."
+      "intro": "Associez des clients et traitez les requêtes NIP-46 selon vos règles d’autorisation."
     },
     "inbox-cache": {
       "title": "Boîte de réception, historique et stockage chiffré",
-      "intro": "Guide d’intégration et référence API : Boîte de réception, historique et stockage chiffré."
+      "intro": "Trouvez les relais de réception, chargez l’historique et chiffrez les données locales."
     },
     "messages-react": {
       "title": "Hooks de messagerie React",
-      "intro": "Guide d’intégration et référence API : Hooks de messagerie React."
+      "intro": "Affichez les conversations et les fils avec des abonnements liés à la session active."
     },
     "encrypted-files": {
       "title": "Fichiers chiffrés et état privé",
-      "intro": "Guide d’intégration et référence API : Fichiers chiffrés et état privé."
+      "intro": "Chiffrez les pièces jointes et envoyez l’état privé de l’application à votre propre compte."
     },
     "nwc": {
       "title": "Nostr Wallet Connect",
-      "intro": "Guide d’intégration et référence API : Nostr Wallet Connect."
+      "intro": "Connectez un portefeuille et réutilisez la connexion. Gérez les paiements au statut incertain."
     },
     "zaps": {
       "title": "Zaps et factures Lightning",
-      "intro": "Guide d’intégration et référence API : Zaps et factures Lightning."
+      "intro": "Créez des demandes de zap et obtenez des factures Lightning pour les notes ou les profils."
     },
     "server-auth": {
       "title": "Connexion serveur, cookies et JWT",
-      "intro": "Guide d’intégration et référence API : Connexion serveur, cookies et JWT."
+      "intro": "Créez les routes de connexion, ouvrez des sessions et lisez les données validées côté serveur."
     },
     "login-components": {
       "title": "Composants de connexion et sessions",
-      "intro": "Guide d’intégration et référence API : Composants de connexion et sessions."
+      "intro": "Intégrez la connexion à la page ou à une fenêtre modale et partagez la session entre paquets."
     },
     "theming": {
       "title": "Thèmes et styles",
-      "intro": "Guide d’intégration et référence API : Thèmes et styles."
+      "intro": "Utilisez les variables CSS, les thèmes prédéfinis ou vos propres classes de composants."
     },
     "oracle": {
       "title": "Requêtes Oracle et hooks React",
-      "intro": "Guide d’intégration et référence API : Requêtes Oracle et hooks React."
+      "intro": "Interrogez les distances par lots et distinguez les données absentes des erreurs de l’API."
     },
     "hybrid-messages": {
       "title": "Messages post-quantiques hybrides",
-      "intro": "Guide d’intégration et référence API : Messages post-quantiques hybrides."
+      "intro": "Découvrez les enveloppes hybrides, leurs limites et le format des données transmises."
     }
   }
 }

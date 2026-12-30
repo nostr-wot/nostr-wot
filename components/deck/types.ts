@@ -7,6 +7,7 @@ export type SlideText = {
   cta: string;
 };
 export type DeckMessages = {
+  meta: { title: string; description: string };
   slides: SlideText[];
   ui: {
     nav: string[];

@@ -1,21 +1,21 @@
 {
   "meta": {
-    "title": "Funktionen",
-    "description": "Nostr WoT: NIP-07-Signer, Multi-Konten-Tresor, NIP-46-Remote-Signer, Lightning-Wallet und private Profil- und Relay-Verwaltung."
+    "title": "Nostr WoT für Konten, Signaturen und Zahlungen",
+    "description": "Entdecke den verschlüsselten Tresor, NIP-46-Signer und Website-Rechte in Nostr WoT. Verwalte Profil, Relays und Lightning-Wallet direkt im Browser."
   },
   "hero": {
     "badge": "Erweiterungsfunktionen",
-    "title": "Identität & Wallet,",
-    "titleHighlight": "Überall",
-    "description": "Ein vollständiger Nostr-Identitätsanbieter und Lightning-Wallet. Verwalte mehrere Konten, signiere Events, verschlüssele Nachrichten, sende Zaps und halte dein Profil, deine Relays und deine Mute-Liste synchron — mit granularen Berechtigungen pro Website."
+    "title": "Dein Signer und deine Wallet",
+    "titleHighlight": "in einer Erweiterung",
+    "description": "Wechsle Konten, prüfe Signaturanfragen und sende Zaps. Lege Berechtigungen pro Website fest und verwalte Profil, Relays und Stummschaltliste."
   },
   "extensionOverview": {
     "badge": "Was du bekommst",
-    "title": "Identität, Wallet und Profil — eine Erweiterung",
-    "description": "Alles, was du für Nostr brauchst, in einer einzigen Installation. Kein Jonglieren mit mehreren Erweiterungen.",
+    "title": "Dein Signer und deine Wallet in einer Erweiterung",
+    "description": "Wähle die gewünschten Funktionen aus. Die Anmeldung ist auch ohne Wallet möglich.",
     "signer": {
       "title": "NIP-07-Signer",
-      "description": "Signiere Events und verschlüssele Nachrichten (NIP-04 & NIP-44) in jedem Nostr-Client"
+      "description": "Kompatible Apps nutzen window.nostr für Signaturen und Nachrichtenverschlüsselung mit NIP-44 oder dem älteren NIP-04."
     },
     "vault": {
       "title": "Verschlüsselter Vault",
@@ -27,7 +27,7 @@
     },
     "wallet": {
       "title": "Lightning-Wallet",
-      "description": "Integrierte Wallet für Zaps mit NWC, LNbits oder Ein-Klick-Schnelleinrichtung"
+      "description": "Verbinde eine Wallet über NWC oder LNbits oder erstelle per Schnelleinrichtung eine verwahrte Wallet."
     },
     "badges": {
       "title": "Profil & Relays",
@@ -48,9 +48,9 @@
   },
   "universalApi": {
     "badge": "NIP-07-Signer-API",
-    "title": "Ein Signer, verfügbar auf jeder Nostr-Website",
-    "description": "Nach der Installation kann jede Nostr-App window.nostr aufrufen, um deinen öffentlichen Schlüssel zu erhalten, Events zu signieren und Nachrichten zu verschlüsseln — ohne jemals deinen privaten Schlüssel zu berühren. Web-of-Trust-Abfragen leben im nostr-wot SDK und Oracle, nicht in der Erweiterung.",
-    "compatibleApps": "+ jede NIP-07-App"
+    "title": "Ein Signer für kompatible Websites",
+    "description": "Apps fordern über window.nostr Signaturen an, ohne deinen privaten Schlüssel zu erhalten. Die separate experimentelle Web-of-Trust-API ist standardmäßig deaktiviert.",
+    "compatibleApps": "Weitere NIP-07-Apps"
   },
   "chooseSource": {
     "badge": "Richte dein Konto ein",
@@ -58,22 +58,22 @@
     "description": "Wähle, was zu deinen Bedürfnissen passt",
     "remote": {
       "title": "Neue Schlüssel erstellen",
-      "description": "Erzeuge in Sekunden ein frisches Schlüsselpaar. Von Anfang an HD-abgeleitet und im Vault verschlüsselt.",
+      "description": "Erstelle ein Konto mit einem unterstützten Passkey oder einer Wiederherstellungsphrase mit 24 Wörtern.",
       "features": {
         "instant": "Sofortiges Onboarding",
         "noStorage": "HD-abgeleitete (BIP-32) Schlüssel",
         "default": "Verschlüsselt gespeichert",
-        "selfHosted": "Sichere deinen Seed jederzeit"
+        "selfHosted": "Wiederherstellung beim Start einrichten"
       },
       "bestFor": "Neue Nutzer, die frisch auf Nostr starten"
     },
     "local": {
-      "title": "nsec importieren",
+      "title": "Schlüssel oder Phrase importieren",
       "description": "Hast du schon Schlüssel? Füge deinen nsec oder Seed ein und die Erweiterung übernimmt das Signieren lokal.",
       "features": {
-        "privacy": "Schlüssel verlassen nie dein Gerät",
+        "privacy": "Verschlüsselte lokale Speicherung",
         "relays": "Bringe deine bestehende Identität mit",
-        "offline": "Signiert vollständig offline",
+        "offline": "Auf diesem Gerät signieren",
         "export": "Jederzeit exportieren/reimportieren"
       },
       "bestFor": "Bestehende Nostr-Nutzer, die migrieren"
@@ -83,8 +83,8 @@
       "description": "Behalte deine Schlüssel auf einem Bunker oder Remote-Signer. Die Erweiterung leitet Signieranfragen weiter, ohne den Schlüssel zu halten.",
       "features": {
         "fast": "Schlüssel bleiben auf dem Bunker",
-        "privacy": "Nichts Sensibles lokal gespeichert",
-        "coverage": "Funktioniert mit jedem NIP-46-Signer",
+        "privacy": "Anfragen im Signer prüfen",
+        "coverage": "Kompatiblen NIP-46-Signer koppeln",
         "fallback": "Füge auch Watch-only-Konten hinzu"
       },
       "recommended": "Fortgeschritten"
@@ -160,8 +160,7 @@
     "title": "Deine Schlüssel. Verschlüsselt. Lokal.",
     "example": {
       "title": "Beispiel:",
-      "description": "Deine privaten Schlüssel werden mit AES-256-GCM und einem aus deinem Passwort per PBKDF2 (210.000 Iterationen) abgeleiteten Schlüssel versiegelt.",
-      "note": "Nichts verlässt deinen Browser."
+      "description": "Bei passwortgeschützten Tresoren leitet PBKDF2 einen Schlüssel aus Passwort und Salt ab. Der Tresor verschlüsselt lokale Schlüssel mit AES-256-GCM."
     }
   },
   "settings": {
@@ -220,49 +219,46 @@
   },
   "wallet": {
     "badge": "Lightning-Wallet",
-    "title": "Zaps integriert. Keine zusätzlichen Apps nötig.",
-    "description": "Sende Sats, empfange Zaps und verwalte dein Guthaben, ohne die Erweiterung zu verlassen. Drei Verbindungswege:",
+    "title": "Wallet für Zaps verbinden",
+    "description": "Sende Sats, erstelle Rechnungen und prüfe die Aktivitäten in der Erweiterung. Die verfügbaren Funktionen hängen von der Wallet und ihren Berechtigungen ab.",
     "quickSetup": {
-      "title": "Schnelleinrichtung",
-      "description": "Erhalte eine Wallet mit einem Klick — keine manuelle Konfiguration. Ideal, um schnell mit Zaps zu starten."
+      "title": "Schnelleinrichtung"
     },
     "nwc": {
-      "title": "Nostr Wallet Connect",
-      "description": "Füge deine NWC-URI ein, um jede externe Lightning-Wallet zu verbinden, die du bereits nutzt."
+      "title": "Nostr Wallet Connect"
     },
     "lnbits": {
-      "title": "LNbits",
-      "description": "Verbinde deine LNbits-Instanz mit einem Admin-Schlüssel für direkten API-Zugriff."
+      "title": "LNbits"
     },
     "webln": {
-      "title": "WebLN-Anbieter",
-      "description": "Die Erweiterung injiziert window.webln, sodass Nostr-Apps Zahlungen automatisch anfordern können — mit deiner Zustimmung."
+      "title": "WebLN-Anbieter"
     },
     "autoApprove": {
       "title": "Kleine Zahlungen automatisch genehmigen",
-      "description": "Lege eine Schwelle in Sats fest. Zahlungen darunter werden automatisch genehmigt — kein Popup für jeden Zap."
+      "description": "Ein Limit in Sats gilt für jede automatische Zahlung und die Summe aller Websites in den letzten 24 Stunden. Mit null prüfst du jede Zahlung."
     }
   },
   "privacy": {
     "badge": "Privatsphäre",
     "title": "Deine Daten, deine Regeln",
     "remote": {
-      "title": "Lokale Verwahrung",
-      "description": "Private Schlüssel sind verschlüsselt und werden nirgendwohin gesendet",
+      "title": "Signieren auf diesem Gerät",
+      "description": "Der Tresor verschlüsselt lokale Schlüssel. Du entscheidest, wie Apps sie nutzen dürfen.",
       "features": {
-        "noContent": "Kein Schlüssel verlässt jemals den Vault",
-        "onlyPubkey": "Nur Signaturen werden geteilt"
+        "signing": "Signieren, ohne den privaten Schlüssel weiterzugeben",
+        "publicKey": "Zugriff auf den öffentlichen Schlüssel regeln",
+        "access": "Gespeicherte Berechtigungen prüfen oder widerrufen"
       }
     },
     "local": {
-      "title": "Kein Tracking",
-      "description": "Die Erweiterung sendet keine Daten nach Hause",
+      "title": "Netzwerkverbindungen",
+      "description": "Manche Aktionen übermitteln Daten an andere Dienste. Dazu gehören die folgenden Verbindungen.",
       "features": {
-        "noExternal": "Keine externen Anfragen",
-        "noTracking": "Kein Tracking",
-        "noAnalytics": "Keine Analyse",
-        "export": "Exportiere deine Daten jederzeit"
-      }
+        "relays": "Relays zum Lesen und Veröffentlichen von Ereignissen",
+        "payments": "Wallet-Anbieter für Zahlungen",
+        "remoteSigner": "Remote-Signer für gekoppelte Konten"
+      },
+      "badge": "Datenaustausch"
     }
   },
   "getStarted": {
@@ -279,7 +275,7 @@
       },
       "mode": {
         "title": "Sichere deinen Vault",
-        "description": "Setze ein Passwort und einen Auto-Lock-Timer"
+        "description": "Wähle die Entsperrmethode und den Zeitraum bis zur automatischen Sperre."
       },
       "scoring": {
         "title": "Website-Berechtigungen festlegen",
@@ -287,7 +283,7 @@
       },
       "browse": {
         "title": "Nostr durchstöbern",
-        "description": "Deine Identität und Wallet folgen dir überallhin"
+        "description": "Wähle bei der Anmeldung die Browsererweiterung. Prüfe die Website und das ausgewählte Konto."
       }
     }
   },
@@ -297,15 +293,12 @@
     "viewDocs": "Vollständige API-Dokumentation ansehen"
   },
   "pricing": {
-    "title": "Kostenlos. Für immer. Open Source.",
-    "description": "Forke die Erweiterung, nutze das SDK oder hoste das Oracle selbst — mach, was du willst."
+    "title": "Kostenlos und quelloffen",
+    "description": "Sieh dir den Quellcode der Erweiterung an, entwickle mit dem SDK oder betreibe deinen eigenen Oracle-Server."
   },
   "pageDetails": {
     "installDescription": "Zu Chrome, Brave, Edge, Opera oder Firefox hinzufügen",
-    "vaultDescription": "Lege ein Passwort und einen Timer zur automatischen Sperre deiner verschlüsselten Schlüssel fest",
-    "approveRequest": "Du genehmigst jede Anfrage",
-    "noTrackingAnalytics": "Kein Tracking und keine Analysen",
-    "offline": "Funktioniert vollständig offline",
-    "maximumPrivacy": "Maximaler Datenschutz"
+    "vaultDescription": "Wähle die Entsperrmethode und den Zeitraum bis zur automatischen Sperre.",
+    "noTrackingAnalytics": "Kein Tracking und keine Analysen"
   }
 }

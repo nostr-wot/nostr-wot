@@ -1,8 +1,9 @@
+import { ExtensionBuildInstructions } from "@/components/features/ExtensionBuildInstructions";
 import { serializeJsonLd } from '@/lib/serialize-jsonld';
 import { withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { ScrollReveal, LinkButton, ExternalLinkButton, Section, SectionHeader, TerminalBlock, AccordionList } from "@/components/ui";
+import { ScrollReveal, LinkButton, ExternalLinkButton, Section, SectionHeader, AccordionList } from "@/components/ui";
 import HowItWorksAnimation from "@/components/HowItWorksAnimation";
 import {
   ChromeIcon,
@@ -12,19 +13,12 @@ import {
   FirefoxIcon,
   SafariIcon,
   KeyIcon,
+  LightningIcon,
   LockOutlineIcon,
   CodeOutlineIcon,
 } from "@/components/icons";
-import { generateAlternates, generateOpenGraph, generateTwitter } from "@/lib/metadata";
+import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl } from "@/lib/metadata";
 import { type Locale } from "@/i18n/config";
-
-function BoltIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-    </svg>
-  );
-}
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -60,19 +54,18 @@ const BROWSERS = [
   { key: "edge", Icon: EdgeIcon, url: CHROME_STORE_URL },
   { key: "opera", Icon: OperaIcon, url: CHROME_STORE_URL },
   { key: "firefox", Icon: FirefoxIcon, url: FIREFOX_STORE_URL },
-  { key: "safari", Icon: SafariIcon, url: null, comingSoon: true },
+  { key: "safari", Icon: SafariIcon, url: null },
 ] as const;
-
-const FAQ_KEYS = ["whatIsExtension", "howExtensionWorks", "isDataPrivate", "supportedBrowsers", "nostrAccount", "hasWallet", "isFree"];
 
 const FEATURES = [
   { key: "instantQueries", Icon: KeyIcon },
   { key: "privacyOptions", Icon: LockOutlineIcon },
   { key: "simpleApi", Icon: CodeOutlineIcon },
-  { key: "wallet", Icon: BoltIcon },
+  { key: "wallet", Icon: LightningIcon },
 ];
 
-export default async function DownloadPage() {
+export default async function DownloadPage({ params }: Props) {
+  const { locale } = await params;
   const t = await getTranslations("download");
   const home = await getTranslations("home");
   const features = await getTranslations("features");
@@ -83,10 +76,11 @@ export default async function DownloadPage() {
     "@type": "SoftwareApplication",
     "name": "Nostr Web of Trust Extension",
     "applicationCategory": "BrowserApplication",
-    "operatingSystem": "Chrome, Brave, Edge, Opera, Firefox, Safari (coming soon)",
+    "operatingSystem": BROWSERS.filter(browser => browser.url).map(browser => t(`browsers.${browser.key}.name`)).join(", "),
     "description": t("meta.description"),
-    "url": "https://nostrwot.com/download",
-    "downloadUrl": "https://chromewebstore.google.com/detail/nostr-wot-extension/gfmefgdkmjpjinecjchlangpamhclhdo",
+    "url": getFullUrl("/download", locale as Locale),
+    "inLanguage": locale,
+    "downloadUrl": CHROME_STORE_URL,
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -121,16 +115,15 @@ export default async function DownloadPage() {
     { hop: "?", color: "trust-red", label: t("howItWorks.hidden"), delay: "0.4s", opacity: "opacity-40", width: "50%" },
   ];
 
-  const buildCommands = [
-    `# ${t("buildFromSource.clone")}`,
-    "git clone https://github.com/nostr-wot/nostr-wot-extension.git",
-    "cd nostr-wot-extension && npm install && npm run build",
+  const faqItems = [
+    home.raw("faq.items.whatIsExtension"),
+    t.raw("faq.items.howExtensionWorks"),
+    home.raw("faq.items.isItPrivate"),
+    home.raw("faq.items.whichBrowsers"),
+    t.raw("faq.items.nostrAccount"),
+    home.raw("faq.items.howDoesWalletWork"),
+    home.raw("faq.items.isFree"),
   ];
-
-  const faqItems = FAQ_KEYS.map(key => ({
-    question: t(`faq.items.${key}.question`),
-    answer: t(`faq.items.${key}.answer`),
-  }));
 
   const faqJsonLd = {
     "@context": "https://schema.org",
@@ -169,7 +162,7 @@ export default async function DownloadPage() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-6 gap-4 max-w-5xl mx-auto">
             {BROWSERS.map((browser, i) => (
               <ScrollReveal key={browser.key} animation="fade-up" delay={150 + i * 75}>
-                {"comingSoon" in browser && browser.comingSoon ? (
+                {!browser.url ? (
                   <div className="flex flex-col items-center p-6 bg-white/50 dark:bg-gray-800/50 rounded-xl border border-dashed border-gray-300 dark:border-gray-600 relative">
                     <span className="absolute top-2 right-2 text-[10px] font-semibold uppercase tracking-wider bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded-full">
                       {t(`browsers.${browser.key}.badge`)}
@@ -180,7 +173,7 @@ export default async function DownloadPage() {
                   </div>
                 ) : (
                   <a
-                    href={browser.url!}
+                    href={browser.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex flex-col items-center p-6 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-primary dark:hover:border-primary hover:shadow-lg transition-all group"
@@ -231,15 +224,14 @@ export default async function DownloadPage() {
       <Section padding="md">
         <ScrollReveal animation="fade-up">
           <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 border border-gray-200 dark:border-gray-700 max-w-3xl mx-auto">
-            <div className="flex items-start gap-4">
+            <div className="flex flex-col sm:flex-row items-start gap-4">
               <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
                 <CodeOutlineIcon className="w-6 h-6 text-primary" />
               </div>
-              <div className="flex-1">
+              <div className="w-full min-w-0 flex-1">
                 <h2 className="text-xl font-bold mb-2">{t("buildFromSource.title")}</h2>
                 <p className="text-gray-600 dark:text-gray-400 mb-4">{t("buildFromSource.description")}</p>
-                <TerminalBlock commands={buildCommands} className="mb-4" />
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">{t("buildFromSource.loadInstructions")}</p>
+                <ExtensionBuildInstructions />
                 <a
                   href="https://github.com/nostr-wot/nostr-wot-extension"
                   target="_blank"

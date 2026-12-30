@@ -14,3 +14,32 @@ export function visibleBlogTopics(tags: string[], selected: string[], query: str
 export function matchesBlogTopics(tags: string[], selected: string[]): boolean {
   return !selected.length || selected.some(selectedTag => tags.some(tag => tag.toLowerCase() === selectedTag.toLowerCase()));
 }
+
+export type ArticleSearchParams = {
+  q?: string | string[];
+  tag?: string | string[];
+};
+
+export function articleFilters({ q, tag }: ArticleSearchParams) {
+  // The search field is single-valued. Only topics support repeated parameters.
+  const query = (Array.isArray(q) ? q[0] : q)?.trim() ?? '';
+  const tags = Array.isArray(tag) ? tag : tag ? [tag] : [];
+  const selectedTags = [...new Set(tags.map(value => value.trim()).filter(Boolean))];
+  return { query, selectedTags, isFiltered: Boolean(query || selectedTags.length) };
+}
+
+interface SearchableArticle {
+  title: string;
+  excerpt: string;
+  tags: string[];
+}
+
+export function matchesArticle(post: SearchableArticle, query: string, selectedTags: string[] = []) {
+  const keyword = query.trim().toLowerCase();
+  return matchesBlogTopics(post.tags, selectedTags) && (
+    !keyword ||
+    post.title.toLowerCase().includes(keyword) ||
+    post.excerpt.toLowerCase().includes(keyword) ||
+    post.tags.some(tag => tag.toLowerCase().includes(keyword))
+  );
+}

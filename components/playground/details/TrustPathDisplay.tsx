@@ -1,5 +1,6 @@
 "use client";
 
+import NodeMetrics from "./NodeMetrics";
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { useGraph } from "@/contexts/GraphContext";
@@ -79,19 +80,8 @@ export default function TrustPathDisplay({ node }: TrustPathDisplayProps) {
         );
       })}
 
-      {/* Path summary + extra paths */}
-      <div className="mt-3 pt-3 border-t border-gray-700 space-y-1">
-        <p className="text-xs text-gray-500">
-          {t("graph.pathSummary", {
-            hops: node.distance,
-            trust: Math.round(node.trustScore * 100),
-          })}
-        </p>
-        {(node.pathCount || 1) > 1 && (
-          <p className="text-xs text-primary">
-            +{(node.pathCount || 1) - 1} {t("graph.morePaths")}
-          </p>
-        )}
+      <div className="mt-3 pt-3 border-t border-gray-700">
+        <NodeMetrics node={node} variant="inline" />
       </div>
     </div>
   );

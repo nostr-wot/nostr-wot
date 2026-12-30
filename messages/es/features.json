@@ -1,21 +1,21 @@
 {
   "meta": {
-    "title": "Funciones",
-    "description": "Nostr WoT: firmante NIP-07, bóveda multicuenta, firmante remoto NIP-46, monedero Lightning, gestión de perfil y relays, y privacidad."
+    "title": "Funciones de Nostr WoT para cuentas, firma y zaps",
+    "description": "Explora la bóveda cifrada, la firma remota NIP-46 y los permisos por sitio de Nostr WoT. Gestiona tu perfil, tus relays y tu billetera Lightning."
   },
   "hero": {
     "badge": "Funciones de la extensión",
-    "title": "Identidad y monedero,",
-    "titleHighlight": "En todas partes",
-    "description": "Un proveedor de identidad de Nostr completo y monedero Lightning. Gestiona varias cuentas, firma eventos, cifra mensajes, envía zaps y mantén sincronizados tu perfil, relays y lista de silenciados — con permisos granulares por sitio."
+    "title": "Tu firmante y tu billetera",
+    "titleHighlight": "en una extensión",
+    "description": "Cambia de cuenta, revisa las solicitudes de firma y envía zaps. Configura permisos por sitio y gestiona tu perfil, relays y lista de silencios."
   },
   "extensionOverview": {
     "badge": "Lo que obtienes",
-    "title": "Identidad, monedero y perfil — una sola extensión",
-    "description": "Todo lo que necesitas para Nostr en una sola instalación. Sin hacer malabares con varias extensiones.",
+    "title": "Tu firmante y tu billetera en una extensión",
+    "description": "Elige qué funciones usar. Puedes iniciar sesión sin conectar una billetera.",
     "signer": {
       "title": "Firmante NIP-07",
-      "description": "Firma eventos y cifra mensajes (NIP-04 y NIP-44) en cualquier cliente de Nostr"
+      "description": "Las apps compatibles usan window.nostr para solicitar firmas y cifrar mensajes con NIP-44 o el formato anterior NIP-04."
     },
     "vault": {
       "title": "Bóveda cifrada",
@@ -26,8 +26,8 @@
       "description": "Derivación HD, solo lectura, firmante remoto NIP-46 — cambia de identidad al instante"
     },
     "wallet": {
-      "title": "Monedero Lightning",
-      "description": "Monedero integrado para zaps con NWC, LNbits o configuración rápida en un clic"
+      "title": "Billetera Lightning",
+      "description": "Conecta una billetera por NWC o LNbits, o crea una con custodia mediante la configuración rápida."
     },
     "badges": {
       "title": "Perfil y relays",
@@ -48,9 +48,9 @@
   },
   "universalApi": {
     "badge": "API de firmante NIP-07",
-    "title": "Un firmante, disponible en cada sitio web de Nostr",
-    "description": "Una vez instalada, cualquier app de Nostr puede llamar a window.nostr para obtener tu clave pública, firmar eventos y cifrar mensajes — sin tocar nunca tu clave privada. Las consultas de Web of Trust residen en el SDK y el Oracle de nostr-wot, no en la extensión.",
-    "compatibleApps": "+ cualquier app NIP-07"
+    "title": "Un firmante para sitios compatibles",
+    "description": "Las apps usan window.nostr para solicitar firmas sin recibir tu clave privada. La API experimental de Web of Trust es independiente y está desactivada de forma predeterminada.",
+    "compatibleApps": "Otras apps NIP-07"
   },
   "chooseSource": {
     "badge": "Configura tu cuenta",
@@ -58,22 +58,22 @@
     "description": "Elige lo que se ajuste a tus necesidades",
     "remote": {
       "title": "Crear claves nuevas",
-      "description": "Genera un par de claves nuevo en segundos. Derivadas por HD y cifradas en la bóveda desde el principio.",
+      "description": "Crea una cuenta con una llave de acceso compatible o una frase de recuperación de 24 palabras.",
       "features": {
         "instant": "Incorporación instantánea",
         "noStorage": "Claves derivadas por HD (BIP-32)",
         "default": "Cifradas en reposo",
-        "selfHosted": "Respalda tu semilla cuando quieras"
+        "selfHosted": "Configura la recuperación al empezar"
       },
       "bestFor": "Nuevos usuarios que empiezan desde cero en Nostr"
     },
     "local": {
-      "title": "Importar nsec",
+      "title": "Importa una clave o frase",
       "description": "¿Ya tienes claves? Pega tu nsec o semilla y la extensión se encarga de la firma localmente.",
       "features": {
-        "privacy": "Las claves nunca salen de tu dispositivo",
+        "privacy": "Almacenamiento local cifrado",
         "relays": "Trae tu identidad existente",
-        "offline": "Firma totalmente sin conexión",
+        "offline": "Firma en este dispositivo",
         "export": "Exporta/reimporta cuando quieras"
       },
       "bestFor": "Usuarios de Nostr existentes que migran"
@@ -83,8 +83,8 @@
       "description": "Mantén las claves en un bunker o firmante remoto. La extensión enruta las solicitudes de firma sin retener la clave.",
       "features": {
         "fast": "Las claves permanecen en el bunker",
-        "privacy": "Nada sensible se almacena localmente",
-        "coverage": "Funciona con cualquier firmante NIP-46",
+        "privacy": "Revisa las solicitudes en tu firmante",
+        "coverage": "Vincula un firmante compatible con NIP-46",
         "fallback": "Añade también cuentas de solo lectura"
       },
       "recommended": "Avanzado"
@@ -160,8 +160,7 @@
     "title": "Tus claves. Cifradas. Locales.",
     "example": {
       "title": "Ejemplo:",
-      "description": "Tus claves privadas se sellan con AES-256-GCM y una clave derivada de tu contraseña mediante PBKDF2 (210.000 iteraciones).",
-      "note": "Nada sale de tu navegador."
+      "description": "En las bóvedas con contraseña, PBKDF2 deriva una clave a partir de la contraseña y una sal. La bóveda cifra las claves locales con AES-256-GCM."
     }
   },
   "settings": {
@@ -219,50 +218,47 @@
     }
   },
   "wallet": {
-    "badge": "Monedero Lightning",
-    "title": "Zaps integrados. Sin apps adicionales.",
-    "description": "Envía sats, recibe zaps y gestiona tu saldo sin salir de la extensión. Tres formas de conectar:",
+    "badge": "Billetera Lightning",
+    "title": "Conecta una billetera para enviar zaps",
+    "description": "Envía sats, crea facturas y consulta la actividad en la extensión. Las acciones disponibles dependen de la billetera y sus permisos.",
     "quickSetup": {
-      "title": "Configuración rápida",
-      "description": "Consigue un monedero en un clic — sin configuración manual. Ideal para empezar con los zaps rápido."
+      "title": "Configuración rápida"
     },
     "nwc": {
-      "title": "Nostr Wallet Connect",
-      "description": "Pega tu URI de NWC para conectar cualquier monedero Lightning externo que ya uses."
+      "title": "Nostr Wallet Connect"
     },
     "lnbits": {
-      "title": "LNbits",
-      "description": "Conecta tu instancia de LNbits con una clave de administrador para acceso directo a la API."
+      "title": "LNbits"
     },
     "webln": {
-      "title": "Proveedor WebLN",
-      "description": "La extensión inyecta window.webln para que las apps de Nostr puedan solicitar pagos automáticamente — con tu permiso."
+      "title": "Proveedor WebLN"
     },
     "autoApprove": {
       "title": "Aprobar pagos pequeños automáticamente",
-      "description": "Establece un umbral en sats. Los pagos por debajo se aprueban automáticamente — sin ventana emergente para cada zap."
+      "description": "Un único límite en sats se aplica a cada pago automático y al total de todos los sitios en las últimas 24 horas. Usa cero para revisar cada pago."
     }
   },
   "privacy": {
     "badge": "Privacidad",
     "title": "Tus datos, tus reglas",
     "remote": {
-      "title": "Custodia local",
-      "description": "Las claves privadas están cifradas y nunca se envían a ningún sitio",
+      "title": "Firma en este dispositivo",
+      "description": "La bóveda cifra las claves locales. Tú decides cómo pueden usarlas las apps.",
       "features": {
-        "noContent": "Ninguna clave sale nunca de la bóveda",
-        "onlyPubkey": "Solo se comparten las firmas"
+        "signing": "Firma sin compartir tu clave privada",
+        "publicKey": "Elige qué sitios pueden ver tu clave pública",
+        "access": "Revisa o revoca permisos guardados"
       }
     },
     "local": {
-      "title": "Sin rastreo",
-      "description": "La extensión no se comunica con nadie",
+      "title": "Conexiones de red",
+      "description": "Algunas acciones envían datos a otros servicios. Estas son algunas de las conexiones de la extensión.",
       "features": {
-        "noExternal": "Sin solicitudes externas",
-        "noTracking": "Sin rastreo",
-        "noAnalytics": "Sin analíticas",
-        "export": "Exporta tus datos cuando quieras"
-      }
+        "relays": "Relays para leer y publicar eventos",
+        "payments": "Proveedores de billeteras para pagos",
+        "remoteSigner": "Firmantes remotos para cuentas vinculadas"
+      },
+      "badge": "Datos compartidos"
     }
   },
   "getStarted": {
@@ -279,7 +275,7 @@
       },
       "mode": {
         "title": "Asegura tu bóveda",
-        "description": "Establece una contraseña y un temporizador de bloqueo automático"
+        "description": "Elige cómo desbloquear la bóveda y cuándo debe bloquearse automáticamente."
       },
       "scoring": {
         "title": "Configura los permisos por sitio",
@@ -287,7 +283,7 @@
       },
       "browse": {
         "title": "Navega por Nostr",
-        "description": "Tu identidad y monedero te acompañan a todas partes"
+        "description": "Elige la extensión del navegador al iniciar sesión. Comprueba el sitio y la cuenta seleccionada."
       }
     }
   },
@@ -297,15 +293,12 @@
     "viewDocs": "Ver la documentación completa de la API"
   },
   "pricing": {
-    "title": "Gratis. Para siempre. Código abierto.",
-    "description": "Bifurca la extensión, usa el SDK o autoaloja el Oracle — haz lo que quieras."
+    "title": "Gratis y de código abierto",
+    "description": "Explora el código de la extensión, crea apps con el SDK o aloja tu propio Oracle."
   },
   "pageDetails": {
     "installDescription": "Añádela a Chrome, Brave, Edge, Opera o Firefox",
-    "vaultDescription": "Establece una contraseña y un temporizador de bloqueo automático para tus claves cifradas",
-    "approveRequest": "Tú apruebas cada solicitud",
-    "noTrackingAnalytics": "Sin seguimiento ni analíticas",
-    "offline": "Funciona completamente sin conexión",
-    "maximumPrivacy": "Máxima privacidad"
+    "vaultDescription": "Elige cómo desbloquear la bóveda y cuándo debe bloquearse automáticamente.",
+    "noTrackingAnalytics": "Sin seguimiento ni analíticas"
   }
 }

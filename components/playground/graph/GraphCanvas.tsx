@@ -3,7 +3,7 @@
 import { useCallback, useRef, useEffect, useLayoutEffect, useState, useMemo } from "react";
 import { forceCollide, forceRadial, forceX, forceY } from "d3-force-3d";
 import dynamic from "next/dynamic";
-import { useTranslations } from "next-intl";
+import { GraphLoading, GraphOverlay } from "./GraphOverlay";
 import { useGraph } from "@/contexts/GraphContext";
 import { useNodeSelection } from "@/hooks/useNodeSelection";
 import { useGraphData } from "@/hooks/useGraphData";
@@ -11,11 +11,6 @@ import { GraphNode, GraphEdge } from "@/lib/graph/types";
 import { getTrustColorHex } from "@/lib/graph/colors";
 import { formatPubkey } from "@/lib/graph/transformers";
 import NodeContextMenu from "./NodeContextMenu";
-
-function GraphLoading() {
-  const g = useTranslations("playground");
-  return <div className="flex items-center justify-center h-full bg-gray-900"><div className="text-gray-500">{g("graph.loadingGraph")}</div></div>;
-}
 
 // Use 2D graph for much better performance (canvas-based, not WebGL meshes)
 const ForceGraph2D = dynamic(() => import("react-force-graph-2d"), {
@@ -34,16 +29,13 @@ const MAX_VISIBLE_LINKS = 20000;
 const DISABLE_SIMULATION_THRESHOLD = 2000; // Disable physics above this
 
 export default function GraphCanvas({ width, height }: GraphCanvasProps) {
-  const g = useTranslations("playground");
-  const u = useTranslations("ui");
-  const t = useTranslations("playground");
   const { filteredData, state } = useGraph();
   const { settings } = state;
   const { select, setHovered, activeNode } = useNodeSelection();
   const { expandNodeFollows, collapseNodeFollows } = useGraphData();
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const graphRef = useRef<any>(null);
+  const centeredRoot = useRef<string | null>(null);
   const [contextMenu, setContextMenu] = useState<{
     node: GraphNode;
     position: { x: number; y: number };
@@ -90,9 +82,7 @@ export default function GraphCanvas({ width, height }: GraphCanvasProps) {
 
         distNodes.forEach((node, i) => {
           const angle = i * angleStep + (distance * 0.5); // Offset each ring
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (node as any).fx = radius * Math.cos(angle);
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (node as any).fy = radius * Math.sin(angle);
         });
       }
@@ -108,9 +98,7 @@ export default function GraphCanvas({ width, height }: GraphCanvasProps) {
     visibleData.nodes.forEach((node) => {
       const prev = prevNodePositions.current.get(node.id);
       if (prev) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (node as any).x = prev.x;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (node as any).y = prev.y;
       }
     });
@@ -134,13 +122,13 @@ export default function GraphCanvas({ width, height }: GraphCanvasProps) {
   useEffect(() => {
     // Clear pinned positions when resetting
     if (filteredData.nodes.length === 0) {
+      centeredRoot.current = null;
       prevNodePositions.current.clear();
     }
   }, [filteredData.nodes.length]);
 
   // Node click handler - opens sidebar AND shows context menu
   const handleNodeClick = useCallback(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (node: any, event: MouseEvent) => {
       const graphNode = node as GraphNode;
 
@@ -174,7 +162,7 @@ export default function GraphCanvas({ width, height }: GraphCanvasProps) {
         });
       }
     },
-    [select, expandNodeFollows, filteredData.nodes.length]
+    [select, expandNodeFollows, state.expandedNodes]
   );
 
   // Animate clicked node with ripple effect
@@ -223,7 +211,6 @@ export default function GraphCanvas({ width, height }: GraphCanvasProps) {
 
   // Node hover handlers
   const handleNodeHover = useCallback(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (node: any) => {
       setHovered(node ? (node as GraphNode) : null);
     },
@@ -241,7 +228,6 @@ export default function GraphCanvas({ width, height }: GraphCanvasProps) {
 
   // Custom canvas node rendering - much faster than Three.js
   const paintNode = useCallback(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (node: any, ctx: CanvasRenderingContext2D, globalScale: number) => {
       const graphNode = node as GraphNode;
       const isSelected = clickedNodeId === graphNode.id;
@@ -327,7 +313,6 @@ export default function GraphCanvas({ width, height }: GraphCanvasProps) {
 
   // Link color
   const getLinkColor = useCallback(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (link: any) => {
       const graphLink = link as GraphEdge;
       const targetNode =
@@ -348,7 +333,6 @@ export default function GraphCanvas({ width, height }: GraphCanvasProps) {
   // Persist simulated positions every second so settled nodes get pinned on next update
   useEffect(() => {
     const interval = setInterval(() => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       visibleData.nodes.forEach((n: any) => {
         if (n.x !== undefined && n.y !== undefined) {
           prevNodePositions.current.set(n.id, { x: n.x, y: n.y });
@@ -370,14 +354,12 @@ export default function GraphCanvas({ width, height }: GraphCanvasProps) {
       // Radial force: each hop snaps to its own orbit ring around center
       // hop0=0px, hop1=80px, hop2=160px, hop3=240px — keep layers close
       graphRef.current.d3Force('radial', forceRadial(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (node: any) => (node as GraphNode).distance * 80,
         0, 0
       )?.strength(0.3));
 
       // Link force: keep parent-child edges short
       graphRef.current.d3Force('link')
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         ?.distance((link: any) => {
           const source = typeof link.source === 'object' ? link.source : null;
           const target = typeof link.target === 'object' ? link.target : null;
@@ -393,23 +375,21 @@ export default function GraphCanvas({ width, height }: GraphCanvasProps) {
     }
   }, [visibleData.nodes.length, useStaticLayout]);
 
-  // Center camera on root node after initial load
+  // Wait for the force simulation to place the root. Keep the camera where
+  // the user moved it when expanding another branch of the same graph.
+  const rootNode = visibleData.nodes.find(node => node.isRoot);
   useEffect(() => {
-    if (graphRef.current && visibleData.nodes.length > 0) {
-      const rootNode = visibleData.nodes.find((n) => n.isRoot);
-
-      setTimeout(() => {
-        if (rootNode && graphRef.current) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const node = rootNode as any;
-          if (node.x !== undefined && node.y !== undefined) {
-            graphRef.current.centerAt(node.x, node.y, 1000);
-            graphRef.current.zoom(1.5, 1000);
-          }
-        }
-      }, 500);
-    }
-  }, [visibleData.nodes.length]);
+    if (!rootNode || !graphRef.current || centeredRoot.current === rootNode.id) return;
+    const timer = setTimeout(() => {
+      const graph = graphRef.current;
+      if (!graph) return;
+      if (rootNode.x === undefined || rootNode.y === undefined) return;
+      graph.centerAt(rootNode.x, rootNode.y, 1000);
+      graph.zoom(1.5, 1000);
+      centeredRoot.current = rootNode.id;
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [rootNode]);
 
   if (typeof window === "undefined") {
     return (
@@ -417,16 +397,13 @@ export default function GraphCanvas({ width, height }: GraphCanvasProps) {
         className="flex items-center justify-center bg-gray-900"
         style={{ width, height }}
       >
-        <div className="text-gray-500">{g("graph.loadingGraph")}</div>
+        <GraphLoading />
       </div>
     );
   }
 
-  const isTruncated = filteredData.nodes.length > MAX_VISIBLE_NODES;
-
   return (
     <div className="relative bg-gray-900 rounded-lg overflow-hidden">
-      {/* eslint-disable @typescript-eslint/no-explicit-any */}
       <ForceGraph2D
         ref={graphRef}
         width={width}
@@ -462,57 +439,15 @@ export default function GraphCanvas({ width, height }: GraphCanvasProps) {
         minZoom={0.1}
         maxZoom={10}
       />
-      {/* eslint-enable @typescript-eslint/no-explicit-any */}
-
-      {/* Node count indicator */}
-      <div className="absolute top-4 right-4 bg-gray-800/80 backdrop-blur-sm rounded-lg px-3 py-2 text-xs">
-        <span className="text-gray-400">{g("graph.nodes")}: </span>
-        <span className="text-white font-medium">{visibleData.nodes.length.toLocaleString()}</span>
-        {isTruncated && (
-          <span className="text-yellow-500 ml-1">
-            / {filteredData.nodes.length.toLocaleString()}
-          </span>
-        )}
-        <span className="text-gray-400 ml-3">{u("links")}: </span>
-        <span className="text-white font-medium">{visibleData.links.length.toLocaleString()}</span>
-        {useStaticLayout && (
-          <span className="text-blue-400 ml-3" title={u("physicsDisabled")}>
-            {u("static")}
-          </span>
-        )}
-      </div>
-
-      {/* Tooltip */}
-      {activeNode && (
-        <div className="absolute bottom-4 right-4 bg-gray-800/90 backdrop-blur-sm rounded-lg px-4 py-3 max-w-xs">
-          <div className="font-medium text-white truncate">
-            {activeNode.label || formatPubkey(activeNode.id)}
-          </div>
-          <div className="text-xs text-gray-400 mt-1">
-            <span>{g("sync.hops", { count: activeNode.distance })}</span>
-            <span className="mx-1">·</span>
-            <span>{u("paths", { count: activeNode.pathCount || 1 })}</span>
-            <span className="mx-1">·</span>
-            <span className="text-trust-green">{u("trustPercent", { count: Math.round(activeNode.trustScore * 100) })}</span>
-          </div>
-          <div className="text-xs text-gray-500 mt-1 font-mono truncate">
-            {formatPubkey(activeNode.id)}
-          </div>
-        </div>
-      )}
-
-      {/* Context menu */}
-      {/* Expanding indicator */}
-      {state.isLoading && state.data.nodes.length > 0 && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 bg-gray-800/90 backdrop-blur-sm border border-primary/40 rounded-full px-4 py-1.5 text-xs text-primary shadow-lg">
-          <svg className="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-          </svg>
-          {u("expanding")}
-        </div>
-      )}
-
+      <GraphOverlay
+        mode="2d"
+        nodes={visibleData.nodes.length}
+        total={filteredData.nodes.length}
+        links={visibleData.links.length}
+        activeNode={activeNode}
+        expanding={state.isLoading && state.data.nodes.length > 0}
+        staticLayout={useStaticLayout}
+      />
       {contextMenu && (
         <NodeContextMenu
           node={contextMenu.node}

@@ -48,7 +48,7 @@ export default function ProjectInfobox({ project, snapshot, locale, peopleCount,
 
   const rows: { label: string; value: React.ReactNode }[] = [
     { label: labels.category, value: categoryLabel(project.category, locale) },
-    { label: labels.status, value: <StatusBadge status={project.status} locale={locale} /> },
+    { label: labels.status, value: <StatusBadge status={project.status} locale={locale} align="end" /> },
     ...(story?.launched ? [{
       label: labels.launched,
       value: story.launchedSourceUrl

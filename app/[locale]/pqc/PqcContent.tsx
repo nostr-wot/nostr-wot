@@ -65,7 +65,7 @@ export default function PqcContent() {
   }
 
   return (
-    <>
+    <main>
       <Section>
         <ScrollReveal>
           <div className="mx-auto grid max-w-5xl items-center gap-10 md:grid-cols-2">
@@ -261,6 +261,6 @@ export default function PqcContent() {
       </Section>
 
       <Faq namespace="pqc" ids={["what", "notfound", "proof", "getone", "standard"]} />
-    </>
+    </main>
   );
 }

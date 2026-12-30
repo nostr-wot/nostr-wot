@@ -1,7 +1,11 @@
 {
+  "meta": {
+    "title": "Nostr WoT Extension Help for Accounts and Wallets",
+    "description": "Find step-by-step help for the Nostr WoT extension. Set up an account, recover your keys, manage signing permissions and troubleshoot Lightning payments."
+  },
   "title": "Help",
   "description": "Find a task, follow the steps, or watch a short video. Practical help for using the Nostr WoT extension.",
-  "channel": "Watch all 14 videos on YouTube",
+  "channel": "Open the YouTube channel",
   "browse": "Browse topics",
   "all": "All topics",
   "categories": {
@@ -25,11 +29,11 @@
     "account": {
       "title": "Create a new account",
       "steps": [
-        "On first setup, select Continue, then Create New. If you already have an account to restore, choose Import Key or Backup instead.",
+        "For a new identity, choose “Create with a seed phrase”. To recover an existing identity, select Try other methods → Import or recover account.",
         "Reveal the recovery phrase privately. Write all 24 words in their exact order, then complete the backup check using your saved copy.",
         "Choose a timed auto-lock setting and set and confirm a vault password. Save the password separately from the browser.",
         "Continue through setup. Follow suggestions are optional; use Skip for now if you want to choose people later.",
-        "Select Get Started and check the account name and public key shown in the extension."
+        "The completion message closes automatically. Open the extension and check your account name and public key."
       ],
       "overview": "Create a new Nostr identity when you do not already have the account you want to use. Its recovery words restore the identity; the vault password unlocks this browser.",
       "before": [
@@ -38,13 +42,13 @@
       ],
       "checks": [
         "Your account should appear in the account selector, with a public key you can copy.",
-        "If Create New opens New Sub-Account, this vault already has a main recovery phrase. The new identity will share that phrase."
+        "If you see “New Sub-Account”, this vault already has a recovery phrase. The new account will share it."
       ]
     },
     "subAccounts": {
       "title": "Add another identity",
       "steps": [
-        "Unlock the extension, open the account selector, and choose Add Account → Create New.",
+        "Unlock the extension, open the account selector and choose Add Account → Create another account.",
         "Enter a name that helps you recognize the identity. The local account name does not publish a new profile name.",
         "Keep the suggested derivation path unless you need a specific one. Open Advanced only to enter an exact path you intend to use.",
         "Check the public-key preview, finish setup, then select the new identity in the account selector.",
@@ -120,7 +124,7 @@
         "Open Permissions → Global rules to inspect the defaults used across connected sites.",
         "To edit the current website, open Permissions → Site rules. Gray rows are inherited defaults; colored rows are site overrides.",
         "Use Add rule or edit an existing rule to choose Allow, Deny, or Ask for the intended action. A broader Deny can still block a request even when a narrower rule allows it.",
-        "Use Use inherited default to remove one override. To remove all overrides for this account and website, choose Reset site overrides and read the confirmation."
+        "Choose “Use inherited default” to remove one override. To remove them all for this account and site, select “Reset site overrides” and review the confirmation."
       ],
       "overview": "Global rules provide shared defaults, while site rules customize ordinary actions for the active account on one website. Connection consent and backend or relay sign-ins have separate controls.",
       "before": [
@@ -242,7 +246,7 @@
     "import": {
       "title": "Import an existing account",
       "steps": [
-        "Choose Import Key or Backup during setup, or Add Account → Import Key or Backup from the account selector.",
+        "During setup, choose Try other methods → Import or recover account. If you already use the extension, start with “Add Account” in the account selector.",
         "Paste the nsec, hex private key, or recovery phrase privately into the extension, or load your supported backup file.",
         "For an encrypted backup or ncryptsec, enter its backup password. Keep the original backup intact if the format or password is rejected.",
         "Continue after the format is recognized. Set a local vault password when prompted, or unlock an existing vault with its current password.",
@@ -301,13 +305,13 @@
         "Save the change, then reopen the settings to check the stored value.",
         "Review wallet activity regularly and lower the threshold or revoke a site’s payment permission if you see unexpected requests."
       ],
-      "overview": "Automatic approval can let eligible small payments proceed without a confirmation popup. The threshold determines payment eligibility; other permission and safety checks may still require confirmation.",
+      "overview": "For each account, the same limit applies to one automatic payment and to the total across all sites over the last 24 hours. Failed attempts and payments with an unknown outcome also count.",
       "before": [
         "Connect the wallet you want to configure and check the active account.",
         "Choose an amount in sats that you are comfortable allowing without reviewing each request."
       ],
       "checks": [
-        "Payments above the threshold should require confirmation; a payment below it may still require review.",
+        "A small payment may still need approval if the remaining allowance is low. Quoted fees count when the wallet provides an estimate. NWC counts the invoice amount only.",
         "This setting does not give a website permission to use the wallet on its own. Review site access and your wallet provider’s connection permissions separately."
       ]
     },
@@ -410,7 +414,7 @@
         "Keep your recovery phrase private; never enter it into the signer connection."
       ],
       "steps": [
-        "Open the extension and choose Nostr Connect.",
+        "Open account setup and choose Try other methods → Nostr Connect.",
         "Scan the connection QR code with your signer and approve the pairing there.",
         "Review the local connection protection and approve only apps you recognize.",
         "Open a NIP-07 browser app and confirm its signing request appears in your signer."
@@ -421,6 +425,7 @@
       ]
     },
     "passkeyCreate": {
+      "seoTitle": "Set up a new Nostr account with a passkey in Nostr WoT",
       "title": "Create a Nostr account with a passkey",
       "overview": "Create a new Nostr identity in the extension, protect it with your device’s passkey provider and prepare recovery before finishing setup.",
       "before": [
@@ -439,6 +444,7 @@
       ]
     },
     "passkeyRecover": {
+      "seoTitle": "Restore your Nostr account with a saved passkey",
       "title": "Recover a Nostr account with a passkey",
       "overview": "Restore compatible saved recovery data on a fresh installation and check that the recovered public key matches your original account.",
       "before": [
@@ -446,7 +452,7 @@
         "Make the original passkey provider available on this device and keep your original public npub available. If you saved an encrypted recovery file, have it ready as a fallback."
       ],
       "steps": [
-        "Open Try other methods and select Restore passkey vault. The default search uses passkeys.nostrwot.com. For another original domain, use Advanced passkey setup with that exact hostname.",
+        "Choose Try other methods → Import or recover account → Use a passkey. Select the passkey option to search passkeys.nostrwot.com. For a different original domain, enter its exact hostname under “Advanced troubleshooting”.",
         "Select the original credential in the browser and verify. Recovery checks data stored with the passkey, then compatible relay recovery. Compatible credentials supply their public account identifier automatically.",
         "If no recovery data is found, select your encrypted recovery file when prompted. You still need an enrolled passkey able to decrypt it. If selection is cancelled, retry; do not create a new account to recover an old one.",
         "Finish the protection preferences and compare the recovered npub with your saved public identifier. Stop if it differs."
@@ -457,6 +463,8 @@
       ]
     },
     "passkeyMigrate": {
+      "seoTitle": "Move a Nostr account to Nostr WoT with a passkey",
+      "seoDescription": "Use the original domain to recover a compatible account. Register a new passkey in Nostr WoT, then check that your public key matches the original.",
       "title": "Migrate a compatible passkey account to Nostr WoT",
       "overview": "Recover a compatible account using its original passkey domain, then enroll a new Nostr WoT credential while keeping the same public identity.",
       "before": [
@@ -464,7 +472,7 @@
         "Start with an empty extension installation. The browser must permit the original domain; arbitrary passkeys from other apps are not automatically compatible."
       ],
       "steps": [
-        "Choose Try other methods, then Advanced passkey setup. Enter the original passkey domain as a hostname without a scheme, path or port.",
+        "Choose Try other methods → Import or recover account → Use a passkey. Select the passkey option, open “Advanced troubleshooting” and enter the original hostname without a scheme, path or port.",
         "Select the existing credential. Confirm recovery when asked, then restore compatible provider, relay or file data. Compare the recovered npub with the original before continuing.",
         "Open Settings, Security, then Passkey. Select the existing credential and choose Add another passkey. Keep or edit the suggested name and continue. Verify the existing credential, then register a new one under passkeys.nostrwot.com in the browser prompt.",
         "Recovery for the new credential saves automatically when the provider supports it; confirm the authentication prompt. A confirmed save finishes this step automatically, without a download screen. Only if provider storage is unavailable or fails must you download and acknowledge the encrypted recovery file. Test the new credential; an additional file remains available in Passkey settings."
@@ -475,6 +483,8 @@
       ]
     },
     "passkeyProtect": {
+      "seoTitle": "Add a passkey to your existing account in Nostr WoT",
+      "seoDescription": "Add a passkey to protect a private key already saved in Nostr WoT. Lock and unlock the extension, then confirm that your public key is still the same.",
       "title": "Protect an existing Nostr account with a passkey",
       "overview": "Add passkey protection to a private-key account already in Nostr WoT, keep the same public identity and check local lock and unlock.",
       "before": [
@@ -496,7 +506,7 @@
     }
   },
   "videosTitle": "Video tutorials",
-  "videosDescription": "Prefer to watch? Browse all 14 walkthroughs.",
+  "videosDescription": "Choose a topic to watch the walkthrough or follow the written steps.",
   "relatedVideo": "Watch the related video",
   "relatedTasks": "Related tasks",
   "browseCategories": "Browse help by topic",

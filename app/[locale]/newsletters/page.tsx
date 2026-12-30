@@ -14,7 +14,7 @@ type Props = { params: Promise<{ locale: string }> };
 async function pageMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!isNewsletterLocale(locale)) notFound();
-  const { title, description } = newsletterCopy[locale];
+  const { title, description } = newsletterCopy[locale].meta;
   return {
     title, description,
     alternates: generateAlternates('/newsletters', locale),

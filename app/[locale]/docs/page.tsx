@@ -1,10 +1,12 @@
+import { ChevronRightIcon } from "@/components/icons";
+import { DocLinkCard } from "@/components/docs/DocLinkCard";
 import { serializeJsonLd } from '@/lib/serialize-jsonld';
 import { withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
-import { CodeBlock, InlineCode, ScrollReveal } from "@/components/ui";
-import { generateAlternates, generateOpenGraph, generateTwitter } from "@/lib/metadata";
+import { CodeBlock, InlineCode, LinkButton, ScrollReveal } from "@/components/ui";
+import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl } from "@/lib/metadata";
 import { type Locale } from "@/i18n/config";
 
 type Props = {
@@ -14,7 +16,7 @@ type Props = {
 async function pageMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations("docs.meta");
-  const title = t("title");
+  const title = t("pageTitle");
   const description = t("description");
 
   return {
@@ -32,7 +34,8 @@ async function pageMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function DocsOverviewPage() {
+export default async function DocsOverviewPage({ params }: Props) {
+  const { locale } = await params;
   const t = await getTranslations("docs");
   const help = await getTranslations("help");
   const integrations = await getTranslations("passkeyIntegrations");
@@ -43,7 +46,8 @@ export default async function DocsOverviewPage() {
     "@type": "TechArticle",
     "name": t("labels.structuredTitle"),
     "description": t("labels.structuredDescription"),
-    "url": "https://nostrwot.com/docs",
+    "url": getFullUrl("/docs", locale as Locale),
+    "inLanguage": locale,
     "author": {
       "@type": "Organization",
       "name": "Nostr Web of Trust",
@@ -70,39 +74,18 @@ export default async function DocsOverviewPage() {
 
         <ScrollReveal animation="fade-up" delay={100}>
         <div className="grid md:grid-cols-2 gap-6 not-prose my-8">
-          <Link href="/passkey-integrations" className="block p-6 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-primary dark:hover:border-primary transition-colors">
-            <h3 className="font-semibold text-lg mb-2">{integrations("cardTitle")}</h3>
-            <p className="text-gray-600 dark:text-gray-400 text-sm">{integrations("cardBody")}</p>
-          </Link>
-          <Link
-            href="/docs/extension"
-            className="block p-6 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-primary dark:hover:border-primary transition-colors"
-          >
-            <h2 className="font-semibold text-lg mb-2">{t("overview.extension.title")}</h2>
-            <p className="text-gray-600 dark:text-gray-400 text-sm">
-              {t("overview.extension.description")} <InlineCode>{t("overview.extension.api")}</InlineCode> {t("overview.extension.forClientSide")}
-            </p>
-          </Link>
-
-          <Link
-            href="/docs/oracle"
-            className="block p-6 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-primary dark:hover:border-primary transition-colors"
-          >
-            <h2 className="font-semibold text-lg mb-2">{t("overview.oracle.title")}</h2>
-            <p className="text-gray-600 dark:text-gray-400 text-sm">
-              {t("overview.oracle.description")}
-            </p>
-          </Link>
-
-          <Link
-            href="/docs/lnbits-proxy"
-            className="block p-6 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-primary dark:hover:border-primary transition-colors"
-          >
-            <h2 className="font-semibold text-lg mb-2">{t("overview.lnbitsProxy.title")}</h2>
-            <p className="text-gray-600 dark:text-gray-400 text-sm">
-              {t("overview.lnbitsProxy.description")}
-            </p>
-          </Link>
+          <DocLinkCard href="/passkey-integrations" variant="overview" title={integrations("cardTitle")}>
+            {integrations("cardBody")}
+          </DocLinkCard>
+          <DocLinkCard href="/docs/extension" variant="overview" title={t("overview.extension.title")}>
+            {t("overview.extension.description")} <InlineCode>{t("overview.extension.api")}</InlineCode> {t("overview.extension.forClientSide")}
+          </DocLinkCard>
+          <DocLinkCard href="/docs/oracle" variant="overview" title={t("overview.oracle.title")}>
+            {t("overview.oracle.description")}
+          </DocLinkCard>
+          <DocLinkCard href="/docs/lnbits-proxy" variant="overview" title={t("overview.lnbitsProxy.title")}>
+            {t("overview.lnbitsProxy.description")}
+          </DocLinkCard>
         </div>
         </ScrollReveal>
 
@@ -176,20 +159,15 @@ console.log(hops === null ? "No indexed path within 2 hops" : hops);
 // Follow distance is evidence of a connection, not a trust score.
 // Use /trust for separate public mute evidence.`}
         />
-        <p>{t.rich("integration.sdkCompatibilityLink", { link0: chunks => <Link href="/docs/sdk#wot">{chunks}</Link> })}</p>
+        <p>{t.rich("integration.sdkCompatibilityLink", { link0: chunks => <Link href="/docs/sdk/wot">{chunks}</Link> })}</p>
         </ScrollReveal>
 
         <ScrollReveal animation="fade-up" delay={300}>
         <div className="not-prose mt-8 flex gap-4">
-          <Link
-            href="/docs/getting-started"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
-          >
+          <LinkButton href="/docs/getting-started">
             {t("labels.getStarted")}
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-            </svg>
-          </Link>
+            <ChevronRightIcon className="size-4" />
+          </LinkButton>
         </div>
         </ScrollReveal>
       </article>

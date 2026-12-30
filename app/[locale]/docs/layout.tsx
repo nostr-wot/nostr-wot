@@ -24,6 +24,7 @@ export default async function DocsLayout({ children }: DocsLayoutProps) {
     {
       title: t("sidebar.extensionSigner"),
       links: [
+        { href: "/docs/extension", label: t("sidebar.overview") },
         { href: "/docs/extension#setup", label: t("extensionApi.setup") },
         { href: "/docs/extension#nip07", label: t("extensionApi.nip07Title") },
         { href: "/docs/extension#getpublickey", label: "getPublicKey" },
@@ -40,8 +41,10 @@ export default async function DocsLayout({ children }: DocsLayoutProps) {
     {
       title: t("sidebar.sdkIntegration"),
       links: [{href: "/docs/sdk", label: t("sidebar.sdkPackages")},
-        ...sdkPackages.map(pkg => ({href: pkg.href, label: pkg.name})),
-        ...sdkPackages.flatMap(pkg => pkg.topics.map(topic => ({href: topic.href, label: t(topic.title), parentPath: pkg.href}))),
+        ...sdkPackages.flatMap(pkg => [
+          { href: pkg.href, label: pkg.name },
+          ...pkg.topics.map(topic => ({ href: topic.href, label: t(topic.title), parentPath: pkg.href })),
+        ]),
       ],
     },
     {

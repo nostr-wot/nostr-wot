@@ -1,17 +1,20 @@
 "use client";
 
+import { useId } from "react";
+
 export function ShieldIcon({ className }: { className?: string }) {
+  const gradient = useId();
   return (
     <svg viewBox="0 0 64 64" className={className} fill="none">
       <defs>
-        <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <linearGradient id={gradient} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#6366f1" />
           <stop offset="100%" stopColor="#8b5cf6" />
         </linearGradient>
       </defs>
       <path
         d="M32 4L8 14v18c0 14.4 10.4 27.2 24 30 13.6-2.8 24-15.6 24-30V14L32 4z"
-        fill="url(#shieldGrad)"
+        fill={`url(#${gradient})`}
         className="animate-shield-pulse"
       />
       <path

@@ -1,21 +1,21 @@
 {
   "meta": {
-    "title": "Funzionalità",
-    "description": "Nostr WoT: signer NIP-07, vault multi-account, signer remoto NIP-46, wallet Lightning, gestione di profilo e relay e privacy."
+    "title": "Funzioni di Nostr WoT per account, firme e zap",
+    "description": "Scopri la cassaforte cifrata, la firma remota NIP-46 e i permessi per sito di Nostr WoT. Gestisci profilo, relay e portafoglio Lightning dal browser."
   },
   "hero": {
     "badge": "Funzionalità dell'estensione",
-    "title": "Identità e Wallet,",
-    "titleHighlight": "Ovunque",
-    "description": "Un provider di identità Nostr completo e un wallet Lightning. Gestisci più account, firma eventi, cifra messaggi, invia zaps e mantieni sincronizzati profilo, relay e mute list — con permessi granulari per ogni sito."
+    "title": "Il tuo firmatario e il tuo portafoglio",
+    "titleHighlight": "in una sola estensione",
+    "description": "Cambia account, controlla le richieste di firma e invia zap. Imposta i permessi per sito e gestisci profilo, relay ed elementi silenziati."
   },
   "extensionOverview": {
     "badge": "Cosa ottieni",
-    "title": "Identità, wallet e profilo — un'unica estensione",
-    "description": "Tutto ciò che ti serve per Nostr con una sola installazione. Niente più estensioni da gestire.",
+    "title": "Il tuo firmatario e il tuo portafoglio in una sola estensione",
+    "description": "Scegli le funzioni da usare. Puoi accedere senza collegare un portafoglio.",
     "signer": {
       "title": "Signer NIP-07",
-      "description": "Firma eventi e cifra messaggi (NIP-04 e NIP-44) su qualsiasi client Nostr"
+      "description": "Le app compatibili usano window.nostr per richiedere firme e cifrare i messaggi con NIP-44 o il formato precedente NIP-04."
     },
     "vault": {
       "title": "Vault cifrato",
@@ -27,7 +27,7 @@
     },
     "wallet": {
       "title": "Wallet Lightning",
-      "description": "Wallet integrato per gli zaps con NWC, LNbits o configurazione rapida in un clic"
+      "description": "Collega un portafoglio tramite NWC o LNbits o creane uno in custodia con la configurazione rapida."
     },
     "badges": {
       "title": "Profilo e relay",
@@ -48,9 +48,9 @@
   },
   "universalApi": {
     "badge": "API signer NIP-07",
-    "title": "Un solo signer, disponibile su ogni sito Nostr",
-    "description": "Una volta installata, qualsiasi app Nostr può chiamare window.nostr per ottenere la tua chiave pubblica, firmare eventi e cifrare messaggi — senza mai toccare la tua chiave privata. Le query Web of Trust risiedono nell'SDK e nell'Oracle nostr-wot, non nell'estensione.",
-    "compatibleApps": "+ qualsiasi app NIP-07"
+    "title": "Un firmatario per i siti compatibili",
+    "description": "Le app usano window.nostr per richiedere firme senza ricevere la chiave privata. L’API sperimentale Web of Trust è separata e disattivata per impostazione predefinita.",
+    "compatibleApps": "Altre app NIP-07"
   },
   "chooseSource": {
     "badge": "Configura il tuo account",
@@ -58,22 +58,22 @@
     "description": "Scegli ciò che fa per te",
     "remote": {
       "title": "Crea nuove chiavi",
-      "description": "Genera una nuova coppia di chiavi in pochi secondi. Derivate in HD e cifrate nel vault fin dall'inizio.",
+      "description": "Crea un account con una passkey compatibile o una frase di recupero di 24 parole.",
       "features": {
         "instant": "Onboarding immediato",
         "noStorage": "Chiavi derivate in HD (BIP-32)",
         "default": "Cifrate a riposo",
-        "selfHosted": "Fai il backup del seed in qualsiasi momento"
+        "selfHosted": "Configura il recupero all’inizio"
       },
       "bestFor": "Nuovi utenti che iniziano da zero su Nostr"
     },
     "local": {
-      "title": "Importa nsec",
+      "title": "Importa una chiave o una frase",
       "description": "Hai già delle chiavi? Incolla il tuo nsec o seed e l'estensione gestisce la firma in locale.",
       "features": {
-        "privacy": "Le chiavi non lasciano mai il tuo dispositivo",
+        "privacy": "Archiviazione locale cifrata",
         "relays": "Porta la tua identità esistente",
-        "offline": "Firma completamente offline",
+        "offline": "Firma su questo dispositivo",
         "export": "Esporta/reimporta in qualsiasi momento"
       },
       "bestFor": "Utenti Nostr esistenti in migrazione"
@@ -83,8 +83,8 @@
       "description": "Mantieni le chiavi su un bunker o signer remoto. L'estensione instrada le richieste di firma senza custodire la chiave.",
       "features": {
         "fast": "Le chiavi restano sul bunker",
-        "privacy": "Nessun dato sensibile salvato in locale",
-        "coverage": "Funziona con qualsiasi signer NIP-46",
+        "privacy": "Controlla le richieste sul firmatario",
+        "coverage": "Abbina un firmatario compatibile con NIP-46",
         "fallback": "Aggiungi anche account watch-only"
       },
       "recommended": "Avanzato"
@@ -160,8 +160,7 @@
     "title": "Le tue chiavi. Cifrate. In locale.",
     "example": {
       "title": "Esempio:",
-      "description": "Le tue chiavi private sono sigillate con AES-256-GCM e una chiave derivata dalla tua password tramite PBKDF2 (210.000 iterazioni).",
-      "note": "Nulla lascia il tuo browser."
+      "description": "Nelle casseforti protette da password, PBKDF2 deriva una chiave dalla password e da un salt. La cassaforte cifra le chiavi locali con AES-256-GCM."
     }
   },
   "settings": {
@@ -220,49 +219,46 @@
   },
   "wallet": {
     "badge": "Wallet Lightning",
-    "title": "Zaps integrati. Nessuna app extra necessaria.",
-    "description": "Invia sats, ricevi zaps e gestisci il tuo saldo senza uscire dall'estensione. Tre modi per connetterti:",
+    "title": "Collega un portafoglio per inviare zap",
+    "description": "Invia sat, crea fatture e consulta l’attività nell’estensione. Le azioni disponibili dipendono dal portafoglio e dai suoi permessi.",
     "quickSetup": {
-      "title": "Configurazione rapida",
-      "description": "Ottieni un wallet in un clic — nessuna configurazione manuale. Ideale per iniziare subito con gli zaps."
+      "title": "Configurazione rapida"
     },
     "nwc": {
-      "title": "Nostr Wallet Connect",
-      "description": "Incolla il tuo URI NWC per connettere qualsiasi wallet Lightning esterno che già usi."
+      "title": "Nostr Wallet Connect"
     },
     "lnbits": {
-      "title": "LNbits",
-      "description": "Connetti la tua istanza LNbits con una admin key per l'accesso diretto all'API."
+      "title": "LNbits"
     },
     "webln": {
-      "title": "Provider WebLN",
-      "description": "L'estensione inietta window.webln così le app Nostr possono richiedere pagamenti automaticamente — con il tuo permesso."
+      "title": "Provider WebLN"
     },
     "autoApprove": {
       "title": "Approva automaticamente i piccoli pagamenti",
-      "description": "Imposta una soglia in sats. I pagamenti al di sotto vengono approvati automaticamente — nessun popup per ogni zap."
+      "description": "Un unico limite in sat vale per ogni pagamento automatico e per il totale di tutti i siti nelle ultime 24 ore. Imposta zero per controllare ogni pagamento."
     }
   },
   "privacy": {
     "badge": "Privacy",
     "title": "I tuoi dati, le tue regole",
     "remote": {
-      "title": "Custodia locale",
-      "description": "Le chiavi private sono cifrate e non vengono mai inviate da nessuna parte",
+      "title": "Firma su questo dispositivo",
+      "description": "La cassaforte cifra le chiavi locali. Decidi tu come le app possono usarle.",
       "features": {
-        "noContent": "Nessuna chiave lascia mai il vault",
-        "onlyPubkey": "Vengono condivise solo le firme"
+        "signing": "Firma senza condividere la chiave privata",
+        "publicKey": "Scegli i siti che possono vedere la chiave pubblica",
+        "access": "Controlla o revoca i permessi salvati"
       }
     },
     "local": {
-      "title": "Nessun tracciamento",
-      "description": "L'estensione non comunica con nessuno",
+      "title": "Connessioni di rete",
+      "description": "Alcune azioni inviano dati ad altri servizi. Ecco alcuni esempi di connessioni dell’estensione.",
       "features": {
-        "noExternal": "Nessuna richiesta esterna",
-        "noTracking": "Nessun tracciamento",
-        "noAnalytics": "Nessuna analisi",
-        "export": "Esporta i tuoi dati in qualsiasi momento"
-      }
+        "relays": "Relay per leggere e pubblicare eventi",
+        "payments": "Fornitori di portafogli per i pagamenti",
+        "remoteSigner": "Firmatari remoti per gli account abbinati"
+      },
+      "badge": "Condivisione dei dati"
     }
   },
   "getStarted": {
@@ -279,7 +275,7 @@
       },
       "mode": {
         "title": "Metti in sicurezza il tuo vault",
-        "description": "Imposta una password e un timer di auto-blocco"
+        "description": "Scegli come sbloccare la cassaforte e imposta il blocco automatico."
       },
       "scoring": {
         "title": "Imposta i permessi dei siti",
@@ -287,7 +283,7 @@
       },
       "browse": {
         "title": "Naviga su Nostr",
-        "description": "La tua identità e il tuo wallet ti seguono ovunque"
+        "description": "Scegli l’estensione del browser quando accedi. Controlla il sito e l’account selezionato."
       }
     }
   },
@@ -297,15 +293,12 @@
     "viewDocs": "Consulta la documentazione completa dell'API"
   },
   "pricing": {
-    "title": "Gratis. Per sempre. Open source.",
-    "description": "Fai il fork dell'estensione, usa l'SDK o self-hosta l'Oracle — fai ciò che vuoi."
+    "title": "Gratuita e open source",
+    "description": "Esplora il codice dell’estensione, crea app con l’SDK o ospita il tuo Oracle."
   },
   "pageDetails": {
     "installDescription": "Aggiungila a Chrome, Brave, Edge, Opera o Firefox",
-    "vaultDescription": "Imposta una password e un timer di blocco automatico per le tue chiavi cifrate",
-    "approveRequest": "Approvi ogni richiesta",
-    "noTrackingAnalytics": "Nessun tracciamento o analisi",
-    "offline": "Funziona completamente offline",
-    "maximumPrivacy": "Massima privacy"
+    "vaultDescription": "Scegli come sbloccare la cassaforte e imposta il blocco automatico.",
+    "noTrackingAnalytics": "Nessun tracciamento o analisi"
   }
 }

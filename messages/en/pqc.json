@@ -1,30 +1,30 @@
 {
   "meta": {
-    "title": "Post-quantum Nostr identities",
-    "description": "Check whether a Nostr profile can receive post-quantum encrypted messages, and see how post-quantum keys are derived from an existing seed phrase."
+    "title": "Check post-quantum key attestations on Nostr relays",
+    "description": "Look up a Nostr profile’s public key attestation on relays, check its signature and see how experimental hybrid encryption works between compatible apps."
   },
   "hero": {
     "badge": "Proposal",
     "title": "Post-quantum Nostr",
-    "subtitle": "Every encrypted message on Nostr today can be decrypted later by anyone who recorded it. Post-quantum keys derived from the seed phrase you already have close that gap - without changing your identity."
+    "subtitle": "Explore an experimental way to encrypt messages with both classical and post-quantum keys while keeping your Nostr identity. Both apps need to support the proposal."
   },
   "checker": {
     "title": "Check a profile",
-    "subtitle": "Enter an npub to see whether it publishes post-quantum keys, and whether those keys can be trusted.",
+    "subtitle": "Enter an npub or hex public key to look for a published key attestation.",
     "placeholder": "npub1... or a hex public key",
     "action": "Check",
     "checking": "Checking relays...",
-    "earlyNotice": "This proposal is new, so almost no profile publishes these keys yet. An empty result means the identity has not adopted it - not that the check failed.",
+    "earlyNotice": "This lookup only covers the relays queried. A result cannot confirm that the recipient’s app can decrypt a message.",
     "close": "Close"
   },
   "result": {
     "invalidInput": "That is not a valid npub or public key",
-    "notFound": "No post-quantum keys published",
-    "notFoundDetail": "This identity has no attestation event on the relays we queried. Messages to it can only be encrypted with classic cryptography, which a quantum computer would be able to decrypt retroactively.",
-    "supported": "Post-quantum capable",
+    "notFound": "No attestation found",
+    "notFoundDetail": "No relay returned a key attestation in time. Check the public key and try again.",
+    "supported": "Key checks passed",
     "supportedWithProblems": "Published, but with problems",
-    "popValid": "Possession proven",
-    "popInvalid": "Possession proof failed",
+    "popValid": "Valid ML-DSA signature",
+    "popInvalid": "Invalid ML-DSA signature",
     "seedStrength": "{bits}-bit seed",
     "npub": "Identity",
     "origin": "Key origin",
@@ -38,7 +38,7 @@
     "subtitle": "Three ideas, none of which require a relay to change.",
     "seed": {
       "title": "Keys derived as siblings, not children",
-      "body": "Your post-quantum keys come from the same BIP-39 seed as your Nostr key, expanded separately. Neither key is derived from the other. That matters: if a post-quantum key were derived from your private key, an attacker who broke your Nostr key would simply repeat the derivation and get it too. Because the seed derivation is one-way, breaking your Nostr key reveals nothing about it."
+      "body": "With a compatible 24-word seed phrase, your client derives the Nostr key and the post-quantum keys separately. The Nostr private key alone cannot restore the derived post-quantum keys."
     },
     "attestation": {
       "title": "Published in their own event",
@@ -51,7 +51,7 @@
   },
   "limits": {
     "title": "What this does not do",
-    "body": "This protects the confidentiality of messages sent from now on, permanently, even against someone who records them today and breaks the cryptography later. It does not stop a quantum attacker from forging events in your name, because events are still signed with secp256k1. Fixing that means migrating signatures, which is a separate and much larger change."
+    "body": "Hybrid encryption aims to protect new messages sent between compatible apps. It cannot change earlier messages or guarantee permanent confidentiality. Nostr events still use secp256k1 signatures."
   },
   "problems": {
     "keyLength": "The {alg} key is {bytes} bytes; {expected} were expected. This attestation is malformed.",
@@ -72,15 +72,15 @@
       },
       "notfound": {
         "q": "Why does it say no attestation was found?",
-        "a": "Because that identity has not published one. There is no fallback and no guessing: without a published ML-KEM key there is no way to send them a post-quantum message, and reporting anything softer would invite a silent downgrade to classic encryption."
+        "a": "The identity may not have published an attestation, or the relays we checked may not have returned it. Ask the recipient to confirm where they published their keys."
       },
       "proof": {
-        "q": "What does \"possession proven\" mean?",
-        "a": "A secp256k1 signature proves someone published those bytes, not that they hold the matching post-quantum secrets. So the ML-DSA key counter-signs a message binding the npub and both public keys together. ML-KEM cannot sign, which is why this is also what gives the encryption key a possession proof."
+        "q": "What does the ML-DSA signature verify?",
+        "a": "The signature binds the Nostr identity to the two advertised public keys. It shows control of the ML-DSA signing key at signing time. It does not test decryption with the ML-KEM key."
       },
       "getone": {
         "q": "How do I get post-quantum keys?",
-        "a": "Derive them from the 24-word seed phrase you already have — no new backup, and the same words still restore everything. The Nostr WoT extension can publish the attestation for you, or the guide walks through doing it offline from the command line."
+        "a": "A compatible client can derive these keys from a 24-word seed phrase and publish the public keys. Keep the phrase private. Back up independently generated keys separately."
       },
       "standard": {
         "q": "Is this an accepted standard?",
@@ -93,7 +93,7 @@
     "subtitle": "One checks somebody else. The other lets you watch the whole thing happen.",
     "check": {
       "title": "Check a profile",
-      "body": "Look up any npub and see whether it has published post-quantum keys, whether the key lengths are right, and whether possession is proven.",
+      "body": "Look up a public key attestation and inspect its key lengths and signature.",
       "action": "Open the checker"
     },
     "chat": {

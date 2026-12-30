@@ -1,21 +1,21 @@
 {
   "meta": {
-    "title": "Fonctionnalités",
-    "description": "Nostr WoT : signature NIP-07 et NIP-46, coffre multicompte, portefeuille Lightning, gestion du profil et des relais, et confidentialité."
+    "title": "Comptes, signatures et paiements dans Nostr WoT",
+    "description": "Découvrez le coffre chiffré, la signature à distance NIP-46 et les autorisations par site de Nostr WoT. Gérez profil, relais et paiements Lightning."
   },
   "hero": {
     "badge": "Fonctionnalités de l'extension",
-    "title": "Identité et portefeuille,",
-    "titleHighlight": "Partout",
-    "description": "Un fournisseur d'identité Nostr complet et un portefeuille Lightning. Gérez plusieurs comptes, signez des événements, chiffrez des messages, envoyez des zaps et gardez votre profil, vos relais et votre liste de sourdine synchronisés — avec des permissions granulaires par site."
+    "title": "Votre signataire et votre portefeuille",
+    "titleHighlight": "dans une seule extension",
+    "description": "Changez de compte, vérifiez les demandes de signature et envoyez des zaps. Réglez les autorisations par site et gérez votre profil, vos relais et votre liste de masquage."
   },
   "extensionOverview": {
     "badge": "Ce que vous obtenez",
-    "title": "Identité, portefeuille et profil — une seule extension",
-    "description": "Tout ce dont vous avez besoin pour Nostr en une seule installation. Sans jongler entre plusieurs extensions.",
+    "title": "Votre signataire et votre portefeuille dans une seule extension",
+    "description": "Choisissez vos fonctionnalités. Vous pouvez vous connecter sans associer de portefeuille.",
     "signer": {
       "title": "Signataire NIP-07",
-      "description": "Signez des événements et chiffrez des messages (NIP-04 et NIP-44) sur n'importe quel client Nostr"
+      "description": "Les applications compatibles utilisent window.nostr pour demander des signatures et chiffrer des messages avec NIP-44 ou l’ancien format NIP-04."
     },
     "vault": {
       "title": "Coffre chiffré",
@@ -27,7 +27,7 @@
     },
     "wallet": {
       "title": "Portefeuille Lightning",
-      "description": "Portefeuille intégré pour les zaps avec NWC, LNbits ou configuration rapide en un clic"
+      "description": "Associez un portefeuille via NWC ou LNbits, ou créez un portefeuille hébergé avec la configuration rapide."
     },
     "badges": {
       "title": "Profil et relais",
@@ -48,9 +48,9 @@
   },
   "universalApi": {
     "badge": "API du signataire NIP-07",
-    "title": "Un seul signataire, disponible sur chaque site Nostr",
-    "description": "Une fois installée, n'importe quelle application Nostr peut appeler window.nostr pour obtenir votre clé publique, signer des événements et chiffrer des messages — sans jamais toucher à votre clé privée. Les requêtes Web of Trust résident dans le SDK et l'Oracle nostr-wot, pas dans l'extension.",
-    "compatibleApps": "+ toute application NIP-07"
+    "title": "Un signataire pour les sites compatibles",
+    "description": "Les applications utilisent window.nostr pour demander des signatures sans recevoir votre clé privée. L’API expérimentale Web of Trust est distincte et désactivée par défaut.",
+    "compatibleApps": "Autres applications NIP-07"
   },
   "chooseSource": {
     "badge": "Configurez votre compte",
@@ -58,22 +58,22 @@
     "description": "Choisissez ce qui correspond à vos besoins",
     "remote": {
       "title": "Créer de nouvelles clés",
-      "description": "Générez une nouvelle paire de clés en quelques secondes. Dérivée en HD et chiffrée dans le coffre dès le départ.",
+      "description": "Créez un compte avec une clé d’accès compatible ou une phrase de récupération de 24 mots.",
       "features": {
         "instant": "Prise en main instantanée",
         "noStorage": "Clés dérivées en HD (BIP-32)",
         "default": "Chiffrées au repos",
-        "selfHosted": "Sauvegardez votre phrase de récupération à tout moment"
+        "selfHosted": "Configurez la récupération dès le départ"
       },
       "bestFor": "Nouveaux utilisateurs qui débutent sur Nostr"
     },
     "local": {
-      "title": "Importer une nsec",
+      "title": "Importer une clé ou une phrase",
       "description": "Vous avez déjà des clés ? Collez votre nsec ou votre phrase de récupération et l'extension prend en charge la signature localement.",
       "features": {
-        "privacy": "Les clés ne quittent jamais votre appareil",
+        "privacy": "Stockage local chiffré",
         "relays": "Apportez votre identité existante",
-        "offline": "Signe entièrement hors ligne",
+        "offline": "Signature sur cet appareil",
         "export": "Exportez/réimportez à tout moment"
       },
       "bestFor": "Utilisateurs Nostr existants qui migrent"
@@ -83,8 +83,8 @@
       "description": "Gardez vos clés sur un bunker ou un signataire distant. L'extension achemine les demandes de signature sans détenir la clé.",
       "features": {
         "fast": "Les clés restent sur le bunker",
-        "privacy": "Rien de sensible stocké localement",
-        "coverage": "Compatible avec tout signataire NIP-46",
+        "privacy": "Vérifiez les demandes sur votre signataire",
+        "coverage": "Associez un signataire compatible NIP-46",
         "fallback": "Ajoutez aussi des comptes en observation seule"
       },
       "recommended": "Avancé"
@@ -160,8 +160,7 @@
     "title": "Vos clés. Chiffrées. Locales.",
     "example": {
       "title": "Exemple :",
-      "description": "Vos clés privées sont scellées avec AES-256-GCM et une clé dérivée de votre mot de passe via PBKDF2 (210 000 itérations).",
-      "note": "Rien ne quitte votre navigateur."
+      "description": "Pour un coffre protégé par mot de passe, PBKDF2 dérive une clé du mot de passe et d’un sel. Le coffre chiffre les clés locales avec AES-256-GCM."
     }
   },
   "settings": {
@@ -220,49 +219,46 @@
   },
   "wallet": {
     "badge": "Portefeuille Lightning",
-    "title": "Zaps intégrés. Aucune application supplémentaire.",
-    "description": "Envoyez des sats, recevez des zaps et gérez votre solde sans quitter l'extension. Trois façons de vous connecter :",
+    "title": "Associez un portefeuille pour envoyer des zaps",
+    "description": "Envoyez des sats, créez des factures et consultez l’activité dans l’extension. Les actions disponibles dépendent du portefeuille et de ses autorisations.",
     "quickSetup": {
-      "title": "Configuration rapide",
-      "description": "Obtenez un portefeuille en un clic — sans configuration manuelle. Idéal pour se lancer rapidement avec les zaps."
+      "title": "Configuration rapide"
     },
     "nwc": {
-      "title": "Nostr Wallet Connect",
-      "description": "Collez votre URI NWC pour connecter n'importe quel portefeuille Lightning externe que vous utilisez déjà."
+      "title": "Nostr Wallet Connect"
     },
     "lnbits": {
-      "title": "LNbits",
-      "description": "Connectez votre instance LNbits avec une clé admin pour un accès direct à l'API."
+      "title": "LNbits"
     },
     "webln": {
-      "title": "Fournisseur WebLN",
-      "description": "L'extension injecte window.webln pour que les applications Nostr puissent demander des paiements automatiquement — avec votre permission."
+      "title": "Fournisseur WebLN"
     },
     "autoApprove": {
       "title": "Approuver automatiquement les petits paiements",
-      "description": "Définissez un seuil en sats. Les paiements inférieurs sont approuvés automatiquement — sans popup pour chaque zap."
+      "description": "Un même plafond en sats s’applique à chaque paiement automatique et au total de tous les sites sur les dernières 24 heures. Réglez-le sur zéro pour vérifier chaque paiement."
     }
   },
   "privacy": {
     "badge": "Confidentialité",
     "title": "Vos données, vos règles",
     "remote": {
-      "title": "Garde locale",
-      "description": "Les clés privées sont chiffrées et ne sont jamais envoyées nulle part",
+      "title": "Signature sur cet appareil",
+      "description": "Le coffre chiffre les clés locales. Vous décidez comment les applications peuvent les utiliser.",
       "features": {
-        "noContent": "Aucune clé ne quitte jamais le coffre",
-        "onlyPubkey": "Seules les signatures sont partagées"
+        "signing": "Signez sans partager votre clé privée",
+        "publicKey": "Choisissez les sites qui peuvent voir votre clé publique",
+        "access": "Vérifiez ou révoquez les autorisations enregistrées"
       }
     },
     "local": {
-      "title": "Aucun suivi",
-      "description": "L'extension ne communique avec personne",
+      "title": "Connexions réseau",
+      "description": "Certaines actions envoient des données à d’autres services. Voici quelques exemples de connexions de l’extension.",
       "features": {
-        "noExternal": "Aucune requête externe",
-        "noTracking": "Aucun suivi",
-        "noAnalytics": "Aucune analyse",
-        "export": "Exportez vos données à tout moment"
-      }
+        "relays": "Relais pour lire et publier des événements",
+        "payments": "Prestataires de portefeuille pour les paiements",
+        "remoteSigner": "Signataires distants pour les comptes associés"
+      },
+      "badge": "Partage de données"
     }
   },
   "getStarted": {
@@ -279,7 +275,7 @@
       },
       "mode": {
         "title": "Sécurisez votre coffre",
-        "description": "Définissez un mot de passe et une minuterie de verrouillage automatique"
+        "description": "Choisissez le mode de déverrouillage du coffre et le délai de verrouillage automatique."
       },
       "scoring": {
         "title": "Définir les permissions par site",
@@ -287,7 +283,7 @@
       },
       "browse": {
         "title": "Naviguez sur Nostr",
-        "description": "Votre identité et votre portefeuille vous suivent partout"
+        "description": "Lors de la connexion, choisissez l’extension du navigateur. Vérifiez le site et le compte sélectionné."
       }
     }
   },
@@ -297,15 +293,12 @@
     "viewDocs": "Voir la documentation complète de l'API"
   },
   "pricing": {
-    "title": "Gratuit. Pour toujours. Open source.",
-    "description": "Forkez l'extension, utilisez le SDK ou hébergez l'Oracle vous-même — faites ce que vous voulez."
+    "title": "Gratuite et open source",
+    "description": "Consultez le code de l’extension, créez des applications avec le SDK ou hébergez votre propre Oracle."
   },
   "pageDetails": {
     "installDescription": "Ajoutez-la à Chrome, Brave, Edge, Opera ou Firefox",
-    "vaultDescription": "Définissez un mot de passe et un délai de verrouillage automatique pour vos clés chiffrées",
-    "approveRequest": "Vous approuvez chaque demande",
-    "noTrackingAnalytics": "Aucun suivi ni analyse",
-    "offline": "Fonctionne entièrement hors ligne",
-    "maximumPrivacy": "Confidentialité maximale"
+    "vaultDescription": "Choisissez le mode de déverrouillage du coffre et le délai de verrouillage automatique.",
+    "noTrackingAnalytics": "Aucun suivi ni analyse"
   }
 }

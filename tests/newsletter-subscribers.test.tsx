@@ -131,7 +131,7 @@ test('newsletter persistence, validation and delivery boundaries', async (t) => 
         assert.equal(await readFile(lock, 'utf8'), 'held');
       } finally { await rm(lock); }
     });
-    await t.test('the rendered form discloses both stored fields in every supported language', () => {
+    await t.test('the rendered form discloses both stored fields in every supported language', async () => {
       const expected = {
         en: ['email address', 'preferred language'], es: ['correo electrónico', 'idioma preferido'],
         pt: ['endereço de e-mail', 'idioma preferido'], ru: ['адрес электронной почты', 'предпочитаемый язык'],
@@ -139,7 +139,8 @@ test('newsletter persistence, validation and delivery boundaries', async (t) => 
         de: ['E-Mail-Adresse', 'bevorzugte Sprache'],
       };
       for (const locale of locales) {
-        const messages = { home: { newsletter: { placeholder: 'Email', subscribe: 'Subscribe', subscribing: 'Saving', success: 'Saved' } } };
+        const home = JSON.parse(await readFile(path.join(process.cwd(), 'messages', locale, 'home.json'), 'utf8'));
+        const messages = { home };
         const html = renderToStaticMarkup(
           <NextIntlClientProvider locale={locale} timeZone="UTC" messages={messages}>
             <NewsletterForm />

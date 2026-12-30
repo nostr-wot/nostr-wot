@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { locales } from "../i18n/config";
+import { resolveContentLink } from "../lib/content-links";
+import { localePrefix } from "../lib/metadata";
+import { seoText } from "../lib/metadata-policy";
 import {getDeckMessages} from "../messages/deck";
 import type { DeckMessages } from "../components/deck/types";
 const manifest = JSON.parse(
@@ -39,5 +42,20 @@ test("the deck is in the locale-aware sitemap and uses a page-scoped dictionary"
   for (const locale of locales) {
     const messages = await getDeckMessages(locale);
     assert.deepEqual(messages, JSON.parse(readFileSync(`messages/deck/${locale}.json`, "utf8")));
+  }
+});
+
+test("deck metadata fits without padding and guide links resolve in every language", async () => {
+  for (const locale of locales) {
+    const { meta } = await getDeckMessages(locale);
+    assert.deepEqual(seoText(meta.title, meta.description, locale), meta, locale);
+    for (const { link } of manifest) {
+      if (link.startsWith("/guides/")) {
+        const localized = resolveContentLink(link, locale);
+        assert.ok(localized?.startsWith(`${localePrefix(locale)}/guides/`), `${locale} ${link}`);
+      } else if (link.startsWith("/")) {
+        assert.ok(existsSync(`app/[locale]${link}/page.tsx`), link);
+      }
+    }
   }
 });

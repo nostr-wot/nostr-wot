@@ -55,3 +55,16 @@ test('metadata normalization preserves article dates, noindex and canonical URLs
   assert.equal(result.openGraph.url, result.alternates.canonical);
   assert.deepEqual(result.robots, { index: false });
 });
+
+test('short descriptions fit with at most one invitation to read more', () => {
+  for (const locale of locales) {
+    for (let size = 0; size < 145; size++) {
+      const { description } = seoText('Test', 'x'.repeat(size), locale);
+      within(description, 145, 157);
+      if (locale === 'en') {
+        const invitations = description.match(/Read more|Find out more|Read the details|Explore the full story/g);
+        assert.ok((invitations?.length ?? 0) <= 1, description);
+      }
+    }
+  }
+});

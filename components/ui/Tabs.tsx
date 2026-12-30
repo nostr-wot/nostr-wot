@@ -92,11 +92,7 @@ export function Tabs({ items, label, className = "" }: { items: TabItem[]; label
             hidden={!selected}
             className="pt-6 outline-none"
           >
-            {/* A CSS entrance keyed to the tab, so switching replays it while
-                the panel's resting state stays visible in the server-rendered
-                HTML. ScrollReveal would have shipped the first panel as inline
-                opacity:0. */}
-            {selected ? <div key={item.id} className="reveal-in">{item.content}</div> : item.content}
+            <div className={selected ? "reveal-in" : undefined}>{item.content}</div>
           </div>
         );
       })}

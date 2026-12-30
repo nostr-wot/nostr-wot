@@ -1,8 +1,8 @@
+import { sdkInstallCommand } from "@/lib/sdk-docs.mjs";
 import {getTranslations} from "next-intl/server";
 import {CodeBlock, TerminalBlock} from "@/components/ui";
 export default async function Content(){ const t=await getTranslations("docs.sdk"); return (<section id="setup" className="scroll-mt-24">
-        <TerminalBlock commands={["npm install nostr-wot-sdk@3.0.0 nostr-tools react"]} />
-        <h2>{t("setupTitle")}</h2>
+        <TerminalBlock commands={[sdkInstallCommand("core", { react: true })]} />
         <p>{t("setupDescription")}</p>
         <CodeBlock language="tsx" code={`"use client";
 import type { ReactNode } from "react";

@@ -1,8 +1,8 @@
 import { withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { ScrollReveal, LinkButton, Section } from "@/components/ui";
-import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl } from "@/lib/metadata";
+import { PageHero, ScrollReveal, LinkButton, Section } from "@/components/ui";
+import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl, localePrefix } from "@/lib/metadata";
 import { type Locale } from "@/i18n/config";
 
 import EcosystemDirectory from "@/components/projects/EcosystemDirectory";
@@ -18,7 +18,7 @@ type Props = {
 async function pageMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations("projects.meta");
-  const title = t("title");
+  const title = t("title", { count: ecosystemDataFor(locale).projects.length });
   const description = t("description");
 
   return {
@@ -43,7 +43,6 @@ const PROJECTS = [
     color: "from-orange-500/10 to-amber-500/10",
     borderColor: "border-orange-200 dark:border-orange-800",
     tagColor: "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300",
-    iconColor: "text-orange-500",
   },
   {
     key: "obelisk",
@@ -51,7 +50,6 @@ const PROJECTS = [
     color: "from-violet-500/10 to-indigo-500/10",
     borderColor: "border-violet-200 dark:border-violet-800",
     tagColor: "bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300",
-    iconColor: "text-violet-500",
   },
 ] as const;
 
@@ -60,7 +58,7 @@ export default async function ProjectsPage({ params }: Props) {
   const t = await getTranslations("projects");
   const data = ecosystemDataFor(locale);
   const jsonLd = ecosystemJsonLd(data, getFullUrl("/projects", locale as Locale), locale);
-  const localPath = (path: string) => locale === "en" ? path : `/${locale}${path}`;
+  const prefix = localePrefix(locale);
 
   return (
     <>
@@ -70,19 +68,10 @@ export default async function ProjectsPage({ params }: Props) {
       />
       <main>
         {/* Hero */}
-        <section className="py-20 bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-950">
-          <div className="max-w-4xl mx-auto px-6 text-center">
-            <ScrollReveal animation="fade-down">
-              <h1 className="text-4xl md:text-5xl font-bold mb-6">{t("hero.title")}</h1>
-            </ScrollReveal>
-            <ScrollReveal animation="fade-up" delay={100}>
-              <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">{t("hero.subtitle")}</p>
-            </ScrollReveal>
-          </div>
-        </section>
+        <PageHero title={t("hero.title")} subtitle={t("hero.subtitle")} />
 
-        <EcosystemDirectory locale={locale} data={data} blogHref={localPath("/blog")} newsHref={localPath("/news")}
-          peopleLink={{ href: localPath("/people"), label: peopleCopy(locale).breadcrumbPeople }} />
+        <EcosystemDirectory locale={locale} data={data} blogHref={`${prefix}/blog`} newsHref={`${prefix}/news`}
+          peopleLink={{ href: `${prefix}/people`, label: peopleCopy(locale).breadcrumbPeople }} />
 
         {/* Confirmed integrations remain distinct from the wider ecosystem. */}
         <Section padding="md">

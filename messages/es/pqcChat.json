@@ -1,17 +1,17 @@
 {
   "meta": {
-    "title": "Chat post-cuántico",
-    "description": "Envía mensajes de Nostr cifrados post-cuánticos reales entre dos identidades e inspecciona cada evento que viaja por la red."
+    "title": "Prueba el chat poscuántico experimental de Nostr",
+    "description": "Envía mensajes cifrados entre dos identidades de prueba por relés públicos de Nostr. Revisa cada evento y mira qué guarda el relé y qué lee el destinatario."
   },
   "badge": "Demo en vivo",
-  "title": "Chat post-cuántico",
-  "subtitle": "Dos identidades, generadas en tu navegador, intercambiando mensajes cifrados post-cuánticos reales a través de relés públicos de Nostr.",
-  "liveNotice": "Son eventos reales publicados en relés públicos. Están cifrados y usan claves desechables, pero no son simulados.",
-  "generating": "Generando dos identidades y derivando sus claves post-cuánticas...",
+  "title": "Chat poscuántico",
+  "subtitle": "Dos identidades, generadas en tu navegador, intercambiando mensajes cifrados poscuánticos reales a través de relés públicos de Nostr.",
+  "liveNotice": "La demo publica atestaciones de claves y mensajes cifrados en relés públicos. Alicia y Roberto usan claves de prueba guardadas en este navegador. Si conectas una extensión, usarás tu propia identidad. Evita compartir información sensible.",
+  "generating": "Generando dos identidades y derivando sus claves poscuánticas...",
   "alice": "Alicia",
   "bob": "Roberto",
   "pane": {
-    "pqReady": "Listo para post-cuántico",
+    "pqReady": "Listo para poscuántico",
     "empty": "Aún no hay mensajes. Envía uno y observa la traza de abajo.",
     "placeholder": "Escribe un mensaje…",
     "sending": "Enviando...",
@@ -26,7 +26,7 @@
     "recipient": "Destinatario",
     "toEveryone": "Todos"
   },
-  "sizeCompare": "Ese mensaje viajó como {pq} bytes. El mismo texto en un gift wrap clásico NIP-17 ocuparía {classic} bytes, así que el post-cuántico cuesta {ratio}x más. La diferencia es casi toda el texto cifrado de ML-KEM.",
+  "sizeCompare": "Ese mensaje viajó como {pq} bytes. El mismo texto en un gift wrap clásico NIP-17 ocuparía {classic} bytes, así que el poscuántico cuesta {ratio}x más. La diferencia es casi toda el texto cifrado de ML-KEM.",
   "trace": {
     "identitiesCreated": "Dos identidades creadas",
     "identitiesDetail": "Cada una tiene una frase semilla de 24 palabras generada en tu navegador. La clave secp256k1 y las claves ML-KEM y ML-DSA se derivan todas de esa única semilla, como hermanas: ninguna clave deriva de otra. Todavía no ha salido nada de tu navegador.",
@@ -38,7 +38,7 @@
   },
   "collab": {
     "eyebrow": "En colaboración con",
-    "body": "El diseño post-cuántico, la especificación y la revisión criptográfica son un trabajo conjunto entre Nostr WoT y QuantaKrypto, una consultora de criptografía post-cuántica aplicada.",
+    "body": "El diseño poscuántico, la especificación y la revisión criptográfica son un trabajo conjunto entre Nostr WoT y QuantaKrypto, una consultora de criptografía poscuántica aplicada.",
     "linkSite": "quantakrypto.com",
     "linkSpec": "Leer la especificación"
   },
@@ -46,8 +46,8 @@
     "title": "Usa tu propia identidad",
     "connect": "Conectar extensión",
     "notFound": "No se detectó ninguna extensión de Nostr. Instala la extensión Nostr WoT para enviar desde tu propia identidad.",
-    "canReceive": "Tus claves post-cuánticas están publicadas, así que Alicia y Roberto pueden responderte.",
-    "cannotReceive": "Puedes enviar, pero aún no recibir: no se encontró una atestación post-cuántica para tu identidad. Publica una desde la extensión (Menú → Seguridad → Clave post-cuántica) para que los remitentes encuentren tu clave ML-KEM.",
+    "canReceive": "Tus claves poscuánticas están publicadas, así que Alicia y Roberto pueden responderte.",
+    "cannotReceive": "Puedes enviar, pero aún no recibir: no se encontró una atestación poscuántica para tu identidad. Publica una desde la extensión (Menú → Seguridad → Clave poscuántica) para que los remitentes encuentren tu clave ML-KEM.",
     "sent": "Enviado a {peer}: aceptado por {count} relés",
     "sentDetail": "La extensión cifró la carga y firmó el sello. Aquí solo se construyó la envoltura exterior, porque la firma una clave desechable.",
     "paneLabel": "Tú",
@@ -61,9 +61,9 @@
   "status": {
     "publishing": "Publicando la atestación de cada identidad para que las demás encuentren su clave ML-KEM…",
     "resolving": "Leyendo las claves de vuelta desde los relés: no se envía nada hasta encontrarlas allí.",
-    "failed": "No se encontraron las atestaciones en ningún relé, así que no hay a qué cifrar. La página se detiene aquí en vez de recurrir al cifrado clásico.",
+    "failed": "No se pudieron publicar o recuperar ambas atestaciones. Revisa tu conexión y vuelve a intentarlo.",
     "notPublished": "Aún sin publicar.",
-    "startExplainer": "Todavía no se ha publicado nada. Al empezar se publica una atestación kind:10203 por identidad en los relés de abajo: es la única forma de que alguien conozca su clave ML-KEM, y la única de enviar sin que la página haga trampa leyendo claves de su propia memoria.",
+    "startExplainer": "Publica una atestación de tipo 10203 por cada identidad de prueba. El chat lee las claves públicas de los relés antes de habilitar los mensajes.",
     "start": "Publicar las atestaciones y empezar",
     "retry": "Reintentar",
     "startTitle": "Paso 1: registra estas identidades",
@@ -107,20 +107,20 @@
         "a": "Sí. Cada mensaje es un gift wrap NIP-59 real publicado en relés públicos y cifrado con ML-KEM-1024 real. Nada está simulado: un mensaje solo aparece cuando un relé lo devuelve y se descifra, y cada uno indica el relé que lo sirvió."
       },
       "keys": {
-        "q": "¿De dónde salen las claves post-cuánticas?",
-        "a": "De la misma semilla de 24 palabras que la clave de Nostr, expandida una segunda vez con HKDF bajo otra etiqueta. Las claves son hermanas, no madre e hija: recuperar la clave privada de Nostr no revela nada sobre las post-cuánticas."
+        "q": "¿De dónde salen las claves poscuánticas?",
+        "a": "De la misma semilla de 24 palabras que la clave de Nostr, expandida una segunda vez con HKDF bajo otra etiqueta. Las claves son hermanas, no madre e hija: recuperar la clave privada de Nostr no revela nada sobre las poscuánticas."
       },
       "size": {
-        "q": "¿Por qué un mensaje post-cuántico ocupa tanto más?",
+        "q": "¿Por qué un mensaje poscuántico ocupa tanto más?",
         "a": "El texto cifrado de ML-KEM-1024 son 1.568 bytes en cada mensaje, y domina todo lo demás. Abre cualquier mensaje en el explorador de eventos y el mapa de bytes muestra exactamente a dónde va el tamaño."
       },
       "protects": {
         "q": "¿Qué protege esto realmente?",
-        "a": "La confidencialidad de los mensajes enviados a partir de ahora, de forma permanente, incluso frente a quien los archive hoy para descifrarlos después. No impide que un atacante con computación cuántica firme eventos en tu nombre, porque los eventos se siguen firmando con secp256k1."
+        "a": "El cifrado híbrido busca proteger los mensajes nuevos entre aplicaciones compatibles. No cambia los mensajes anteriores ni garantiza la confidencialidad permanente. Los eventos de Nostr siguen usando firmas secp256k1."
       },
       "relays": {
         "q": "¿Tienen que cambiar los relés?",
-        "a": "No. La envoltura exterior es un evento kind:1059 corriente, así que los mensajes post-cuánticos atraviesan la red de relés actual sin cambios y los clientes que no saben nada de esto no se ven afectados."
+        "a": "No. La envoltura exterior es un evento kind:1059 corriente, así que los mensajes poscuánticos atraviesan la red de relés actual sin cambios y los clientes que no saben nada de esto no se ven afectados."
       },
       "stored": {
         "q": "¿Qué se guarda en mi equipo?",

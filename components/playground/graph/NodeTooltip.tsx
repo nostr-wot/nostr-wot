@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import { useGraph } from "@/contexts/GraphContext";
 import { GraphNode } from "@/lib/graph/types";
-import { getTrustClass, getTrustLabel } from "@/lib/graph/colors";
+import NodeMetrics from "../details/NodeMetrics";
 import { formatPubkey } from "@/lib/graph/transformers";
 
 interface NodeTooltipProps {
@@ -14,13 +14,9 @@ interface NodeTooltipProps {
 }
 
 export default function NodeTooltip({ node, x, y }: NodeTooltipProps) {
-  const g = useTranslations("playground");
   const u = useTranslations("ui");
   const { getProfile } = useGraph();
   const profile = getProfile(node.id);
-
-  const trustClass = getTrustClass(node.trustScore);
-  const trustLabel = u(getTrustLabel(node.trustScore).toLowerCase());
 
   // Position tooltip to avoid edges
   const tooltipStyle: React.CSSProperties = {
@@ -66,32 +62,7 @@ export default function NodeTooltip({ node, x, y }: NodeTooltipProps) {
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="mt-3 flex items-center gap-2 flex-wrap">
-        {/* Trust score */}
-        <span className={`px-2 py-0.5 rounded text-xs font-medium ${trustClass}`}>
-          {Math.round(node.trustScore * 100)}% {trustLabel}
-        </span>
-
-        {/* Distance */}
-        <span className="px-2 py-0.5 rounded text-xs font-medium bg-gray-700 text-gray-300">
-          {node.isRoot ? u("you") : g("sync.hops", { count: node.distance })}
-        </span>
-
-        {/* Path count */}
-        {!node.isRoot && node.pathCount > 1 && (
-          <span className="px-2 py-0.5 rounded text-xs font-medium bg-gray-700 text-gray-300">
-            {u("paths", { count: node.pathCount })}
-          </span>
-        )}
-
-        {/* Mutual indicator */}
-        {node.isMutual && (
-          <span className="px-2 py-0.5 rounded text-xs font-medium bg-trust-green/20 text-trust-green">
-            {g("graph.mutual")}
-          </span>
-        )}
-      </div>
+      <div className="mt-3"><NodeMetrics node={node} /></div>
 
       {/* NIP-05 */}
       {profile?.nip05 && (

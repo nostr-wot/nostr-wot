@@ -17,8 +17,8 @@ for(const topic of manifest){
   if(current) sections.get(current).push(line);
  }
  const body=topic.sections.map(s=>{if(!sections.has(s))throw new Error(`${topic.id}: missing ${s}`);return sections.get(s).join('\n').trim();}).join('\n\n');
- // Resolve relative SDK links against the reviewed revision.
- const content=body.replaceAll('zappedEventId', 'eventId').replace(/\]\((?!https?:|#)([^)]+)\)/g,(_,path)=>`](${new URL(path,`https://github.com/nostr-wot/nostr-wot-sdk/blob/${revision}/${sourcePath}`).href})`);
+ // Resolve links and fragments against the reviewed README, since pages include only selected sections.
+ const content=body.replaceAll('zappedEventId', 'eventId').replace(/\]\((?!https?:)([^)]+)\)/g,(_,path)=>`](${new URL(path,`https://github.com/nostr-wot/nostr-wot-sdk/blob/${revision}/${sourcePath}`).href})`);
  result.topics[topic.id]={content,source:`https://github.com/nostr-wot/nostr-wot-sdk/blob/${revision}/${sourcePath}`};
 }
 writeFileSync('data/docs/sdk-reference.json',JSON.stringify(result,null,2)+'\n');

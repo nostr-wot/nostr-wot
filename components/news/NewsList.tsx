@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { NewsCard, type NewsCardMeta } from './NewsCard';
+import { Button } from '@/components/ui/Button';
 import { PAGE_SIZE } from '@/lib/news-pagination';
 
 export function NewsList({ posts, featured }: { posts: NewsCardMeta[]; featured: boolean }) {
@@ -29,7 +30,7 @@ export function NewsList({ posts, featured }: { posts: NewsCardMeta[]; featured:
       </div>
     </section>}
     {visibleCount < posts.length && <div className="mt-8 text-center">
-      <button type="button" onClick={() => setVisibleCount(count => count + PAGE_SIZE)} className="btn btn-primary">{t('showMore')}</button>
+      <Button type="button" onClick={() => setVisibleCount(count => count + PAGE_SIZE)}>{t('showMore')}</Button>
     </div>}
   </>;
 }

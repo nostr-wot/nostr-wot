@@ -22,7 +22,7 @@ export function SectionHeader({
   return (
     <div className={`${centered ? "text-center" : ""} mb-12 lg:mb-16 ${className}`}>
       {(badge || badgeIcon) && (
-        <div className={`inline-flex items-center gap-2 text-primary mb-6 ${centered ? "" : ""}`}>
+        <div className="inline-flex items-center gap-2 text-primary mb-6">
           {badgeIcon}
           {badge && <span className="font-semibold text-sm uppercase tracking-wider">{badge}</span>}
         </div>
@@ -208,7 +208,7 @@ export function ModeCard({
   features,
   bestFor,
   recommended,
-  recommendedLabel = "Recommended",
+  recommendedLabel,
   iconBg = "bg-gradient-to-br from-blue-500/10 to-cyan-500/10",
   className = "",
 }: ModeCardProps) {
@@ -219,7 +219,7 @@ export function ModeCard({
 
   return (
     <div className={`${baseClass} ${className}`}>
-      {recommended && (
+      {recommended && recommendedLabel && (
         <div className="absolute -top-3 left-6">
           <span className="bg-primary text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg">
             {recommendedLabel}

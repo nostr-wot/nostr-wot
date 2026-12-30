@@ -1,30 +1,30 @@
 {
   "meta": {
-    "title": "Identidades pós-quânticas no Nostr",
-    "description": "Verifique se um perfil Nostr aceita mensagens cifradas pós-quânticas e como derivar chaves pós-quânticas de uma frase semente."
+    "title": "Verifique chaves pós-quânticas de perfis no Nostr",
+    "description": "Busque o atestado de chaves de um perfil Nostr em relays públicos, confira a assinatura e conheça a criptografia híbrida experimental entre apps compatíveis."
   },
   "hero": {
     "badge": "Proposta",
     "title": "Nostr pós-quântico",
-    "subtitle": "Qualquer mensagem cifrada enviada hoje no Nostr poderá ser decifrada depois por quem a tiver guardado. Chaves pós-quânticas derivadas da frase semente que você já tem fecham essa brecha, sem mudar a sua identidade."
+    "subtitle": "Explore uma forma experimental de criptografar mensagens com chaves clássicas e pós-quânticas sem mudar sua identidade Nostr. Os dois aplicativos precisam oferecer suporte à proposta."
   },
   "checker": {
     "title": "Verificar um perfil",
-    "subtitle": "Digite um npub para ver se ele publica chaves pós-quânticas e se essas chaves são confiáveis.",
+    "subtitle": "Insira um npub ou uma chave pública hexadecimal para buscar um atestado de chaves.",
     "placeholder": "npub1... ou uma chave pública em hexadecimal",
     "action": "Verificar",
     "checking": "Consultando relays...",
-    "earlyNotice": "A proposta é recente, então quase nenhum perfil publica essas chaves ainda. Um resultado vazio significa que a identidade não adotou a proposta, não que a verificação falhou.",
+    "earlyNotice": "A busca cobre apenas os relays consultados. O resultado não confirma se o aplicativo do destinatário consegue descriptografar uma mensagem.",
     "close": "Fechar"
   },
   "result": {
     "invalidInput": "Isso não é um npub nem uma chave pública válida",
-    "notFound": "Não publica chaves pós-quânticas",
-    "notFoundDetail": "Esta identidade não tem evento de atestação nos relays consultados. Mensagens enviadas a ela só podem ser cifradas com criptografia clássica, que um computador quântico conseguiria decifrar retroativamente.",
-    "supported": "Compatível com pós-quântico",
+    "notFound": "Nenhum atestado encontrado",
+    "notFoundDetail": "Nenhum relay retornou um atestado a tempo. Confira a chave pública e tente novamente.",
+    "supported": "Chaves sem erros detectados",
     "supportedWithProblems": "Publicadas, mas com problemas",
-    "popValid": "Posse comprovada",
-    "popInvalid": "A prova de posse falhou",
+    "popValid": "Assinatura ML-DSA válida",
+    "popInvalid": "Assinatura ML-DSA inválida",
     "seedStrength": "Semente de {bits} bits",
     "npub": "Identidade",
     "origin": "Origem da chave",
@@ -38,7 +38,7 @@
     "subtitle": "Três ideias, e nenhuma exige mudanças nos relays.",
     "seed": {
       "title": "Chaves irmãs, não descendentes",
-      "body": "Suas chaves pós-quânticas vêm da mesma semente BIP-39 da sua chave Nostr, expandida separadamente. Nenhuma é derivada da outra. É isso que importa: se uma chave pós-quântica fosse derivada da sua chave privada, quem quebrasse a sua chave Nostr bastaria repetir a derivação para obtê-la. Como a derivação a partir da semente é unidirecional, quebrar sua chave Nostr não revela nada sobre ela."
+      "body": "Com uma frase-semente compatível de 24 palavras, seu cliente deriva separadamente a chave Nostr e as chaves pós-quânticas. A chave privada Nostr sozinha não recupera essas chaves derivadas."
     },
     "attestation": {
       "title": "Publicadas em evento próprio",
@@ -51,7 +51,7 @@
   },
   "limits": {
     "title": "O que isto não faz",
-    "body": "Protege permanentemente a confidencialidade das mensagens enviadas a partir de agora, mesmo contra quem as guarde hoje e quebre a criptografia depois. Não impede que um atacante quântico forje eventos em seu nome, porque os eventos continuam assinados com secp256k1. Resolver isso exige migrar as assinaturas, uma mudança separada e muito maior."
+    "body": "A criptografia híbrida busca proteger novas mensagens entre aplicativos compatíveis. Ela não altera mensagens anteriores nem garante sigilo permanente. Os eventos Nostr continuam usando assinaturas secp256k1."
   },
   "problems": {
     "keyLength": "A chave {alg} tem {bytes} bytes; eram esperados {expected}. Esta atestação está malformada.",
@@ -72,15 +72,15 @@
       },
       "notfound": {
         "q": "Por que diz que nenhuma atestação foi encontrada?",
-        "a": "Porque aquela identidade não publicou nenhuma. Não há alternativa nem adivinhação: sem uma chave ML-KEM publicada não há como lhe enviar uma mensagem pós-quântica, e dizer algo mais brando convidaria a um rebaixamento silencioso para a cifragem clássica."
+        "a": "A identidade pode não ter publicado um atestado ou os relays consultados podem não tê-lo retornado. Pergunte ao destinatário onde publicou as chaves."
       },
       "proof": {
-        "q": "O que significa \"posse comprovada\"?",
-        "a": "Uma assinatura secp256k1 prova que alguém publicou aqueles bytes, não que detenha os segredos pós-quânticos correspondentes. Por isso a chave ML-DSA contra-assina uma mensagem que vincula o npub e as duas chaves públicas. ML-KEM não assina, e é também assim que a chave de cifragem ganha uma prova de posse."
+        "q": "O que a assinatura ML-DSA verifica?",
+        "a": "A assinatura vincula a identidade Nostr às duas chaves públicas anunciadas. Ela demonstra controle da chave de assinatura ML-DSA no momento da assinatura. Não testa a descriptografia com a chave ML-KEM."
       },
       "getone": {
         "q": "Como obtenho chaves pós-quânticas?",
-        "a": "Derive-as da frase semente de 24 palavras que você já tem — sem novo backup, e as mesmas palavras continuam restaurando tudo. A extensão Nostr WoT pode publicar a atestação por você, ou o guia mostra como fazer isso offline pela linha de comando."
+        "a": "Um cliente compatível pode derivar essas chaves de uma frase-semente de 24 palavras e publicar as chaves públicas. Mantenha a frase em sigilo. Faça um backup separado das chaves geradas de forma independente."
       },
       "standard": {
         "q": "Isto é um padrão aceito?",
@@ -93,7 +93,7 @@
     "subtitle": "Uma verifica outra pessoa. A outra deixa você ver tudo acontecer.",
     "check": {
       "title": "Verificar um perfil",
-      "body": "Consulte qualquer npub e veja se publicou chaves pós-quânticas, se os comprimentos estão corretos e se a posse está comprovada.",
+      "body": "Busque um atestado público e confira o tamanho das chaves e a assinatura.",
       "action": "Abrir o verificador"
     },
     "chat": {

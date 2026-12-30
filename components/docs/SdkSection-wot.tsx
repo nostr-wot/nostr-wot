@@ -1,3 +1,4 @@
+import { sdkInstallCommand } from "@/lib/sdk-docs.mjs";
 import {getTranslations} from "next-intl/server";
 import {CodeBlock, TerminalBlock} from "@/components/ui";
 export default async function Content(){ const t=await getTranslations("docs.sdk"); return (<section id="wot" className="scroll-mt-24">
@@ -6,7 +7,7 @@ export default async function Content(){ const t=await getTranslations("docs.sdk
         <p>{t("migrationDescription")}</p>
         <h2>{t("localTitle")}</h2>
         <p>{t("localDescription")}</p>
-        <TerminalBlock commands={["npm install @nostr-wot/wot@3.0.0 nostr-wot-sdk@3.0.0 nostr-tools"]} />
+        <TerminalBlock commands={[sdkInstallCommand("wot", { core: true, react: true })]} />
         <CodeBlock language="typescript" code={`import { WotGraph } from "@nostr-wot/wot/graph";
 import { WoT } from "@nostr-wot/wot";
 

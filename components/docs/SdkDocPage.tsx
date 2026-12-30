@@ -3,8 +3,10 @@ import {notFound} from 'next/navigation';
 import {getTranslations} from 'next-intl/server';
 import {Link} from '@/i18n/routing';
 import type {Locale} from '@/i18n/config';
-import {sdkPackages} from '@/lib/sdk-docs.mjs';
-import {generateAlternates, generateOpenGraph, generateTwitter, getFullUrl} from '@/lib/metadata';
+import {sdkInstallCommand, sdkPackages} from '@/lib/sdk-docs.mjs';
+import {getFullUrl} from '@/lib/metadata';
+import {docMetadata} from './metadata';
+import {sdkDocCopy} from './sdkDocCopy';
 import {breadcrumbJsonLd, JsonLd} from '@/lib/jsonld';
 import {TerminalBlock} from '@/components/ui';
 import {DocTopicCards} from './DocTopicCards';
@@ -15,14 +17,15 @@ function lookup(path:string) {
   if(!pkg) notFound();
   return {pkg,topic:pkg.topics.find(t=>t.href===path)};
 }
-export function sdkDocMetadata(path:string) {
-  return async ({params}:Params):Promise<Metadata>=>{
-    const {locale}=await params; const {pkg,topic}=lookup(path); const t=await getTranslations('docs');
-    const title=topic?`${t(topic.title)} | ${pkg.name}`:pkg.name;
-    const description=t(topic?.intro ?? `sdk.roles.${pkg.role}`);
-    return {title,description,alternates:generateAlternates(path,locale as Locale),openGraph:generateOpenGraph({title,description,path,locale:locale as Locale}),twitter:generateTwitter({title,description})};
+export function sdkDocMetadata(path: string) {
+  return async ({ params }: Params): Promise<Metadata> => {
+    const { locale } = await params;
+    const { pkg, topic } = lookup(path);
+    const t = await getTranslations({ locale, namespace: "docs" });
+    return docMetadata(path, locale as Locale, sdkDocCopy(t, pkg, topic));
   };
 }
+
 export async function SdkDocPage({path,params}:Params & {path:string}) {
   const {locale}=await params; const {pkg,topic}=lookup(path); const t=await getTranslations('docs');
   const title=topic?t(topic.title):pkg.name;
@@ -34,7 +37,7 @@ export async function SdkDocPage({path,params}:Params & {path:string}) {
     {topic?<SdkTopicContent id={topic.id}/>:<>
       <p className="lead">{description}</p>
       <h2>{t('packageDocs.install')}</h2>
-      <TerminalBlock commands={[`npm install ${pkg.name}@${pkg.version} nostr-tools`]} />
+      <TerminalBlock commands={[sdkInstallCommand(pkg.slug)]} />
       <p>{t('packageDocs.installNote')}</p>
       <h2>{t('packageDocs.topics')}</h2>
       <DocTopicCards topics={pkg.topics}/>

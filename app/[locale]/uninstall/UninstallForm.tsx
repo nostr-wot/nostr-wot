@@ -42,8 +42,7 @@ export default function UninstallForm() {
           <fieldset disabled={status === 'sending'} className="space-y-7">
             <TextArea name="reason" label={t('reason')} placeholder={t('reasonPlaceholder')} required maxLength={3000} rows={4} />
             <TextArea name="expectations" label={t('expectations')} placeholder={t('expectationsPlaceholder')} maxLength={3000} rows={3} />
-            <Input name="email" type="email" autoComplete="email" label={t('email')} maxLength={254} aria-describedby="email-note" />
-            <p id="email-note" className="-mt-4 text-sm text-gray-500 dark:text-gray-400">{t('emailHint')}</p>
+            <Input name="email" type="email" autoComplete="email" label={t('email')} maxLength={254} hint={t('emailHint')} />
             <div hidden aria-hidden="true"><input name="website" tabIndex={-1} autoComplete="off" /></div>
           </fieldset>
           <p className="text-sm text-gray-500 dark:text-gray-400">{t('privacy')} <Link href="/privacy" className="underline hover:text-primary">{t('privacyLink')}</Link></p>

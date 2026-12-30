@@ -1,21 +1,21 @@
 {
   "meta": {
-    "title": "Recursos",
-    "description": "Nostr WoT: assinador NIP-07, cofre multiconta, assinador remoto NIP-46, carteira Lightning, gestão de perfil e relays e privacidade."
+    "title": "Recursos do Nostr WoT para contas, assinaturas e zaps",
+    "description": "Conheça o cofre criptografado, a assinatura remota NIP-46 e as permissões por site do Nostr WoT. Gerencie seu perfil, relays e carteira Lightning."
   },
   "hero": {
     "badge": "Recursos da Extensão",
-    "title": "Identidade e Carteira,",
-    "titleHighlight": "Em Todo Lugar",
-    "description": "Um provedor completo de identidade Nostr e carteira Lightning. Gerencie várias contas, assine eventos, criptografe mensagens, envie zaps e mantenha seu perfil, relays e lista de silenciamento sincronizados — com permissões granulares por site."
+    "title": "Seu assinador e sua carteira",
+    "titleHighlight": "em uma extensão",
+    "description": "Alterne entre contas, revise solicitações de assinatura e envie zaps. Defina permissões por site e gerencie perfil, relays e lista de silenciados."
   },
   "extensionOverview": {
     "badge": "O Que Você Ganha",
-    "title": "Identidade, carteira e perfil — uma só extensão",
-    "description": "Tudo o que você precisa para o Nostr em uma única instalação. Sem malabarismos com várias extensões.",
+    "title": "Seu assinador e sua carteira em uma extensão",
+    "description": "Escolha os recursos que deseja usar. Você pode entrar sem conectar uma carteira.",
     "signer": {
       "title": "Assinador NIP-07",
-      "description": "Assine eventos e criptografe mensagens (NIP-04 e NIP-44) em qualquer cliente Nostr"
+      "description": "Apps compatíveis usam window.nostr para solicitar assinaturas e criptografar mensagens com NIP-44 ou o formato anterior NIP-04."
     },
     "vault": {
       "title": "Cofre Criptografado",
@@ -27,7 +27,7 @@
     },
     "wallet": {
       "title": "Carteira Lightning",
-      "description": "Carteira integrada para zaps com NWC, LNbits ou configuração rápida em um clique"
+      "description": "Conecte uma carteira via NWC ou LNbits ou crie uma carteira com custódia na configuração rápida."
     },
     "badges": {
       "title": "Perfil e Relays",
@@ -48,9 +48,9 @@
   },
   "universalApi": {
     "badge": "API do Assinador NIP-07",
-    "title": "Um assinador, disponível em todos os sites Nostr",
-    "description": "Depois de instalada, qualquer app Nostr pode chamar window.nostr para obter sua chave pública, assinar eventos e criptografar mensagens — sem nunca tocar na sua chave privada. As consultas de Web of Trust ficam no SDK e no Oracle nostr-wot, não na extensão.",
-    "compatibleApps": "+ qualquer app NIP-07"
+    "title": "Um assinador para sites compatíveis",
+    "description": "Os apps usam window.nostr para solicitar assinaturas sem receber sua chave privada. A API experimental de Web of Trust é separada e vem desativada.",
+    "compatibleApps": "Outros apps NIP-07"
   },
   "chooseSource": {
     "badge": "Configure Sua Conta",
@@ -58,22 +58,22 @@
     "description": "Escolha o que se encaixa nas suas necessidades",
     "remote": {
       "title": "Criar Novas Chaves",
-      "description": "Gere um novo par de chaves em segundos. Derivado por HD e criptografado no cofre desde o início.",
+      "description": "Crie uma conta com uma chave de acesso compatível ou uma frase de recuperação de 24 palavras.",
       "features": {
         "instant": "Integração instantânea",
         "noStorage": "Chaves derivadas por HD (BIP-32)",
         "default": "Criptografadas em repouso",
-        "selfHosted": "Faça backup da sua seed quando quiser"
+        "selfHosted": "Configure a recuperação ao começar"
       },
       "bestFor": "Novos usuários começando do zero no Nostr"
     },
     "local": {
-      "title": "Importar nsec",
+      "title": "Importe uma chave ou frase",
       "description": "Já tem chaves? Cole seu nsec ou seed e a extensão assume a assinatura localmente.",
       "features": {
-        "privacy": "As chaves nunca saem do seu dispositivo",
+        "privacy": "Armazenamento local criptografado",
         "relays": "Traga sua identidade existente",
-        "offline": "Assina totalmente offline",
+        "offline": "Assine neste dispositivo",
         "export": "Exporte/reimporte quando quiser"
       },
       "bestFor": "Usuários existentes do Nostr migrando"
@@ -83,8 +83,8 @@
       "description": "Mantenha as chaves em um bunker ou assinador remoto. A extensão encaminha as solicitações de assinatura sem guardar a chave.",
       "features": {
         "fast": "As chaves ficam no bunker",
-        "privacy": "Nada sensível armazenado localmente",
-        "coverage": "Funciona com qualquer assinador NIP-46",
+        "privacy": "Revise as solicitações no assinador",
+        "coverage": "Vincule um assinador compatível com NIP-46",
         "fallback": "Adicione também contas somente leitura"
       },
       "recommended": "Avançado"
@@ -160,8 +160,7 @@
     "title": "Suas chaves. Criptografadas. Locais.",
     "example": {
       "title": "Exemplo:",
-      "description": "Suas chaves privadas são seladas com AES-256-GCM e uma chave derivada da sua senha via PBKDF2 (210.000 iterações).",
-      "note": "Nada sai do seu navegador."
+      "description": "Em cofres com senha, o PBKDF2 deriva uma chave da senha e de um salt. O cofre usa AES-256-GCM para criptografar as chaves locais."
     }
   },
   "settings": {
@@ -220,49 +219,46 @@
   },
   "wallet": {
     "badge": "Carteira Lightning",
-    "title": "Zaps integrados. Sem apps extras.",
-    "description": "Envie sats, receba zaps e gerencie seu saldo sem sair da extensão. Três formas de conectar:",
+    "title": "Conecte uma carteira para enviar zaps",
+    "description": "Envie sats, crie faturas e consulte a atividade na extensão. As ações disponíveis dependem da carteira e das permissões.",
     "quickSetup": {
-      "title": "Configuração Rápida",
-      "description": "Tenha uma carteira em um clique — sem configuração manual. Ideal para começar a usar zaps rapidamente."
+      "title": "Configuração Rápida"
     },
     "nwc": {
-      "title": "Nostr Wallet Connect",
-      "description": "Cole seu URI NWC para conectar qualquer carteira Lightning externa que você já use."
+      "title": "Nostr Wallet Connect"
     },
     "lnbits": {
-      "title": "LNbits",
-      "description": "Conecte sua instância LNbits com uma chave de admin para acesso direto à API."
+      "title": "LNbits"
     },
     "webln": {
-      "title": "Provedor WebLN",
-      "description": "A extensão injeta window.webln para que apps Nostr possam solicitar pagamentos automaticamente — com sua permissão."
+      "title": "Provedor WebLN"
     },
     "autoApprove": {
       "title": "Aprovar automaticamente pagamentos pequenos",
-      "description": "Defina um limite em sats. Pagamentos abaixo dele são aprovados automaticamente — sem pop-up a cada zap."
+      "description": "Um único limite em sats vale para cada pagamento automático e para o total de todos os sites nas últimas 24 horas. Use zero para revisar cada pagamento."
     }
   },
   "privacy": {
     "badge": "Privacidade",
     "title": "Seus dados, suas regras",
     "remote": {
-      "title": "Custódia Local",
-      "description": "As chaves privadas são criptografadas e nunca enviadas para lugar nenhum",
+      "title": "Assinatura neste dispositivo",
+      "description": "O cofre criptografa as chaves locais. Você decide como os apps podem usá-las.",
       "features": {
-        "noContent": "Nenhuma chave sai do cofre",
-        "onlyPubkey": "Apenas as assinaturas são compartilhadas"
+        "signing": "Assine sem compartilhar sua chave privada",
+        "publicKey": "Escolha quais sites podem ver sua chave pública",
+        "access": "Revise ou revogue as permissões salvas"
       }
     },
     "local": {
-      "title": "Sem Rastreamento",
-      "description": "A extensão não reporta a ninguém",
+      "title": "Conexões de rede",
+      "description": "Algumas ações enviam dados a outros serviços. Veja alguns exemplos de conexões da extensão.",
       "features": {
-        "noExternal": "Sem requisições externas",
-        "noTracking": "Sem rastreamento",
-        "noAnalytics": "Sem analytics",
-        "export": "Exporte seus dados quando quiser"
-      }
+        "relays": "Relays para ler e publicar eventos",
+        "payments": "Provedores de carteiras para pagamentos",
+        "remoteSigner": "Assinadores remotos para contas vinculadas"
+      },
+      "badge": "Dados compartilhados"
     }
   },
   "getStarted": {
@@ -279,7 +275,7 @@
       },
       "mode": {
         "title": "Proteja seu cofre",
-        "description": "Defina uma senha e um temporizador de bloqueio automático"
+        "description": "Escolha como desbloquear o cofre e defina o tempo de bloqueio automático."
       },
       "scoring": {
         "title": "Defina as permissões dos sites",
@@ -287,7 +283,7 @@
       },
       "browse": {
         "title": "Navegue no Nostr",
-        "description": "Sua identidade e carteira acompanham você em todo lugar"
+        "description": "Escolha a extensão do navegador ao entrar. Confira o site e a conta selecionada."
       }
     }
   },
@@ -297,15 +293,12 @@
     "viewDocs": "Ver a documentação completa da API"
   },
   "pricing": {
-    "title": "Grátis. Para sempre. Código aberto.",
-    "description": "Faça um fork da extensão, use o SDK ou hospede o Oracle você mesmo — faça o que quiser."
+    "title": "Gratuita e de código aberto",
+    "description": "Explore o código da extensão, crie apps com o SDK ou hospede seu próprio Oracle."
   },
   "pageDetails": {
     "installDescription": "Adicione ao Chrome, Brave, Edge, Opera ou Firefox",
-    "vaultDescription": "Defina uma palavra-passe e um temporizador de bloqueio automático para as suas chaves encriptadas",
-    "approveRequest": "Aprova cada pedido",
-    "noTrackingAnalytics": "Sem rastreamento nem análises",
-    "offline": "Funciona totalmente offline",
-    "maximumPrivacy": "Privacidade máxima"
+    "vaultDescription": "Escolha como desbloquear o cofre e defina o tempo de bloqueio automático.",
+    "noTrackingAnalytics": "Sem rastreamento nem análises"
   }
 }

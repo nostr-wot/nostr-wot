@@ -1,12 +1,12 @@
 {
   "meta": {
-    "title": "Chat post-quantique",
-    "description": "Envoyez de vrais messages Nostr chiffrés post-quantiques entre deux identités et inspectez chaque événement qui circule."
+    "title": "Essayer le chat post-quantique expérimental de Nostr",
+    "description": "Envoyez des messages chiffrés entre deux profils de test via des relais Nostr publics. Examinez ce que conserve le relais et ce que lit le destinataire."
   },
   "badge": "Démo en direct",
   "title": "Chat post-quantique",
   "subtitle": "Deux identités, générées dans votre navigateur, échangeant de vrais messages chiffrés post-quantiques via des relais Nostr publics.",
-  "liveNotice": "Ce sont de vrais événements publiés sur des relais publics. Ils sont chiffrés et utilisent des clés jetables, mais ne sont pas simulés.",
+  "liveNotice": "La démo publie des attestations de clés et des messages chiffrés sur des relais publics. Alice et Bob utilisent des clés de test conservées dans ce navigateur. Si vous connectez une extension, vous utiliserez votre propre identité. Évitez de partager des données sensibles.",
   "generating": "Génération de deux identités et dérivation de leurs clés post-quantiques...",
   "alice": "Alice",
   "bob": "Bob",
@@ -61,9 +61,9 @@
   "status": {
     "publishing": "Publication de l'attestation de chaque identité, pour que les autres trouvent sa clé ML-KEM…",
     "resolving": "Relecture des clés depuis les relais — rien n'est envoyé avant de les y trouver.",
-    "failed": "Les attestations n'ont été trouvées sur aucun relais : il n'y a rien vers quoi chiffrer. La page s'arrête ici plutôt que de revenir au chiffrement classique.",
+    "failed": "Impossible de publier ou de récupérer les deux attestations. Vérifiez votre connexion et réessayez.",
     "notPublished": "Pas encore publié.",
-    "startExplainer": "Rien n'a encore été publié. Démarrer publie une attestation kind:10203 par identité sur les relais ci-dessous : c'est le seul moyen que quelqu'un apprenne sa clé ML-KEM, et le seul d'envoyer sans que la page triche en lisant les clés dans sa propre mémoire.",
+    "startExplainer": "Publiez une attestation de type 10203 pour chaque identité de test. Le chat récupère les clés publiques auprès des relais avant d’activer les messages.",
     "start": "Publier les attestations et démarrer",
     "retry": "Réessayer",
     "startTitle": "Étape 1 — enregistrer ces identités",
@@ -116,7 +116,7 @@
       },
       "protects": {
         "q": "Que protège cela réellement ?",
-        "a": "La confidentialité des messages envoyés à partir de maintenant, définitivement — y compris contre quelqu’un qui les archive aujourd’hui pour les déchiffrer plus tard. Cela n’empêche pas un attaquant disposant d’un ordinateur quantique de signer des événements à votre place, car les événements restent signés avec secp256k1."
+        "a": "Le chiffrement hybride vise à protéger les nouveaux messages entre applications compatibles. Il ne modifie pas les anciens messages et ne garantit pas une confidentialité permanente. Les événements Nostr utilisent toujours des signatures secp256k1."
       },
       "relays": {
         "q": "Les relais doivent-ils changer ?",

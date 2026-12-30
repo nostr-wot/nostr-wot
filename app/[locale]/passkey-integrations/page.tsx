@@ -12,8 +12,8 @@ type Props = { params: Promise<{ locale: string }> };
 async function pageMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'passkeyIntegrations' });
-  const title = t('title');
-  const description = t('description');
+  const title = t('metaTitle');
+  const description = t('metaDescription');
   return {
     title, description,
     alternates: generateAlternates('/passkey-integrations', locale as Locale),
@@ -26,7 +26,7 @@ export const generateMetadata = withMetadataPolicy(pageMetadata);
 export default async function PasskeyIntegrationsPage() {
   const t = await getTranslations('passkeyIntegrations');
   return (
-    <>
+    <main>
       <Section background="gradient" padding="lg">
         <div className="max-w-3xl">
           <p className="text-primary font-semibold text-sm uppercase tracking-wider mb-5">{t('badge')}</p>
@@ -76,9 +76,9 @@ export default async function PasskeyIntegrationsPage() {
         <div className="max-w-3xl space-y-8">
           <div><h2 className="text-2xl font-bold mb-3">{t('limitsTitle')}</h2><p className="text-gray-600 dark:text-gray-400 leading-relaxed">{t('limitsBody')}</p></div>
           <div><h2 className="text-2xl font-bold mb-3">{t('privacyTitle')}</h2><p className="text-gray-600 dark:text-gray-400 leading-relaxed mb-4">{t('privacyBody')}</p><ExternalLinkButton href={PASSKEY_INTEGRATION_LINKS.security} variant="outline">{t('security')}</ExternalLinkButton></div>
-          <LinkButton href="/docs" variant="ghost">{t('docs')}</LinkButton>
+          <LinkButton href="/docs" variant="ghost">{t('siteDocs')}</LinkButton>
         </div>
       </Section>
-    </>
+    </main>
   );
 }

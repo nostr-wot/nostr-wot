@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { resolveContentLink } from "@/lib/content-links";
 import { getTranslations } from "next-intl/server";
 import { ScrollReveal, LinkButton, ExternalLinkButton, Section, CodeBlock } from "@/components/ui";
-import { generateAlternates, generateOpenGraph, generateTwitter } from "@/lib/metadata";
+import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl } from "@/lib/metadata";
 import { type Locale } from "@/i18n/config";
 
 type Props = {
@@ -93,7 +93,8 @@ export default async function WidgetsPage({ params }: Props) {
     "codeRepository": REPO_URL,
     "programmingLanguage": "TypeScript",
     "license": "https://spdx.org/licenses/GPL-3.0-only.html",
-    "url": `${SITE_URL}/widgets`,
+    "url": getFullUrl("/widgets", locale as Locale),
+    "inLanguage": locale,
   };
 
   return (
@@ -138,7 +139,8 @@ export default async function WidgetsPage({ params }: Props) {
                     <div className="rounded-lg bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 p-4 flex items-center justify-center min-h-[120px]">
                       {/* Live preview — server proxies /widgets/* to the widgets service */}
                       <a
-                        href={`${SITE_URL}/profile/${DEMO_NPUB}`}
+                        className="min-w-0"
+                        href={getFullUrl(`/profile/${DEMO_NPUB}`, locale as Locale)}
                         target="_blank"
                         rel="noopener noreferrer"
                       >

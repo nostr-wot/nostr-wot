@@ -61,8 +61,7 @@ export const markdownComponents = {
     return <code {...props} />;
   },
   pre: (props: React.HTMLAttributes<HTMLPreElement> & { children?: React.ReactNode }) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const codeElement = props.children as any;
+    const codeElement = props.children as React.ReactElement<{ children?: string; className?: string }>;
     const code = codeElement?.props?.children || '';
     const className = codeElement?.props?.className || '';
     const language = className.replace('language-', '') || 'text';

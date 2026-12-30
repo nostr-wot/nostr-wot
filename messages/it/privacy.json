@@ -1,11 +1,11 @@
 {
   "meta": {
-    "title": "Informativa sulla Privacy",
-    "description": "Come Nostr WoT tratta i tuoi dati sul sito web, nell'estensione per il browser, nell'app Nostr WoT per iOS / Android e nel suo portafoglio Lightning ospitato, e nell'API Oracle."
+    "title": "Come Nostr WoT gestisce i dati e protegge le chiavi",
+    "description": "Leggi l’informativa privacy di Nostr WoT per sito, estensione, app mobili, wallet Lightning ospitato e Oracle. Scopri quali dati restano sul dispositivo."
   },
   "hero": {
     "title": "Informativa sulla Privacy",
-    "lastUpdated": "Ultimo aggiornamento: novembre 2026"
+    "lastUpdated": "Ultimo aggiornamento a dicembre 2026"
   },
   "intro": {
     "description": "Questa Informativa sulla Privacy descrive come Nostr Web of Trust (\"noi\" o \"nostro\") raccoglie, utilizza e protegge le tue informazioni quando utilizzi il nostro sito web (nostrwot.com), la nostra estensione per il browser (Estensione WoT) e l'app Nostr WoT per iOS / Android.",
@@ -30,12 +30,14 @@
       "description": "Quando visiti il nostro sito web, potremmo raccogliere:",
       "analytics": {
         "title": "Dati Analitici:",
-        "description": "Utilizziamo Google Analytics per capire come i visitatori usano il nostro sito. Questo include informazioni anonimizzate come le pagine visitate, il tempo trascorso sul sito, il tipo di browser, il tipo di dispositivo e la posizione geografica approssimativa (a livello di paese)."
+        "description": "Usiamo Ahrefs Web Analytics e, quando è attivo, Google Analytics per capire quali pagine vengono visitate e come viene usato il sito."
       },
       "contactForm": {
         "title": "Dati del Modulo di Contatto:",
         "description": "Se invii il nostro modulo di contatto, raccogliamo il tuo nome, indirizzo email, organizzazione (se fornita) e il contenuto del messaggio."
-      }
+      },
+      "newsletter": "Se ti iscrivi, salviamo il tuo indirizzo email e la lingua che preferisci per inviarti la newsletter.",
+      "forms": "Le richieste per TestFlight includono il tuo indirizzo email. Se invii un commento dopo la disinstallazione, riceviamo le risposte e l’eventuale indirizzo email che ci fornisci."
     },
     "howWeUse": {
       "title": "Come Utilizziamo i Dati del Sito Web",
@@ -53,12 +55,12 @@
   },
   "extension": {
     "title": "Privacy dell'Estensione per il Browser",
-    "intro": "L'Estensione WoT è progettata con la privacy come principio fondamentale. Ecco cosa devi sapere:",
+    "intro": "L’estensione conserva le chiavi di firma locali in un vault cifrato nel browser. Se colleghi un firmatario remoto, la chiave resta presso quel firmatario. In base alle opzioni di recupero, puoi anche salvare una copia cifrata presso il fornitore della passkey, in un file o sui relay.",
     "dataStorage": {
       "title": "Archiviazione dei Dati",
       "pubkey": {
         "title": "La tua Pubkey:",
-        "description": "Archiviata localmente nel tuo browser per identificare la tua posizione nel grafo sociale. Mai inviata ai nostri server."
+        "description": "La chiave pubblica identifica il tuo account. I siti collegati possono richiederla e l’Oracle scelto la riceve nelle interrogazioni remote."
       },
       "configuration": {
         "title": "Configurazione:",
@@ -66,26 +68,26 @@
       },
       "localGraph": {
         "title": "Indice del Grafo Locale:",
-        "description": "In modalità Locale o Ibrida, le relazioni di follow sono archiviate nell'IndexedDB del tuo browser. Questi dati non lasciano mai il tuo dispositivo."
+        "description": "Le modalità locale e ibrida salvano le relazioni tra profili nel browser. I siti autorizzati possono interrogare il grafo."
       }
     },
     "operatingModes": {
       "title": "Modalità Operative",
-      "description": "L'estensione offre tre modalità operative con diverse implicazioni per la privacy:",
+      "description": "Web of Trust è facoltativo. Quando lo attivi, puoi scegliere come l’estensione risponde alle richieste sul grafo.",
       "local": {
         "title": "Modalità Locale (Più Privata)",
         "items": {
           "processedLocally": "Tutte le query vengono elaborate localmente nel tuo browser",
           "fetchedDirectly": "I dati dei follow vengono recuperati direttamente dai relay Nostr",
-          "noDataSent": "Nessun dato viene inviato al WoT Oracle o ai nostri server",
-          "completelyPrivate": "Le tue query rimangono completamente private"
+          "noDataSent": "Le ricerche sul grafo locale non contattano un Oracle.",
+          "completelyPrivate": "Durante la sincronizzazione i relay possono vedere quali liste di contatti richiedi."
         }
       },
       "remote": {
         "title": "Modalità Remota",
         "items": {
           "sentToOracle": "Le query vengono inviate all'API WoT Oracle per calcolare la distanza sociale",
-          "oracleSees": "L'Oracle vede quali pubkey stai interrogando (ma non la tua identità a meno che tu non la riveli)",
+          "oracleSees": "L’Oracle riceve la chiave pubblica attiva e le chiavi pubbliche che cerchi.",
           "fasterResults": "Fornisce risultati più veloci con meno archiviazione locale",
           "selfHost": "Considera l'utilizzo di un Oracle self-hosted per maggiore privacy"
         }
@@ -104,8 +106,8 @@
       "items": {
         "browsingHistory": "Non raccogliamo né trasmettiamo la tua cronologia di navigazione",
         "ads": "Non iniettiamo pubblicità o script di tracciamento",
-        "sellData": "Non vendiamo né condividiamo i tuoi dati con terze parti",
-        "privateKeys": "Non archiviamo le tue chiavi private (non abbiamo mai accesso ad esse)",
+        "sellData": "Non vendiamo i tuoi dati.",
+        "privateKeys": "La firma di una richiesta non consegna la chiave privata al sito che la invia.",
         "telemetry": "Non eseguiamo analisi o telemetria nell'estensione"
       }
     },
@@ -213,20 +215,21 @@
     },
     "recaptcha": {
       "title": "Google reCAPTCHA",
-      "description": "Il nostro modulo di contatto utilizza Google reCAPTCHA v3 per prevenire lo spam. Questo servizio può raccogliere informazioni su hardware e software. Consulta la",
+      "description": "Quando è attivo, Google reCAPTCHA v3 verifica se i messaggi di contatto e le richieste per TestFlight sono spam. Può raccogliere dati sul dispositivo e sul software. Consulta la",
       "privacyPolicy": "Informativa sulla Privacy",
       "and": "e i",
       "termsOfService": "Termini di Servizio"
     },
     "resend": {
       "title": "Resend",
-      "description": "Utilizziamo Resend per elaborare le sottomissioni del modulo di contatto. Le tue informazioni di contatto vengono trasmesse a Resend per l'invio delle email. Consulta la",
+      "description": "Resend recapita newsletter, messaggi di contatto, richieste per TestFlight e commenti sulla disinstallazione. Elabora gli indirizzi email e i contenuti necessari per l’invio. Consulta la",
       "privacyPolicy": "Informativa sulla Privacy"
     },
     "nostrRelays": {
       "title": "Relay Nostr",
-      "description": "In modalità Locale, l'estensione si connette direttamente ai relay Nostr per recuperare le liste dei follow. Questi sono relay Nostr pubblici; le loro pratiche di gestione dei dati variano. L'estensione recupera solo eventi pubblici Kind 3 (liste di follow)."
-    }
+      "description": "L’estensione contatta i relay per liste di contatti, profili e archivi di eventi. I gestori possono vedere le richieste e applicano le proprie politiche sui dati."
+    },
+    "ahrefs": "Ahrefs Web Analytics misura le visite senza cookie di analisi."
   },
   "dataRetention": {
     "title": "Conservazione dei Dati",

@@ -1,8 +1,9 @@
+import { ExtensionBuildInstructions } from "@/components/features/ExtensionBuildInstructions";
 import { serializeJsonLd } from '@/lib/serialize-jsonld';
 import { withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { ScrollReveal, LinkButton, Section, SectionHeader, FeatureCard, CodeBlock, TerminalBlock, WotGraphIllustration } from "@/components/ui";
+import { PageHero, ScrollReveal, LinkButton, Section, SectionHeader, FeatureCard, CodeBlock, TerminalBlock, WotGraphIllustration } from "@/components/ui";
 import {
   ShieldIcon,
   BellIcon,
@@ -14,7 +15,7 @@ import {
   CodeBracketsIcon,
 } from "@/components/icons";
 import { ReactNode } from "react";
-import { generateAlternates, generateOpenGraph, generateTwitter } from "@/lib/metadata";
+import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl } from "@/lib/metadata";
 import { type Locale } from "@/i18n/config";
 
 type Props = {
@@ -77,7 +78,8 @@ const ARCHITECTURE_OPTIONS = [
   },
 ];
 
-export default async function AboutPage() {
+export default async function AboutPage({ params }: Props) {
+  const { locale } = await params;
   const t = await getTranslations("about");
 
   // JSON-LD structured data
@@ -86,7 +88,8 @@ export default async function AboutPage() {
     "@type": "AboutPage",
     "name": t("meta.title"),
     "description": t("meta.description"),
-    "url": "https://nostrwot.com/about",
+    "url": getFullUrl("/about", locale as Locale),
+    "inLanguage": locale,
     "mainEntity": {
       "@type": "Organization",
       "name": "Nostr Web of Trust",
@@ -101,25 +104,16 @@ export default async function AboutPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <main>
-      {/* Hero Section */}
-      <section className="bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-950 py-20">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <ScrollReveal animation="fade-down">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6 text-gray-900 dark:text-white">{t("hero.title")}</h1>
-          </ScrollReveal>
-          <ScrollReveal animation="fade-up" delay={100}>
-            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">{t("hero.subtitle")}</p>
-          </ScrollReveal>
-          <ScrollReveal animation="fade-up" delay={200}>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-4">
-              {t("hero.founder")}{" "}
-              <a href="https://leonacosta.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary-dark underline">
-                Leon Acosta
-              </a>
-            </p>
-          </ScrollReveal>
-        </div>
-      </section>
+      <PageHero title={t("hero.title")} subtitle={t("hero.subtitle")}>
+        <ScrollReveal animation="fade-up" delay={200}>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-4">
+            {t("hero.founder")}{" "}
+            <a href="https://leonacosta.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary-dark underline">
+              Leon Acosta
+            </a>
+          </p>
+        </ScrollReveal>
+      </PageHero>
 
       <Section padding="md">
         <SectionHeader title={t("product.title")} description={t("product.subtitle")} />
@@ -262,25 +256,25 @@ export default async function AboutPage() {
           <ScrollReveal animation="fade-right" delay={100}>
             <CodeBlock
               language="typescript"
-              code={`// Check if someone is in your web of trust
+              code={`${t("codeExamples.jsComment")}
 import { WoT } from "@nostr-wot/wot";
 
-const wot = new WoT({ rootPubkey: myPubkey, maxHops: 2 });
-const result = await wot.getDistance(pubkey);
+const wot = new WoT({ myPubkey, maxHops: 2 });
+const hops = await wot.getDistance(targetPubkey);
 
-if (result && result.hops <= 2) {
-  console.log("Social distance: " + result.hops + " hops away");
+if (hops !== null) {
+  console.log({ hops });
 }`}
             />
           </ScrollReveal>
           <ScrollReveal animation="fade-left" delay={200}>
             <TerminalBlock
+              className="[overflow-wrap:anywhere]"
               commands={[
-                "# Query social distance between two users",
+                t("codeExamples.curlComment"),
                 'curl "https://wot-oracle.mappingbitcoin.com/distance?from=PUBKEY1&to=PUBKEY2"',
-                "",
-                "# Response",
-                '{ "distance": 2, "paths": 5, "mutual": false }',
+                t("codeExamples.responseComment"),
+                '# { "from": "PUBKEY1", "to": "PUBKEY2", "hops": 2, "path_count": 5, "mutual_follow": false }',
               ]}
             />
           </ScrollReveal>
@@ -290,27 +284,12 @@ if (result && result.hops <= 2) {
       {/* Playground Section */}
       <Section padding="md" className="overflow-hidden">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          <ScrollReveal animation="fade-right" className="order-2 lg:order-1">
+          <ScrollReveal animation="fade-right" className="min-w-0 order-2 lg:order-1">
             <div className="relative">
               <div className="absolute inset-0 bg-gradient-to-br from-orange-500/20 to-amber-500/20 rounded-3xl blur-3xl" />
-              <div className="relative bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-900/40 dark:to-amber-900/40 rounded-3xl p-8 border border-orange-200 dark:border-orange-800">
-                <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="w-3 h-3 rounded-full bg-red-500" />
-                    <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                    <div className="w-3 h-3 rounded-full bg-green-500" />
-                  </div>
-                  <div className="space-y-3 text-sm font-mono">
-                    <p className="text-gray-500 dark:text-gray-400"># {t("playground.notice.steps.step1")}</p>
-                    <p className="text-gray-900 dark:text-white">git clone https://github.com/nostr-wot/nostr-wot-extension.git</p>
-                    <p className="text-gray-500 dark:text-gray-400 mt-4"># {t("playground.notice.steps.step2")}</p>
-                    <p className="text-gray-500 dark:text-gray-400"># {t("playground.notice.steps.step3")}</p>
-                    <p className="text-gray-500 dark:text-gray-400"># {t("playground.notice.steps.step4")}</p>
-                    <p className="text-gray-500 dark:text-gray-400"># {t("playground.notice.steps.step5")}</p>
-                  </div>
-                </div>
-                <p className="text-xs text-orange-600 dark:text-orange-400 mt-4 text-center font-medium">{t("playground.notice.alternativeTitle")}</p>
-                <p className="text-sm text-orange-700 dark:text-orange-300 mt-2 text-center">{t("playground.notice.note")}</p>
+              <div className="relative bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-900/40 dark:to-amber-900/40 rounded-3xl p-4 sm:p-8 border border-orange-200 dark:border-orange-800">
+                <h3 className="mb-4 text-lg font-semibold">{t("playground.notice.alternativeTitle")}</h3>
+                <ExtensionBuildInstructions />
               </div>
             </div>
           </ScrollReveal>

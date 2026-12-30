@@ -1,5 +1,7 @@
 import { getTranslations } from "next-intl/server";
-import { TerminalBlock, InlineCode } from "@/components/ui";
+import { TerminalBlock, Card } from "@/components/ui";
+
+import { ConfigurationTable } from "./ApiReference";
 
 const CONFIG_ROWS = [
   { variable: "RELAYS", default: "wss://relay.damus.io,wss://nos.lol,wss://relay.primal.net/,wss://relay.mostr.pub/", key: "relays" },
@@ -13,22 +15,22 @@ const CONFIG_ROWS = [
 const SELF_HOSTING_BLOCKS = [
   {
     key: "docker",
-    code: `docker pull ghcr.io/nostr-wot/nostr-wot-oracle:0.3.0
+    code: `docker pull ghcr.io/nostr-wot/nostr-wot-oracle:0.3.1
 
 docker run -d --name nostr-wot-oracle \\
   -p 127.0.0.1:8080:8080 \\
   -v wot-data:/app/data \\
-  ghcr.io/nostr-wot/nostr-wot-oracle:0.3.0`,
+  ghcr.io/nostr-wot/nostr-wot-oracle:0.3.1`,
   },
   {
     key: "dockerCompose",
-    code: `git clone --branch v0.3.0 --depth 1 https://github.com/nostr-wot/nostr-wot-oracle.git
+    code: `git clone --branch v0.3.1 --depth 1 https://github.com/nostr-wot/nostr-wot-oracle.git
 cd nostr-wot-oracle
-docker compose up -d`,
+sed 's/nostr-wot-oracle:0.3.0/nostr-wot-oracle:0.3.1/' docker-compose.yml | docker compose -f - up -d`,
   },
   {
     key: "fromSource",
-    code: `git clone --branch v0.3.0 --depth 1 https://github.com/nostr-wot/nostr-wot-oracle.git
+    code: `git clone --branch v0.3.1 --depth 1 https://github.com/nostr-wot/nostr-wot-oracle.git
 cd nostr-wot-oracle
 rustup toolchain install 1.93.0
 cargo +1.93.0 build --locked --release
@@ -45,10 +47,10 @@ export async function OracleHosting() {
         <h2>{t("selfHosting.title")}</h2><p>{t("selfHosting.subtitle")}</p>
         <div className="space-y-6">
           {SELF_HOSTING_BLOCKS.map((block) => (
-            <div key={block.key} className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+            <Card key={block.key}>
               <h3 className="text-lg font-semibold mb-4">{t(`selfHosting.${block.key}`)}</h3>
               <TerminalBlock commands={block.code.split("\n")} />
-            </div>
+            </Card>
           ))}
         </div>
       </section>
@@ -56,29 +58,10 @@ export async function OracleHosting() {
       {/* Configuration */}
       <section id="configuration" className="scroll-mt-24">
         <h2>{t("configuration.title")}</h2><p>{t("configuration.subtitle")}</p>
-        <div className="overflow-x-auto">
-          <table className="w-full bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-            <thead>
-              <tr className="border-b border-gray-200 dark:border-gray-700">
-                <th className="text-left p-4 font-semibold">{t("configuration.table.variable")}</th>
-                <th className="text-left p-4 font-semibold">{t("configuration.table.default")}</th>
-                <th className="text-left p-4 font-semibold">{t("configuration.table.description")}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-              {CONFIG_ROWS.map((row) => (
-                <tr key={row.variable}>
-                  <td className="p-4">
-                    <InlineCode>{row.variable}</InlineCode>
-                  </td>
-                  <td className="p-4 text-gray-600 dark:text-gray-400 break-all">{row.default}</td>
-                  <td className="p-4 text-gray-600 dark:text-gray-400">{t(`configuration.${row.key}.description`)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ConfigurationTable rows={CONFIG_ROWS.map(row => ({
+          ...row,
+          description: t(`configuration.${row.key}.description`),
+        }))} />
       </section>
-
   </>;
 }

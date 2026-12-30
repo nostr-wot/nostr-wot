@@ -50,13 +50,13 @@ export function ExternalLink({ url, children, locale, className }: { url: string
 // `unknown` is the one status whose label does not explain itself, so the chip
 // carries the explanation as a tooltip rather than a sentence of prose on the
 // page or a second icon button beside it.
-export function StatusBadge({ status, locale }: { status: ProjectStatus; locale: string }) {
+export function StatusBadge({ status, locale, align }: { status: ProjectStatus; locale: string; align?: "end" | "center" }) {
   const t = ecosystemCopy(locale);
   const badge = <span className={`rounded-full px-3 py-1 font-semibold first-letter:uppercase ${statusStyles[status]}`}>{t.statuses[status]}</span>;
-  return status === 'unknown' ? <Tooltip label={t.unknownMeaning}>{badge}</Tooltip> : badge;
+  return status === 'unknown' ? <Tooltip label={t.unknownMeaning} align={align}>{badge}</Tooltip> : badge;
 }
 
-// A plain <img>, not next/image: 13 of the 37 marks are SVG, and next/image
+// A plain <img>, not next/image: several marks are SVG, and next/image
 // needs `dangerouslyAllowSVG` to pass those through, which would loosen image
 // handling across the whole site for files taken from third parties. An <img>
 // never executes script inside an SVG, so this is the safer of the two, and
@@ -127,7 +127,7 @@ export function ExternalIconLink({ url, label, locale }: { url: string; label: s
   return (
     // The link already carries `label` as its accessible name, so the tooltip
     // only paints the bubble rather than repeating the text to a screen reader.
-    <Tooltip label={label} trigger="child" announce={false}>
+    <Tooltip label={label} trigger="child" announce={false} align="start">
       <ExternalLink
         locale={locale}
         url={url}

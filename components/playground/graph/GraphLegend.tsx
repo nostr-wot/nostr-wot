@@ -8,7 +8,7 @@ export default function GraphLegend() {
   const t = useTranslations("playground");
   const { state } = useGraph();
   const items = state.settings.colorMode === "distance"
-    ? [1, 2, 3, 4].map(count => ({ label: t("graph.legendHops", { count }), color: getTrustColorHex(calculateTrustScore(count, 1)) }))
+    ? [1, 2, 3, 4].map(count => ({ label: t("sync.hops", { count }), color: getTrustColorHex(calculateTrustScore(count, 1)) }))
     : [{ label: t("graph.legendHigh"), color: getTrustColorHex(0.85) },
        { label: t("graph.legendMedium"), color: getTrustColorHex(0.5) },
        { label: t("graph.legendLow"), color: getTrustColorHex(0.15) }];

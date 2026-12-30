@@ -48,119 +48,30 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Product */}
-          <div>
-            <h2 className="font-semibold text-gray-900 dark:text-white mb-4">{t("footer.product")}</h2>
-            <ul className="space-y-3">
-              <li>
-                <Link href="/download" className="text-gray-600 dark:text-gray-400 text-sm hover:text-primary transition-colors">
-                  {u("extension")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/oracle" className="text-gray-600 dark:text-gray-400 text-sm hover:text-primary transition-colors">
-                  WoT Oracle
-                </Link>
-              </li>
-              <li>
-                <Link href="/features" className="text-gray-600 dark:text-gray-400 text-sm hover:text-primary transition-colors">
-                  {t("nav.features")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/projects" className="text-gray-600 dark:text-gray-400 text-sm hover:text-primary transition-colors">
-                  {t("nav.projects")}
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Resources */}
-          <div>
-            <h2 className="font-semibold text-gray-900 dark:text-white mb-4">{t("footer.resources")}</h2>
-            <ul className="space-y-3">
-              <li>
-                <Link href="/newsletters" className="text-gray-600 dark:text-gray-400 text-sm hover:text-primary transition-colors">
-                  {t("nav.newsletters")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/help" className="text-gray-600 dark:text-gray-400 text-sm hover:text-primary transition-colors">
-                  {t("nav.help")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/passkey-integrations" className="text-gray-600 dark:text-gray-400 text-sm hover:text-primary transition-colors">{integrations("footerLabel")}</Link>
-              </li>
-              <li>
-                <Link href="/docs" className="text-gray-600 dark:text-gray-400 text-sm hover:text-primary transition-colors">
-                  {t("nav.docs")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/blog" className="text-gray-600 dark:text-gray-400 text-sm hover:text-primary transition-colors">
-                  {u("blog")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/guides" className="text-gray-600 dark:text-gray-400 text-sm hover:text-primary transition-colors">
-                  {t("nav.guides")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/news" className="text-gray-600 dark:text-gray-400 text-sm hover:text-primary transition-colors">
-                  {t("nav.news")}
-                </Link>
-              </li>
-              <li>
-                <a
-                  href="https://github.com/nostr-wot"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-gray-600 dark:text-gray-400 text-sm hover:text-primary transition-colors"
-                >
-                  GitHub
-                </a>
-              </li>
-              <li>
-                <Link href="/media-kit" className="text-gray-600 dark:text-gray-400 text-sm hover:text-primary transition-colors">
-                  {t("footer.mediaKit")}
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Company & Legal */}
-          <div>
-            <h2 className="font-semibold text-gray-900 dark:text-white mb-4">{t("footer.company")}</h2>
-            <ul className="space-y-3">
-              <li>
-                <Link href="/about" className="text-gray-600 dark:text-gray-400 text-sm hover:text-primary transition-colors">
-                  {t("nav.about")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="text-gray-600 dark:text-gray-400 text-sm hover:text-primary transition-colors">
-                  {t("nav.contact")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/support" className="text-gray-600 dark:text-gray-400 text-sm hover:text-primary transition-colors">
-                  {t("footer.support")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/privacy" className="text-gray-600 dark:text-gray-400 text-sm hover:text-primary transition-colors">
-                  {t("footer.privacy")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/terms" className="text-gray-600 dark:text-gray-400 text-sm hover:text-primary transition-colors">
-                  {t("footer.terms")}
-                </Link>
-              </li>
-            </ul>
-          </div>
+          <FooterGroup title={t("footer.product")} links={[
+            ["/download", u("extension")],
+            ["/oracle", "WoT Oracle"],
+            ["/features", t("nav.features")],
+            ["/projects", t("nav.projects")],
+          ]} />
+          <FooterGroup title={t("footer.resources")} links={[
+            ["/newsletters", t("nav.newsletters")],
+            ["/help", t("nav.help")],
+            ["/passkey-integrations", integrations("footerLabel")],
+            ["/docs", t("nav.docs")],
+            ["/blog", u("blog")],
+            ["/guides", t("nav.guides")],
+            ["/news", t("nav.news")],
+            ["https://github.com/nostr-wot", "GitHub"],
+            ["/media-kit", t("footer.mediaKit")],
+          ]} />
+          <FooterGroup title={t("footer.company")} links={[
+            ["/about", t("nav.about")],
+            ["/contact", t("nav.contact")],
+            ["/support", t("footer.support")],
+            ["/privacy", t("footer.privacy")],
+            ["/terms", t("footer.terms")],
+          ]} />
         </div>
 
         {/* Bottom Bar */}
@@ -176,5 +87,23 @@ export default function Footer() {
         </div>
       </div>
     </footer>
+  );
+}
+
+function FooterGroup({ title, links }: { title: string; links: [href: string, label: string][] }) {
+  const linkStyle = "text-gray-600 dark:text-gray-400 text-sm hover:text-primary transition-colors";
+  return (
+    <div>
+      <h2 className="font-semibold text-gray-900 dark:text-white mb-4">{title}</h2>
+      <ul className="space-y-3">
+        {links.map(([href, label]) => (
+          <li key={href}>
+            {href.startsWith("https://")
+              ? <a href={href} className={linkStyle} target="_blank" rel="noopener noreferrer">{label}</a>
+              : <Link href={href} className={linkStyle}>{label}</Link>}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

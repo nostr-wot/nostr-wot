@@ -1,30 +1,30 @@
 {
   "meta": {
-    "title": "Identidades post-cuánticas en Nostr",
-    "description": "Comprueba si un perfil Nostr admite mensajes cifrados post-cuánticos y cómo se derivan claves post-cuánticas de una frase semilla."
+    "title": "Comprueba las claves poscuánticas de perfiles de Nostr",
+    "description": "Busca la atestación de claves de un perfil de Nostr en relés públicos, verifica su firma y explora el cifrado híbrido experimental entre apps compatibles."
   },
   "hero": {
     "badge": "Propuesta",
-    "title": "Nostr post-cuántico",
-    "subtitle": "Cualquier mensaje cifrado que se envía hoy en Nostr podrá descifrarlo más adelante quien lo haya guardado. Las claves post-cuánticas derivadas de la frase semilla que ya tienes cierran esa brecha, sin cambiar tu identidad."
+    "title": "Nostr poscuántico",
+    "subtitle": "Explora una forma experimental de cifrar mensajes con claves clásicas y poscuánticas sin cambiar tu identidad de Nostr. Ambas aplicaciones deben admitir la propuesta."
   },
   "checker": {
     "title": "Comprobar un perfil",
-    "subtitle": "Introduce un npub para ver si publica claves post-cuánticas y si esas claves son fiables.",
+    "subtitle": "Introduce un npub o una clave pública hexadecimal para buscar una atestación de claves.",
     "placeholder": "npub1... o una clave pública en hexadecimal",
     "action": "Comprobar",
     "checking": "Consultando relés...",
-    "earlyNotice": "La propuesta es reciente, así que casi ningún perfil publica todavía estas claves. Un resultado vacío significa que esa identidad no la ha adoptado, no que la comprobación haya fallado.",
+    "earlyNotice": "La búsqueda solo abarca los relés consultados. No permite confirmar si la aplicación del destinatario puede descifrar un mensaje.",
     "close": "Cerrar"
   },
   "result": {
     "invalidInput": "Eso no es un npub ni una clave pública válida",
-    "notFound": "No publica claves post-cuánticas",
-    "notFoundDetail": "Esta identidad no tiene evento de atestación en los relés consultados. Los mensajes que se le envíen solo pueden cifrarse con criptografía clásica, que un ordenador cuántico podría descifrar de forma retroactiva.",
-    "supported": "Compatible con post-cuántico",
+    "notFound": "No se encontró ninguna atestación",
+    "notFoundDetail": "Ningún relé devolvió una atestación a tiempo. Revisa la clave pública y vuelve a intentarlo.",
+    "supported": "Claves sin errores detectados",
     "supportedWithProblems": "Publicadas, pero con problemas",
-    "popValid": "Posesión demostrada",
-    "popInvalid": "La prueba de posesión falló",
+    "popValid": "Firma ML-DSA válida",
+    "popInvalid": "Firma ML-DSA no válida",
     "seedStrength": "Semilla de {bits} bits",
     "npub": "Identidad",
     "origin": "Origen de la clave",
@@ -38,7 +38,7 @@
     "subtitle": "Tres ideas, y ninguna exige cambios en los relés.",
     "seed": {
       "title": "Claves hermanas, no descendientes",
-      "body": "Tus claves post-cuánticas salen de la misma semilla BIP-39 que tu clave de Nostr, expandida por separado. Ninguna se deriva de la otra. Esto es lo importante: si una clave post-cuántica se derivara de tu clave privada, quien rompiera tu clave de Nostr solo tendría que repetir la derivación para obtenerla. Como la derivación desde la semilla es unidireccional, romper tu clave de Nostr no revela nada sobre ella."
+      "body": "Con una frase semilla compatible de 24 palabras, tu cliente deriva por separado la clave de Nostr y las claves poscuánticas. La clave privada de Nostr por sí sola no permite recuperar esas claves derivadas."
     },
     "attestation": {
       "title": "Publicadas en su propio evento",
@@ -46,17 +46,17 @@
     },
     "wrap": {
       "title": "Dentro del gift wrap actual",
-      "body": "La carga post-cuántica viaja dentro de las capas NIP-44 y NIP-59 existentes, combinada con la clave clásica en lugar de sustituirla. Los relés no necesitan cambios y los clientes que no implementen nada de esto no se ven afectados."
+      "body": "La carga poscuántica viaja dentro de las capas NIP-44 y NIP-59 existentes, combinada con la clave clásica en lugar de sustituirla. Los relés no necesitan cambios y los clientes que no implementen nada de esto no se ven afectados."
     }
   },
   "limits": {
     "title": "Lo que esto no hace",
-    "body": "Protege de forma permanente la confidencialidad de los mensajes enviados a partir de ahora, incluso frente a quien los guarde hoy y rompa la criptografía más adelante. No impide que un atacante cuántico falsifique eventos en tu nombre, porque los eventos se siguen firmando con secp256k1. Resolver eso exige migrar las firmas, un cambio distinto y mucho mayor."
+    "body": "El cifrado híbrido busca proteger los mensajes nuevos entre aplicaciones compatibles. No cambia los mensajes anteriores ni garantiza la confidencialidad permanente. Los eventos de Nostr siguen usando firmas secp256k1."
   },
   "problems": {
     "keyLength": "La clave {alg} ocupa {bytes} bytes y se esperaban {expected}. Esta atestación está mal formada.",
     "noAlgTags": "La atestación no contiene ninguna clave.",
-    "noKem": "No hay clave de encapsulado {alg}, así que esta identidad no puede recibir mensajes cifrados post-cuánticos.",
+    "noKem": "No hay clave de encapsulado {alg}, así que esta identidad no puede recibir mensajes cifrados poscuánticos.",
     "derivedWeakSeed": "Declara claves derivadas de una semilla de {bits} bits. La especificación exige 256 bits para las claves derivadas; una semilla más débil debe publicarse como clave independiente.",
     "derivedMissingSeedStrength": "Declara claves derivadas de la semilla pero no indica su fortaleza, así que la declaración no se puede comprobar.",
     "missingPop": "La clave {alg} se publica sin prueba de posesión, por lo que no hay evidencia de que su titular la controle.",
@@ -72,15 +72,15 @@
       },
       "notfound": {
         "q": "¿Por qué dice que no encontró atestación?",
-        "a": "Porque esa identidad no ha publicado ninguna. No hay alternativa ni conjeturas: sin una clave ML-KEM publicada no hay forma de enviarle un mensaje post-cuántico, y decir algo más suave invitaría a una degradación silenciosa al cifrado clásico."
+        "a": "Puede que la identidad no haya publicado una atestación o que los relés consultados no la hayan devuelto. Pregunta al destinatario dónde publicó sus claves."
       },
       "proof": {
-        "q": "¿Qué significa «posesión demostrada»?",
-        "a": "Una firma secp256k1 prueba que alguien publicó esos bytes, no que posea los secretos post-cuánticos correspondientes. Por eso la clave ML-DSA contrafirma un mensaje que vincula el npub y ambas claves públicas. ML-KEM no puede firmar, y por eso esto es también lo que da a la clave de cifrado una prueba de posesión."
+        "q": "¿Qué verifica la firma ML-DSA?",
+        "a": "La firma vincula la identidad de Nostr con las dos claves públicas anunciadas. Acredita el control de la clave de firma ML-DSA en el momento de firmar. No comprueba el descifrado con la clave ML-KEM."
       },
       "getone": {
-        "q": "¿Cómo obtengo claves post-cuánticas?",
-        "a": "Derívalas de la frase semilla de 24 palabras que ya tienes: sin copia de seguridad nueva, y las mismas palabras siguen restaurándolo todo. La extensión Nostr WoT puede publicar la atestación por ti, o la guía explica cómo hacerlo sin conexión desde la línea de comandos."
+        "q": "¿Cómo obtengo claves poscuánticas?",
+        "a": "Un cliente compatible puede derivar estas claves de una frase semilla de 24 palabras y publicar las claves públicas. Mantén la frase en privado. Guarda una copia aparte de las claves generadas de forma independiente."
       },
       "standard": {
         "q": "¿Es un estándar aceptado?",
@@ -93,25 +93,25 @@
     "subtitle": "Una comprueba a otra persona. La otra te deja ver todo el proceso.",
     "check": {
       "title": "Verificar un perfil",
-      "body": "Consulta cualquier npub y comprueba si ha publicado claves post-cuánticas, si las longitudes son correctas y si la posesión está demostrada.",
+      "body": "Busca una atestación pública y revisa la longitud de las claves y la firma.",
       "action": "Abrir el verificador"
     },
     "chat": {
-      "title": "Chat post-cuántico en vivo",
+      "title": "Chat poscuántico en vivo",
       "body": "Dos identidades se registran en relés públicos e intercambian mensajes reales cifrados con ML-KEM. Desmonta cualquier evento capa por capa y ve exactamente qué almacena un relé.",
       "action": "Abrir la demostración"
     }
   },
   "art": {
     "siblings": {
-      "alt": "Una frase semilla que deriva una clave Nostr y claves post-cuánticas como hermanas",
+      "alt": "Una frase semilla que deriva una clave Nostr y claves poscuánticas como hermanas",
       "seed": "24 palabras",
       "classic": "secp256k1",
       "classicSub": "tu npub",
       "pq": "ML-KEM + ML-DSA",
-      "pqSub": "post-cuánticas",
+      "pqSub": "poscuánticas",
       "severed": "ninguna clave deriva de la otra",
-      "severedSub": "romper secp256k1 no alcanza las claves post-cuánticas"
+      "severedSub": "romper secp256k1 no alcanza las claves poscuánticas"
     },
     "wrap": {
       "alt": "Un mensaje anidado dentro de un sello dentro de una envoltura",

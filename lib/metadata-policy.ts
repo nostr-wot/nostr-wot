@@ -50,6 +50,17 @@ export function firstFit(candidates: string[], min: number, max: number): string
   return candidates.reduce((shortest, candidate) => length(candidate) < length(shortest) ? candidate : shortest);
 }
 
+/** Use the collection name for short article titles before trying general site copy. */
+export function articleTitle(title: string, section: string, shortSection: string) {
+  if (length(clean(title)) >= SEO_LIMITS.title[0]) return title;
+  return firstFit([
+    `${title} | ${section}`,
+    `${title} | ${shortSection}`,
+    ...(title.includes('Nostr WoT') ? [] : [`${title} | Nostr WoT`]),
+    title,
+  ], ...SEO_LIMITS.title);
+}
+
 /** Keep authored copy when it fits; extend short copy with localized context.
  * Prefer whole-word excerpts. For an unusually long token, use a Unicode-safe
  * excerpt so external profile/note text cannot violate the hard length limit.
@@ -72,6 +83,7 @@ export function fitText(value: string, min: number, max: number, additions: stri
       const next: string[] = [];
       for (const current of frontier) {
         for (const addition of additions) {
+          if (current.includes(addition)) continue;
           const candidate = clean(`${current}${current ? separator : ''}${addition}`);
           const size = length(candidate);
           // Never past the ceiling, and never a step that does not grow the
@@ -108,10 +120,18 @@ export function fitText(value: string, min: number, max: number, additions: stri
 
 export function seoText(title: string, description: string, locale: Locale = defaultLocale) {
   const copy = context[locale];
+  // These are alternatives. Select one before fitting so a short description
+  // never accumulates a string of consecutive "read more" invitations.
+  const choices = endings[locale];
+  const [minimum] = SEO_LIMITS.description;
+  const withContext = clean(`${description} ${copy.description}`);
+  const base = length(withContext) < minimum ? withContext : description;
+  const remaining = minimum - length(clean(base)) - 1;
+  const closing = choices.find(sentence => length(sentence) >= remaining) ?? choices[choices.length - 1];
   const labels: Record<Locale, string> = { en: 'Information and resources', es: 'Información y recursos', pt: 'Informações e recursos', ru: 'Информация и материалы', it: 'Informazioni e risorse', fr: 'Informations et ressources', de: 'Informationen und Ressourcen' };
   return {
     title: fitText(title, ...SEO_LIMITS.title, ['Nostr WoT', labels[locale], copy.title, copy.description]),
-    description: fitText(description, ...SEO_LIMITS.description, [...endings[locale], copy.description, copy.description], ' '),
+    description: fitText(base, ...SEO_LIMITS.description, [closing, copy.description], ' '),
   };
 }
 

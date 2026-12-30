@@ -1,7 +1,11 @@
 {
+  "meta": {
+    "title": "Guida a Nostr WoT per account, permessi e pagamenti",
+    "description": "Consulta le guide dell’estensione Nostr WoT per creare un account, recuperare le chiavi, gestire i permessi di firma e risolvere i problemi di pagamento."
+  },
   "title": "Aiuto",
   "description": "Trova un’attività, segui i passaggi o guarda un breve video. Aiuto pratico per usare l’estensione Nostr WoT.",
-  "channel": "Guarda i 14 video su YouTube",
+  "channel": "Apri il canale YouTube",
   "browse": "Sfoglia gli argomenti",
   "all": "Tutti gli argomenti",
   "categories": {
@@ -25,11 +29,11 @@
     "account": {
       "title": "Creare un nuovo account",
       "steps": [
-        "Alla prima configurazione, seleziona Continue, poi Create New. Per ripristinare un account esistente, scegli invece Import Key or Backup.",
+        "Per creare un’identità, scegli «Crea con una frase seed». Per recuperarne una esistente, seleziona Prova altri metodi → Importa o recupera account.",
         "Mostra la frase di recupero senza che altri possano vederla. Annota tutte le 24 parole nell’ordine esatto e completa la verifica del backup usando la copia salvata.",
         "Scegli un intervallo di blocco automatico, poi imposta e conferma la password della cassaforte. Conservala anche fuori dal browser.",
         "Prosegui con la configurazione. I suggerimenti su chi seguire sono facoltativi: usa Skip for now se preferisci scegliere in seguito.",
-        "Seleziona Get Started e controlla il nome dell’account e la chiave pubblica mostrati nell’estensione."
+        "La conferma si chiude automaticamente. Apri l’estensione e verifica il nome dell’account e la chiave pubblica."
       ],
       "overview": "Crea una nuova identità Nostr se non hai già l’account che vuoi usare. Le parole di recupero ripristinano l’identità; la password della cassaforte sblocca questo browser.",
       "before": [
@@ -38,13 +42,13 @@
       ],
       "checks": [
         "L’account dovrebbe comparire nel selettore, con una chiave pubblica che puoi copiare.",
-        "Se Create New apre New Sub-Account, la cassaforte contiene già una frase di recupero principale. La nuova identità condividerà quella frase."
+        "Se appare «Nuovo sotto-account», la cassaforte ha già una frase di recupero. Il nuovo account userà la stessa frase."
       ]
     },
     "subAccounts": {
       "title": "Aggiungere un’identità",
       "steps": [
-        "Sblocca l’estensione, apri il selettore degli account e scegli Add Account → Create New.",
+        "Sblocca l’estensione, apri il selettore degli account e scegli Aggiungi account → Crea un altro account.",
         "Inserisci un nome che ti aiuti a riconoscere l’identità. Il nome locale dell’account non pubblica un nuovo nome del profilo.",
         "Mantieni il percorso di derivazione suggerito, a meno che ne serva uno specifico. Apri Advanced solo per inserire il percorso esatto che intendi usare.",
         "Controlla l’anteprima della chiave pubblica, completa la configurazione e seleziona la nuova identità nel selettore degli account.",
@@ -120,7 +124,7 @@
         "Apri Permissions → Global rules per esaminare le impostazioni predefinite dei siti connessi.",
         "Per modificare il sito corrente, apri Permissions → Site rules. Le righe grigie sono valori ereditati; quelle colorate sono eccezioni del sito.",
         "Usa Add rule o modifica una regola esistente per scegliere Allow, Deny o Ask per l’azione desiderata. Una regola Deny più ampia può ancora bloccare una richiesta consentita da una regola più specifica.",
-        "Usa Use inherited default per rimuovere una singola eccezione. Per rimuoverle tutte per questo account e sito, scegli Reset site overrides e leggi la conferma."
+        "Scegli «Use inherited default» per rimuovere una singola eccezione. Per rimuoverle tutte per questo account e sito, scegli «Reset site overrides» e leggi la conferma."
       ],
       "overview": "Le regole globali forniscono impostazioni predefinite condivise, mentre quelle del sito personalizzano le azioni ordinarie dell’account attivo su un singolo sito. Il consenso alla connessione e gli accessi a backend o relay hanno controlli separati.",
       "before": [
@@ -242,7 +246,7 @@
     "import": {
       "title": "Importare un account esistente",
       "steps": [
-        "Scegli Import Key or Backup durante la configurazione, oppure Add Account → Import Key or Backup dal selettore degli account.",
+        "Durante la configurazione scegli Prova altri metodi → Importa o recupera account. Se usi già l’estensione, parti da «Aggiungi account» nel selettore degli account.",
         "Incolla in privato nsec, chiave privata esadecimale o frase di recupero nell’estensione, oppure carica il file di backup supportato.",
         "Per un backup cifrato o ncryptsec, inserisci la password del backup. Conserva intatto l’originale se formato o password vengono rifiutati.",
         "Prosegui quando il formato viene riconosciuto. Imposta una password locale quando richiesto oppure sblocca la cassaforte esistente con la sua password attuale.",
@@ -301,13 +305,13 @@
         "Salva la modifica, poi riapri le impostazioni per controllare il valore memorizzato.",
         "Esamina regolarmente l’attività del wallet e riduci la soglia o revoca il permesso di pagamento del sito se noti richieste inattese."
       ],
-      "overview": "L’approvazione automatica può consentire piccoli pagamenti idonei senza una finestra di conferma. La soglia determina l’idoneità; altri controlli di sicurezza e permessi possono comunque richiedere conferma.",
+      "overview": "Per ogni account, lo stesso limite vale per ciascun pagamento automatico e per il totale di tutti i siti nelle ultime 24 ore. Contano anche i tentativi falliti e i pagamenti con esito incerto.",
       "before": [
         "Connetti il wallet che vuoi configurare e controlla l’account attivo.",
         "Scegli un importo in sats che sei disposto a consentire senza esaminare ogni richiesta."
       ],
       "checks": [
-        "I pagamenti oltre la soglia dovrebbero richiedere conferma; anche quelli inferiori possono richiedere una verifica.",
+        "Un pagamento piccolo può richiedere conferma se il limite è quasi esaurito. Le commissioni stimate dal portafoglio sono incluse. NWC conta solo l’importo della fattura.",
         "Questa impostazione non concede da sola a un sito il permesso di usare il wallet. Controlla separatamente l’accesso del sito e i permessi della connessione presso il fornitore del wallet."
       ]
     },
@@ -410,7 +414,7 @@
         "Tieni privata la frase di recupero e non inserirla mai nella connessione del firmatario."
       ],
       "steps": [
-        "Apri l’estensione e scegli Nostr Connect.",
+        "Apri la configurazione dell’account e scegli Prova altri metodi → Nostr Connect.",
         "Scansiona il QR di connessione con il firmatario e approva l’abbinamento da lì.",
         "Controlla la protezione della connessione locale e approva solo le app che riconosci.",
         "Apri un’app browser NIP-07 e verifica che la richiesta di firma appaia nel firmatario."
@@ -421,6 +425,7 @@
       ]
     },
     "passkeyCreate": {
+      "seoTitle": "Come creare un account con passkey in Nostr WoT",
       "title": "Creare un account Nostr con una passkey",
       "overview": "Crea un’identità Nostr, proteggila con il gestore di passkey del dispositivo e prepara il recupero prima di terminare.",
       "before": [
@@ -439,6 +444,7 @@
       ]
     },
     "passkeyRecover": {
+      "seoTitle": "Come ripristinare il tuo account Nostr con una passkey",
       "title": "Recuperare un account Nostr con una passkey",
       "overview": "Ripristina dati compatibili su un’installazione vuota e verifica che la chiave pubblica corrisponda all’account originale.",
       "before": [
@@ -446,7 +452,7 @@
         "Rendi disponibile il gestore originale e tieni pronto il tuo npub pubblico originale. Se hai salvato un file cifrato, preparalo come alternativa."
       ],
       "steps": [
-        "Apri Try other methods e Restore passkey vault. La ricerca usa passkeys.nostrwot.com. Per un altro dominio originale, usa Advanced passkey setup con l’hostname esatto.",
+        "Scegli Prova altri metodi → Importa o recupera account → Usa una passkey. Seleziona l’opzione passkey per cercare su passkeys.nostrwot.com. Se il dominio originale era diverso, inserisci il nome host esatto in «Risoluzione avanzata dei problemi».",
         "Seleziona e verifica la credenziale originale. Il recupero cerca prima i dati del gestore, poi i relay compatibili. Le credenziali compatibili forniscono automaticamente l’identificatore pubblico.",
         "Se non vengono trovati dati, seleziona il file cifrato quando richiesto. Serve comunque una passkey registrata capace di decifrarlo. Dopo un annullamento riprova senza creare un nuovo account.",
         "Termina le preferenze di protezione e confronta il npub recuperato con l’originale. Fermati se sono diversi."
@@ -457,6 +463,8 @@
       ]
     },
     "passkeyMigrate": {
+      "seoTitle": "Come trasferire un account con passkey a Nostr WoT",
+      "seoDescription": "Recupera un account compatibile sul dominio di origine. Registra una nuova passkey in Nostr WoT e controlla che la chiave pubblica sia la stessa.",
       "title": "Migrare un account passkey compatibile a Nostr WoT",
       "overview": "Recupera un account compatibile dal dominio originale e registra una nuova credenziale Nostr WoT mantenendo l’identità pubblica.",
       "before": [
@@ -464,7 +472,7 @@
         "Inizia con un’installazione vuota. Il browser deve consentire il dominio originale; le passkey di altre app non sono automaticamente compatibili."
       ],
       "steps": [
-        "Scegli Try other methods e Advanced passkey setup. Inserisci l’hostname originale senza schema, percorso o porta.",
+        "Scegli Prova altri metodi → Importa o recupera account → Usa una passkey. Seleziona l’opzione passkey, apri «Risoluzione avanzata dei problemi» e inserisci il nome host originale senza protocollo, percorso o porta.",
         "Seleziona la credenziale esistente e conferma il recupero. Ripristina i dati compatibili del gestore, dei relay o del file e confronta il npub.",
         "Apri Settings, Security e Passkey. Seleziona la credenziale esistente e Add another passkey. Mantieni o modifica il nome proposto e continua. Verifica la credenziale esistente, poi registrane una nuova su passkeys.nostrwot.com nel browser.",
         "Il recupero della nuova credenziale viene salvato automaticamente se il gestore lo supporta; conferma l’autenticazione. Il salvataggio confermato termina questo passaggio senza schermata di download. Solo se non è disponibile o fallisce, scarica il file e conferma. Prova la nuova credenziale; un file aggiuntivo resta disponibile nelle impostazioni Passkey."
@@ -475,6 +483,8 @@
       ]
     },
     "passkeyProtect": {
+      "seoTitle": "Come aggiungere una passkey al tuo account Nostr",
+      "seoDescription": "Proteggi con una passkey una chiave privata salvata in Nostr WoT. Blocca e sblocca l’estensione e verifica che la chiave pubblica sia rimasta la stessa.",
       "title": "Proteggere un account Nostr esistente con una passkey",
       "overview": "Aggiungi protezione passkey a una chiave privata già in Nostr WoT, conserva la stessa identità e verifica lo sblocco locale.",
       "before": [
@@ -496,7 +506,7 @@
     }
   },
   "videosTitle": "Tutorial video",
-  "videosDescription": "Preferisci guardare? Esplora i 14 tutorial.",
+  "videosDescription": "Scegli un argomento per guardare il tutorial o seguire i passaggi scritti.",
   "relatedVideo": "Guarda il video correlato",
   "relatedTasks": "Attività correlate",
   "browseCategories": "Esplora la guida per argomento",
