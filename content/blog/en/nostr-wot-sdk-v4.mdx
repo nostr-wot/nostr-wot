@@ -1,0 +1,78 @@
+---
+title: "Nostr WoT SDK v4: how far away is a reply?"
+description: "Build a two-hop Nostr feed filter in TypeScript. Try a local graph, handle missing data and connect an agent to the read-only MCP server."
+excerpt: "Alice follows Bob. Bob follows Carol. Should Alice see Carol’s reply if the graph goes offline? Try all three outcomes with the new TypeScript client."
+date: "2026-12-30"
+author:
+  name: "Leon Acosta"
+  avatar: "/authors/leon-profile.jpg"
+  npub: "npub1gxdhmu9swqduwhr6zptjy4ya693zp3ql28nemy4hd97kuufyrqdqwe5zfk"
+  socials:
+    linkedin: "leonacosta"
+    instagram: "leonacosta.now"
+    twitter: "leonacosta_"
+    github: "leonacostaok"
+featuredImage: "/images/blog/nostr-wot-sdk-v4/featured.svg"
+previewImage: "/images/blog/nostr-wot-sdk-v4/preview.svg"
+tags:
+  - "Nostr"
+  - "Web of Trust"
+  - "TypeScript"
+  - "SDK"
+  - "MCP"
+published: true
+seoTitle: "Nostr WoT SDK v4: Web of Trust in TypeScript and MCP"
+seoDescription: "Try a two-hop Nostr graph locally. Build a TypeScript feed filter, handle an unavailable graph and run the read-only MCP server."
+ogImage: "/images/blog/nostr-wot-sdk-v4/og.jpg"
+translationKey: "nostr-wot-sdk-v4"
+---
+
+Alice follows Bob. Bob follows Carol. Carol replies to a note in Alice’s feed. Alice wants to see replies from people within two hops of her. What should the app do if it loses access to the follow graph?
+
+If a failed lookup hides the reply, a network problem has just made a moderation decision. In [Nostr WoT SDK v4](/docs/sdk), the client tells you whether it found a path, reached your search limit or couldn’t complete the lookup. Your app decides what to show.
+
+## Try a two-hop lookup
+
+With Node.js 24, run this in a terminal. The demo uses a local graph after installation. You don’t need a key or a relay.
+
+```sh
+npx -y nostr-wot-sdk@4 demo --json
+```
+
+Look for `found` and a distance of two hops. To change the limit yourself, run `npm install nostr-wot-sdk@4` in an empty directory and save this as `quickstart.mts`.
+
+```ts
+import { createClient } from 'nostr-wot-sdk';
+import { demoGraph } from 'nostr-wot-sdk/testing';
+
+const { source, alice, carol } = demoGraph();
+const client = createClient({ trust: source });
+try {
+  const result = await client.trust.distance({ from: alice, to: carol, maxHops: 2 });
+  console.log(result.status === 'found' ? `${result.hops} hops` : result.status);
+} finally {
+  client.close();
+}
+```
+
+Run `node quickstart.mts`. You’ll see `2 hops`. Now change `maxHops` to `1` and run it again. The result changes to `unreached` even though Carol is still in the graph.
+
+## What should Alice see?
+
+- **`found`** means a path fits the limit. Show Carol’s reply with its distance. A follow path alone says nothing about the accuracy of her post.
+- **`unreached`** means this search found no path within the limit. If Alice selected a filter, let her expand the thread to see the remaining replies.
+- **`unavailable`** means the lookup failed. Keep the reply visible and offer a retry. [Simulate an outage](/sdk/outage.md) to test that branch.
+
+For a full thread, [check authors in a batch](/sdk/batch.md). The results keep the input order, including repeated authors. Pick the data source deliberately. A remote Oracle can see both ends of a distance query. A relay can see which profiles you request.
+
+## Give an agent the same example
+
+The SDK includes a read-only MCP server. Use the [client configuration](/sdk/agents.md) to start it with `mcp --demo`. Ask your agent to compare Alice’s distance to Carol at one and two hops. In this fixture their public keys are 64 copies of `a` and `c`, respectively.
+
+The agent can search examples, look up a profile and check one or several distances. The host chooses any live relay or Oracle. The tools have no signing, publishing or payment capability.
+
+## Moving an existing app to v4
+
+Start with `npm ls nostr-wot-sdk`. If your app imports the `WoT` class from the package root, move that import to `@nostr-wot/wot` and add it as a direct dependency. For new integrations, use `createClient` from `nostr-wot-sdk` and import React hooks from `nostr-wot-sdk/react`.
+
+Follow the [migration guide](https://github.com/nostr-wot/nostr-wot-sdk/blob/main/docs/package-migration.md) for the other import changes, or [try the interactive feed](/sdk/playground/index.html) before editing your app.
