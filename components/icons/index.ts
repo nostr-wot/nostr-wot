@@ -48,6 +48,7 @@ export {
   MediumIcon,
   YouTubeIcon,
   KeyIcon,
+  PhoneIcon,
   BunkerIcon,
   QRCodeIcon,
   LinkIcon,

@@ -15,7 +15,8 @@ The implementation map below uses repository-relative paths in [nostr-wot/nostr-
 ## Brand, audience and language
 
 - Public name: **Nostr WoT**, preserving capitalization. Use **Nostr Web of Trust** when expanding the name. Nostr is the ecosystem; Nostr WoT is this project.
-- Lead with the signer and Lightning wallet experience: start with an identity, connect compatible apps, review requests and manage access. Explain Web of Trust, the SDK and the Oracle in the context where they help the reader.
+- Present the browser extension and the Android signer together. Reuse `SignerActions` for direct installation choices, `/download` for the platform overview and `ANDROID_SIGNER_URL` in `lib/downloads.ts` for Zapstore. Describe Lightning features in the context of the wallet and version that supports them.
+- Give each overview topic a short outcome and a next step. Link to the appropriate translated guide with `guideHref` or `GuideLink`. Keep protocol details, setup steps and worked examples in the documentation or guides.
 - People using Nostr need understandable onboarding, identity management, signing and payments. Developers need reusable integration tools and clear compatibility boundaries. Oracle operators need accurate deployment and query documentation.
 - Use direct action labels: “Create account”, “Connect wallet”, “Review request”, “Manage permissions”. Localize UI strings through `messages/<locale>/*.json` rather than pasting these English examples into JSX.
 - Distinguish identity, signer, wallet and app. A signature is not a payment; a connection is not unlimited permission; a remote signer connection is not a copy of the private key.
@@ -75,7 +76,7 @@ The token source is `app/globals.css` (`@theme`). Read the entire file: later ru
 
 **Surfaces:** root body uses `bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100`. Shared cards use white/gray-800; directory and article sidebar surfaces use white/gray-900. These are contextual patterns, not evidence that every card must have the same background.
 
-**Text:** ordinary secondary text commonly uses `text-gray-600 dark:text-gray-400`. Small colored text needs a contrast check on its actual surface. `Tabs` already uses `text-primary-dark dark:text-primary` for this reason. Green/yellow/red badge variants are not blanket approval for small text or white text on saturated backgrounds.
+**Text:** ordinary secondary text commonly uses `text-gray-600 dark:text-gray-400`. Small colored text needs a contrast check on its actual surface. `Tabs` already uses `text-primary-dark dark:text-indigo-300` for this reason. Green/yellow/red badge variants are not blanket approval for small text or white text on saturated backgrounds.
 
 **Focus:** reuse `focusRing` for non-field controls and `iconButton` for the existing 36px icon-control treatment. Fields use primary rings; `.btn` uses an indigo outline. These treatments currently differ; do not introduce a fourth custom focus style.
 
@@ -86,11 +87,11 @@ The token source is `app/globals.css` (`@theme`). Read the entire file: later ru
 | UI/body font | System sans stack in `--font-sans` | `app/globals.css`; no new marketing font needed. |
 | Code | `--font-mono`, Fira Code/Consolas/Monaco fallback stack | `CodeBlock`, `InlineCode`, `TerminalBlock`. A named fallback is not proof that a font is bundled. |
 | Page heading | `text-4xl md:text-5xl font-bold` | Media kit hero; other heroes can have intentionally larger scales. |
-| Section heading | `text-3xl md:text-4xl font-bold mb-4` | `SectionHeader`. |
+| Section heading | `text-3xl md:text-4xl font-bold tracking-tight text-balance` | `SectionHeader`. |
 | Card heading | `text-xl font-bold mb-3` | `FeatureCard`. |
 | Main section width | `max-w-6xl mx-auto px-6` | `Section`, Header, Footer. |
 | Reading layout | `max-w-5xl`, sidebar at `lg`, 2:1 featured image | `ArticleLayout`. |
-| Section rhythm | `sm=py-16`, `md=py-20`, `lg=py-24` | `Section`; default `lg`. |
+| Section rhythm | `sm=py-9 md:py-12`, `md=py-12 md:py-16`, `lg=py-14 md:py-20` | `Section`; default `lg`. |
 | Card padding | `none`, `sm=p-4`, `md=p-6`, `lg=p-8` | `Card`; default `md`. |
 | Corners | `rounded-lg` controls, `rounded-xl` Card, `rounded-2xl` FeatureCard/directory | Choose by component family. |
 
@@ -105,13 +106,13 @@ Import shared controls from `@/components/ui` and icons from `@/components/icons
 | Action | `Button`, `variant="primary\|secondary\|outline\|ghost\|white\|white-outline"`, `size="sm\|md\|lg"` | Use `type="button"` for non-submit actions. No built-in `loading` prop. |
 | Internal CTA | `LinkButton`, `href` | Locale-aware. Also supports `white` and `white-outline`. |
 | External CTA | `ExternalLinkButton`, `href` | Opens a new tab with `noopener noreferrer`; also has white variants. |
-| Page introduction | `PageHero`, `title`, `subtitle`, `variant="standard\|compact"` | Pass an optional action or credit as children. |
+| Page introduction | `PageHero`, `title`, `subtitle`, `variant="standard\|compact\|showcase"`, `align="left\|center"`, optional `artwork` | Pass an optional action or credit as children. |
 | General surface | `Card`, `variant="default\|interactive\|gradient"`, `padding`, `gradient` | Interactive appearance does not create link/button semantics. |
-| Feature summary | `FeatureCard`, `icon`, `title`, `description`, optional `iconBg` | Larger rounded surface used on the home page. |
+| Feature summary | `FeatureCard`, `icon`, `title`, `description`, optional `iconBg` | Larger rounded surface used in the media kit. |
 | Status | `Badge`, `variant="primary\|success\|warning\|error\|neutral"`, `size` | Include text; check contrast. |
 | Field | `Input` / `TextArea`, `label`, `error`, `hint`, native field props | Pass a unique `id` for repeated names. The shared field connects its label and feedback automatically. |
-| Tabs | `Tabs`, `items: {id,label,content}[]`, `label` | Nonempty list, arrow/Home/End navigation; inactive panels stay in HTML. |
-| Disclosure | `AccordionList`, `items: {question,answer,richAnswer?}[]` | Native details/summary. Use plain text unless the HTML source is trusted. |
+| Tabs | `Tabs`, `items: {id,label,icon?,content}[]`, `label`, `variant="underline\|segmented"` | Nonempty list, arrow/Home/End navigation; inactive panels stay in HTML. |
+| Disclosure | `AccordionList`, `items: {question,answer,richAnswer?}[]`, `variant="cards\|rows"` | Native details/summary. Use plain text unless the HTML source is trusted. |
 | Dialog | `Modal`, `open`, `onClose`, `title`, `closeLabel`, `size="lg\|xl"` | Escape, outside click, focus trap, focus restoration, scroll lock. |
 | Tooltip | `Tooltip`, `label`, `trigger="self\|child"`, `announce` | Use `child` for an already focusable link or button. Use `align="start"` or `align="end"` near card edges. |
 | Code sample | `CodeBlock`, `code`, `language`, `showCopy`, `showLineNumbers` | Reuse instead of duplicating syntax/copy UI. |
@@ -141,25 +142,20 @@ The media kit's `components/brand/BrandPatterns.tsx` provides live default, inte
 
 ### Compose a marketing section
 
-This example uses existing `home` keys and real component props. It is an example fragment within a server component, not a new translation namespace.
+Use the shared introduction, action pair and illustration. The home page uses the larger `showcase` heading and `FeaturedArtwork variant="hero"` to blend the artwork into the white background. Other illustrated introductions use the standard size and framed artwork.
 
 ```tsx
 import { getTranslations } from 'next-intl/server';
-import { Section, SectionHeader, FeatureCard, LinkButton } from '@/components/ui';
-import { KeyIcon } from '@/components/icons';
+import { PageHero } from '@/components/ui';
+import { SignerActions } from '@/components/features/SignerActions';
+import { FeaturedArtwork } from '@/components/illustrations/FeaturedArtwork';
 
-export async function IdentitySection() {
-  const t = await getTranslations('home');
+export async function ProductIntro() {
+  const t = await getTranslations('features.hero');
   return (
-    <Section background="gray" padding="md">
-      <SectionHeader title={t('identity.title')} description={t('identity.description')} />
-      <FeatureCard
-        icon={<span aria-hidden="true"><KeyIcon className="w-7 h-7 text-primary" /></span>}
-        title={t('capabilities.identity.title')}
-        description={t('capabilities.identity.description')}
-      />
-      <div className="mt-8"><LinkButton href="/download">{t('hero.downloadButton')}</LinkButton></div>
-    </Section>
+    <PageHero align="left" title={t('title')} subtitle={t('description')} artwork={<FeaturedArtwork art="extension" priority />}>
+      <SignerActions />
+    </PageHero>
   );
 }
 ```

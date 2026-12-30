@@ -19,9 +19,9 @@ export default function Footer() {
   return (
     <footer className="bg-gray-100 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800">
       <div className="max-w-6xl mx-auto px-6 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 lg:grid-cols-5 lg:gap-10">
           {/* Brand */}
-          <div className="lg:col-span-2">
+          <div className="col-span-full lg:col-span-2">
             <Link href="/" className="flex items-center gap-2 font-semibold text-xl text-gray-900 dark:text-white hover:no-underline mb-4">
               <BrandLockup />
             </Link>
@@ -38,7 +38,7 @@ export default function Footer() {
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-gray-500 dark:text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors"
+                    className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
                     aria-label={name}
                   >
                     <Icon className="w-5 h-5" />
@@ -49,26 +49,27 @@ export default function Footer() {
           </div>
 
           <FooterGroup title={t("footer.product")} links={[
-            ["/download", u("extension")],
+            ["/download#browser", t("badge.browserExtension")],
+            ["/download#android", t("badge.android")],
             ["/oracle", "WoT Oracle"],
             ["/features", t("nav.features")],
             ["/projects", t("nav.projects")],
+            ["/passkey-integrations", integrations("footerLabel")],
           ]} />
           <FooterGroup title={t("footer.resources")} links={[
             ["/newsletters", t("nav.newsletters")],
             ["/help", t("nav.help")],
-            ["/passkey-integrations", integrations("footerLabel")],
             ["/docs", t("nav.docs")],
             ["/blog", u("blog")],
             ["/guides", t("nav.guides")],
             ["/news", t("nav.news")],
-            ["https://github.com/nostr-wot", "GitHub"],
-            ["/media-kit", t("footer.mediaKit")],
           ]} />
           <FooterGroup title={t("footer.company")} links={[
             ["/about", t("nav.about")],
             ["/contact", t("nav.contact")],
             ["/support", t("footer.support")],
+            ["/media-kit", t("footer.mediaKit")],
+            ["https://github.com/nostr-wot", "GitHub"],
             ["/privacy", t("footer.privacy")],
             ["/terms", t("footer.terms")],
           ]} />
@@ -77,10 +78,10 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t border-gray-200 dark:border-gray-800">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-            <p className="text-gray-500 dark:text-gray-500 text-sm">
+            <p className="text-gray-600 dark:text-gray-400 text-sm">
               {t("footer.copyright")}
             </p>
-            <p className="text-gray-500 dark:text-gray-500 text-sm">
+            <p className="text-gray-600 dark:text-gray-400 text-sm">
               © {currentYear} Nostr WoT. {t("footer.allRightsReserved")}
             </p>
           </div>
@@ -95,7 +96,7 @@ function FooterGroup({ title, links }: { title: string; links: [href: string, la
   return (
     <div>
       <h2 className="font-semibold text-gray-900 dark:text-white mb-4">{title}</h2>
-      <ul className="space-y-3">
+      <ul className="space-y-2 wrap-anywhere">
         {links.map(([href, label]) => (
           <li key={href}>
             {href.startsWith("https://")

@@ -27,26 +27,31 @@ body {
 
 /* Button Components */
 .btn {
-  display: inline-block;
-  padding: 0.75rem 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-align: center;
+  vertical-align: middle;
+  padding: 0.6875rem 1.25rem;
   border-radius: 0.5rem;
   font-weight: 600;
   font-size: 1rem;
-  transition: all 0.2s;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s, transform 0.2s;
   cursor: pointer;
-  border: none;
+  border: 1px solid transparent;
 }
 
 .btn-ghost { padding: 0.5rem 1rem; font-weight: inherit; }
 .btn-white-outline { border: 1px solid rgb(255 255 255 / 30%); }
 .btn-sm { padding: 0.375rem 0.75rem; font-size: 0.875rem; }
 .btn-lg { padding: 1rem 1.5rem; font-size: 1.125rem; }
-.btn:hover { transform: translateY(-2px); }
+.btn:hover { transform: translateY(-1px); }
 .btn:focus-visible { outline: 3px solid #818cf8; outline-offset: 3px; }
 
 .btn-primary { background-color: var(--color-primary-dark); color: white; }
 .btn-primary:hover { background-color: #4338ca; }
-.btn-secondary { color: #111827; background-color: #f3f4f6; border: 1px solid #d1d5db; }
+.btn-secondary { color: #111827; background-color: white; border: 1px solid #d1d5db; }
 .btn-secondary:hover { background-color: #e5e7eb; }
 .dark .btn-secondary { color: #f3f4f6; background-color: #1f2937; border-color: #4b5563; }
 .dark .btn-secondary:hover { background-color: #374151; }
@@ -574,10 +579,8 @@ body {
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
 }
 
-@media (prefers-color-scheme: dark) {
-  .card-interactive:hover {
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
-  }
+.dark .card-interactive:hover {
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
 }
 
 /* ============================================
@@ -826,4 +829,11 @@ a[href],
     }
     .animated-disclosure[open]::details-content { block-size: auto; opacity: 1; }
   }
+}
+
+/* Let the light edge of the enamel illustration blend into the page. */
+html:not(.dark) .hero-art {
+  mask-image: linear-gradient(to right, transparent, black 11% 90%, transparent),
+              linear-gradient(to bottom, transparent, black 12% 89%, transparent);
+  mask-composite: intersect;
 }

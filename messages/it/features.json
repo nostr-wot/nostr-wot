@@ -1,304 +1,43 @@
 {
   "meta": {
-    "title": "Funzioni di Nostr WoT per account, firme e zap",
-    "description": "Scopri la cassaforte cifrata, la firma remota NIP-46 e i permessi per sito di Nostr WoT. Gestisci profilo, relay e portafoglio Lightning dal browser."
+    "title": "Funzioni di Nostr WoT per il browser e per Android",
+    "description": "Scopri Nostr WoT per browser e Android. Scegli quali app possono richiedere firme, gestisci i tuoi account e usa Lightning nell’estensione del browser."
   },
   "hero": {
-    "badge": "Funzionalità dell'estensione",
-    "title": "Il tuo firmatario e il tuo portafoglio",
-    "titleHighlight": "in una sola estensione",
-    "description": "Cambia account, controlla le richieste di firma e invia zap. Imposta i permessi per sito e gestisci profilo, relay ed elementi silenziati."
+    "title": "Accedi a Nostr dal web o da Android",
+    "description": "Scegli un account e controlla cosa ti chiede di firmare ogni app. La chiave privata resta nel tuo signer."
   },
-  "extensionOverview": {
-    "badge": "Cosa ottieni",
-    "title": "Il tuo firmatario e il tuo portafoglio in una sola estensione",
-    "description": "Scegli le funzioni da usare. Puoi accedere senza collegare un portafoglio.",
-    "signer": {
-      "title": "Signer NIP-07",
-      "description": "Le app compatibili usano window.nostr per richiedere firme e cifrare i messaggi con NIP-44 o il formato precedente NIP-04."
+  "topics": {
+    "title": "Account, permessi e zap",
+    "accounts": {
+      "title": "Configura il tuo account",
+      "description": "Usa una passkey o una frase di recupero, importa una chiave o collega un signer remoto."
     },
-    "vault": {
-      "title": "Vault cifrato",
-      "description": "Archiviazione delle chiavi cifrata con AES-256-GCM, con auto-blocco e backup sicuro"
+    "android": {
+      "title": "Firma su Android",
+      "description": "Scegli un account sul telefono e accetta o rifiuta le richieste delle app compatibili."
     },
-    "multiAccount": {
-      "title": "Multi-account",
-      "description": "Derivazione HD, watch-only, signer remoto NIP-46 — cambia identità all'istante"
-    },
-    "wallet": {
-      "title": "Wallet Lightning",
-      "description": "Collega un portafoglio tramite NWC o LNbits o creane uno in custodia con la configurazione rapida."
-    },
-    "badges": {
-      "title": "Profilo e relay",
-      "description": "Modifica il tuo profilo kind:0 e gestisci i relay NIP-65 e la tua mute list NIP-51"
+    "profiles": {
+      "title": "Passa da un profilo all’altro",
+      "description": "Cambia account, modifica il profilo e gestisci i relay e la lista degli elementi silenziati."
     },
     "permissions": {
-      "title": "Permessi granulari",
-      "description": "Controlli per account, per dominio e per metodo con registro delle attività"
+      "title": "Imposta i permessi per sito",
+      "description": "Consenti, blocca o verifica ogni richiesta. I pagamenti richiedono un’autorizzazione separata."
     },
-    "webln": {
-      "title": "Provider WebLN",
-      "description": "I siti possono richiedere pagamenti tramite window.webln con la tua approvazione"
+    "wallet": {
+      "title": "Collega un portafoglio Lightning",
+      "description": "Usa NWC o LNbits nell’estensione. Con la configurazione rapida, il fornitore custodisce i tuoi fondi."
     },
-    "i18n": {
-      "title": "6 lingue",
-      "description": "Inglese, spagnolo, portoghese, tedesco, francese e italiano"
-    }
-  },
-  "universalApi": {
-    "badge": "API signer NIP-07",
-    "title": "Un firmatario per i siti compatibili",
-    "description": "Le app usano window.nostr per richiedere firme senza ricevere la chiave privata. L’API sperimentale Web of Trust è separata e disattivata per impostazione predefinita.",
-    "compatibleApps": "Altre app NIP-07"
-  },
-  "chooseSource": {
-    "badge": "Configura il tuo account",
-    "title": "Tre modi per portare la tua identità",
-    "description": "Scegli ciò che fa per te",
-    "remote": {
-      "title": "Crea nuove chiavi",
-      "description": "Crea un account con una passkey compatibile o una frase di recupero di 24 parole.",
-      "features": {
-        "instant": "Onboarding immediato",
-        "noStorage": "Chiavi derivate in HD (BIP-32)",
-        "default": "Cifrate a riposo",
-        "selfHosted": "Configura il recupero all’inizio"
-      },
-      "bestFor": "Nuovi utenti che iniziano da zero su Nostr"
-    },
-    "local": {
-      "title": "Importa una chiave o una frase",
-      "description": "Hai già delle chiavi? Incolla il tuo nsec o seed e l'estensione gestisce la firma in locale.",
-      "features": {
-        "privacy": "Archiviazione locale cifrata",
-        "relays": "Porta la tua identità esistente",
-        "offline": "Firma su questo dispositivo",
-        "export": "Esporta/reimporta in qualsiasi momento"
-      },
-      "bestFor": "Utenti Nostr esistenti in migrazione"
-    },
-    "hybrid": {
-      "title": "Signer remoto NIP-46",
-      "description": "Mantieni le chiavi su un bunker o signer remoto. L'estensione instrada le richieste di firma senza custodire la chiave.",
-      "features": {
-        "fast": "Le chiavi restano sul bunker",
-        "privacy": "Controlla le richieste sul firmatario",
-        "coverage": "Abbina un firmatario compatibile con NIP-46",
-        "fallback": "Aggiungi anche account watch-only"
-      },
-      "recommended": "Avanzato"
-    }
-  },
-  "trustScoring": {
-    "badge": "Permessi per sito",
-    "title": "Non tutti i siti ottengono lo stesso accesso",
-    "description": "Definisci cosa ogni app è autorizzata a fare",
-    "formula": "permesso = account × dominio × metodo",
-    "distance": {
-      "title": "Ambiti dei permessi",
-      "description": "Le concessioni sono limitate quanto vuoi:",
-      "headers": {
-        "hops": "Ambito",
-        "default": "Si applica a",
-        "custom": "Significato"
-      },
-      "rows": {
-        "hop1": "Account",
-        "hop1Weight": "1 identità",
-        "hop1Meaning": "Quale chiave può firmare",
-        "hop2": "Dominio",
-        "hop2Weight": "1 sito",
-        "hop2Meaning": "Quale app sta chiedendo",
-        "hop3": "Metodo",
-        "hop3Weight": "1 chiamata",
-        "hop3Meaning": "signEvent, nip44, ecc.",
-        "hop4": "Tipo",
-        "hop4Weight": "1 kind di evento",
-        "hop4Meaning": "Limita signEvent per kind"
-      }
-    },
-    "bonuses": {
-      "title": "Modalità di approvazione",
-      "description": "Decidi quanto vuoi essere interpellato:",
-      "headers": {
-        "signal": "Modalità",
-        "multiplier": "Comportamento"
-      },
-      "rows": {
-        "hop2Paths": "Chiedi ogni volta",
-        "hop2Bonus": "Chiedi conferma",
-        "hop3Paths": "Ricorda per la sessione",
-        "hop3Bonus": "Auto",
-        "hop4Paths": "Consenti sempre",
-        "hop4Bonus": "Silenzioso",
-        "maxBonus": "Revoca qualsiasi concessione all'istante"
-      }
-    },
-    "thresholds": {
-      "title": "Livelli di accesso",
-      "description": "Imposta i limiti per ogni sito:",
-      "trusted": {
-        "label": "Consentito",
-        "range": "Sito fidato",
-        "meaning": "Firma senza prompt"
-      },
-      "neutral": {
-        "label": "Chiedi",
-        "range": "Nuovo sito",
-        "meaning": "Richiedi approvazione"
-      },
-      "untrusted": {
-        "label": "Bloccato",
-        "range": "Sito negato",
-        "meaning": "Rifiuta tutte le richieste"
-      }
-    }
-  },
-  "formula": {
-    "badge": "Vault cifrato",
-    "title": "Le tue chiavi. Cifrate. In locale.",
-    "example": {
-      "title": "Esempio:",
-      "description": "Nelle casseforti protette da password, PBKDF2 deriva una chiave dalla password e da un salt. La cassaforte cifra le chiavi locali con AES-256-GCM."
-    }
-  },
-  "settings": {
-    "badge": "Profilo e relay",
-    "title": "Gestisci la tua presenza su Nostr",
-    "relays": {
-      "title": "Lista relay (NIP-65)",
-      "description": "Scegli i tuoi relay di lettura e scrittura:"
-    },
-    "syncDepth": {
-      "title": "Profilo (kind:0)",
-      "description": "Modifica i metadati che i client mostrano:",
-      "headers": {
-        "depth": "Campo",
-        "nodes": "Esempio",
-        "storage": "Tipo",
-        "time": "Tipo"
-      }
-    },
-    "cache": {
-      "title": "Auto-blocco",
-      "ttl": "Temporizzatore:",
-      "ttlDesc": "Blocca il vault dopo un periodo di inattività",
-      "ttlDefault": "predefinito: 15 min",
-      "maxEntries": "Password:",
-      "maxEntriesDesc": "Necessaria per sbloccare e firmare",
-      "maxEntriesDefault": "min 8 caratteri"
-    },
-    "lists": {
-      "title": "Mute list (NIP-51)",
-      "blocklist": {
-        "title": "Pubkey silenziate",
-        "description": "Nascondi account nei client compatibili pubblicando una mute list NIP-51.",
-        "add": "+ Aggiungi pubkey da silenziare"
-      },
-      "trustlist": {
-        "title": "Parole silenziate",
-        "description": "Filtra argomenti e frasi che preferisci non vedere.",
-        "add": "+ Aggiungi parola o hashtag da silenziare"
-      }
-    }
-  },
-  "dashboard": {
-    "badge": "Account",
-    "title": "Cambia identità con un clic",
-    "nodes": "Account",
-    "edges": "Siti approvati",
-    "cacheHitRate": "Stato del vault",
-    "avgQueryTime": "Latenza di firma",
-    "lastSync": "Account attivo: {time}",
-    "visualize": {
-      "title": "Selettore di account",
-      "comingSoon": "",
-      "description": "Gestisci più identità e cambia il signer attivo all'istante"
-    }
-  },
-  "wallet": {
-    "badge": "Wallet Lightning",
-    "title": "Collega un portafoglio per inviare zap",
-    "description": "Invia sat, crea fatture e consulta l’attività nell’estensione. Le azioni disponibili dipendono dal portafoglio e dai suoi permessi.",
-    "quickSetup": {
-      "title": "Configurazione rapida"
-    },
-    "nwc": {
-      "title": "Nostr Wallet Connect"
-    },
-    "lnbits": {
-      "title": "LNbits"
-    },
-    "webln": {
-      "title": "Provider WebLN"
-    },
-    "autoApprove": {
-      "title": "Approva automaticamente i piccoli pagamenti",
-      "description": "Un unico limite in sat vale per ogni pagamento automatico e per il totale di tutti i siti nelle ultime 24 ore. Imposta zero per controllare ogni pagamento."
-    }
-  },
-  "privacy": {
-    "badge": "Privacy",
-    "title": "I tuoi dati, le tue regole",
-    "remote": {
-      "title": "Firma su questo dispositivo",
-      "description": "La cassaforte cifra le chiavi locali. Decidi tu come le app possono usarle.",
-      "features": {
-        "signing": "Firma senza condividere la chiave privata",
-        "publicKey": "Scegli i siti che possono vedere la chiave pubblica",
-        "access": "Controlla o revoca i permessi salvati"
-      }
-    },
-    "local": {
-      "title": "Connessioni di rete",
-      "description": "Alcune azioni inviano dati ad altri servizi. Ecco alcuni esempi di connessioni dell’estensione.",
-      "features": {
-        "relays": "Relay per leggere e pubblicare eventi",
-        "payments": "Fornitori di portafogli per i pagamenti",
-        "remoteSigner": "Firmatari remoti per gli account abbinati"
-      },
-      "badge": "Condivisione dei dati"
-    }
-  },
-  "getStarted": {
-    "badge": "Inizia",
-    "title": "Operativo in pochi minuti",
-    "steps": {
-      "install": {
-        "title": "Installa l'estensione",
-        "description": "Aggiungi a Chrome, Firefox o Brave"
-      },
-      "pubkey": {
-        "title": "Configura il tuo account",
-        "description": "Crea nuove chiavi, importa nsec, aggiungi watch-only o connettiti via NIP-46"
-      },
-      "mode": {
-        "title": "Metti in sicurezza il tuo vault",
-        "description": "Scegli come sbloccare la cassaforte e imposta il blocco automatico."
-      },
-      "scoring": {
-        "title": "Imposta i permessi dei siti",
-        "description": "Scegli cosa ogni app può firmare e approva le richieste"
-      },
-      "browse": {
-        "title": "Naviga su Nostr",
-        "description": "Scegli l’estensione del browser quando accedi. Controlla il sito e l’account selezionato."
-      }
+    "limits": {
+      "title": "Imposta un limite per gli zap",
+      "description": "Un solo limite vale per ogni pagamento automatico e per il totale su tutti i siti in 24 ore. Imposta zero per controllare ogni zap."
     }
   },
   "api": {
-    "badge": "API per sviluppatori",
-    "title": "Crea app Nostr su window.nostr",
-    "viewDocs": "Consulta la documentazione completa dell'API"
-  },
-  "pricing": {
-    "title": "Gratuita e open source",
-    "description": "Esplora il codice dell’estensione, crea app con l’SDK o ospita il tuo Oracle."
-  },
-  "pageDetails": {
-    "installDescription": "Aggiungila a Chrome, Brave, Edge, Opera o Firefox",
-    "vaultDescription": "Scegli come sbloccare la cassaforte e imposta il blocco automatico.",
-    "noTrackingAnalytics": "Nessun tracciamento o analisi"
+    "title": "Aggiungi l’accesso con Nostr al tuo sito",
+    "description": "Usa l’API NIP-07 dell’estensione per richiedere chiavi pubbliche, firme e cifratura dei messaggi.",
+    "viewDocs": "Leggi la documentazione API",
+    "example": "Vedi un esempio di firma"
   }
 }

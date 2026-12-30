@@ -1,10 +1,9 @@
-import HeroAnimation from "@/components/HeroAnimation";
+import { FeaturedArtwork } from "@/components/illustrations/FeaturedArtwork";
 import { serializeJsonLd } from '@/lib/serialize-jsonld';
 import { withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Badge, LinkButton, ExternalLinkButton, Section, SectionHeader, CodeBlock } from "@/components/ui";
-import { ScrollReveal } from "@/components/ui";
+import { PageHero, LinkButton, ExternalLinkButton, Section, SectionHeader, CodeBlock } from "@/components/ui";
 import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl } from "@/lib/metadata";
 import { type Locale } from "@/i18n/config";
 
@@ -72,20 +71,17 @@ export default async function OraclePage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <main>
-      <section className="relative overflow-hidden -mt-16 pt-40 pb-24 lg:pt-48 lg:pb-32">
-        <HeroAnimation color="#6366f1" />
-        <div className="relative max-w-4xl mx-auto px-6 text-center">
-          <ScrollReveal animation="fade-up" immediate>
-            <Badge className="mb-6">{t("hero.badge")}</Badge>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">{t("hero.title")}</h1>
-            <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto leading-relaxed">{t("showcase.intro")}</p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <LinkButton href="/docs/oracle">{t("hero.apiDocs")}</LinkButton>
-              <LinkButton href="#public-instance" variant="secondary">{t("publicInstance.title")}</LinkButton>
-            </div>
-          </ScrollReveal>
+      <PageHero
+        align="left"
+        title={t("hero.title")}
+        subtitle={t("showcase.intro")}
+        artwork={<FeaturedArtwork art="oracle" priority />}
+      >
+        <div className="mt-7 flex flex-wrap gap-3">
+          <LinkButton href="/docs/oracle">{t("hero.apiDocs")}</LinkButton>
+          <LinkButton href="#public-instance" variant="secondary">{t("publicInstance.title")}</LinkButton>
         </div>
-      </section>
+      </PageHero>
 
       <Section padding="md">
         <div className="grid gap-12 lg:grid-cols-2 items-center">
@@ -105,7 +101,7 @@ export default async function OraclePage({ params }: Props) {
         </div>
       </Section>
 
-      <Section background="gray" padding="md">
+      <Section className="bg-white dark:bg-gray-900" padding="md">
         <SectionHeader title={t("showcase.featuresTitle")} />
         <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
           {capabilities.map(key => <div key={key} className="border-t border-primary/20 pt-6">

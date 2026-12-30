@@ -239,7 +239,7 @@ export default async function NewsPage({ params, searchParams }: Props) {
           </aside>
 
           <aside className="min-w-0 space-y-8 lg:col-start-2 lg:row-start-1 xl:col-start-3" aria-label={t('layout.resources')}>
-            <NewsletterSection compact />
+            <NewsletterSection variant="compact" />
             {archiveMonths.length > 0 && (
               <section id="news-archive" aria-labelledby="archive-heading" className="scroll-mt-24">
                 <h2 id="archive-heading" className="mb-3 border-b border-gray-300 pb-3 text-base font-bold dark:border-gray-700">{t('archive.title')}</h2>

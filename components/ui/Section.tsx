@@ -20,16 +20,16 @@ export function SectionHeader({
   className = "",
 }: SectionHeaderProps) {
   return (
-    <div className={`${centered ? "text-center" : ""} mb-12 lg:mb-16 ${className}`}>
+    <div className={`${centered ? "text-center" : ""} mb-7 md:mb-10 ${className}`}>
       {(badge || badgeIcon) && (
         <div className="inline-flex items-center gap-2 text-primary mb-6">
           {badgeIcon}
           {badge && <span className="font-semibold text-sm uppercase tracking-wider">{badge}</span>}
         </div>
       )}
-      <h2 className="text-3xl md:text-4xl font-bold mb-4">{title}</h2>
+      <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-balance">{title}</h2>
       {description && (
-        <p className={`text-lg text-gray-600 dark:text-gray-400 ${centered ? "max-w-2xl mx-auto" : ""}`}>
+        <p className={`mt-3 text-lg text-pretty text-gray-600 dark:text-gray-400 ${centered ? "max-w-2xl mx-auto" : ""}`}>
           {description}
         </p>
       )}
@@ -52,9 +52,9 @@ const bgStyles = {
 };
 
 const paddingStyles = {
-  sm: "py-16",
-  md: "py-20",
-  lg: "py-24",
+  sm: "py-9 md:py-12",
+  md: "py-12 md:py-16",
+  lg: "py-14 md:py-20",
 };
 
 export function Section({

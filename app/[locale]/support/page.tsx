@@ -1,14 +1,15 @@
-import { serializeJsonLd } from '@/lib/serialize-jsonld';
+import { faqJsonLd, JsonLd } from "@/lib/jsonld";
 import { withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
-import { PageHero, ScrollReveal, Section, SectionHeader, AccordionList } from "@/components/ui";
+import { ExternalLinkIcon, LockOutlineIcon } from "@/components/icons";
+import { PageHero, LinkButton, Section, focusRing, AccordionList } from "@/components/ui";
 import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl } from "@/lib/metadata";
 import { type Locale } from "@/i18n/config";
 
 type Props = {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: Locale }>;
 };
 
 /**
@@ -20,9 +21,18 @@ const ISSUE_FORMS = "https://github.com/nostr-wot/nostr-wot-extension/issues/new
 const BUG_REPORT_URL = `${ISSUE_FORMS}?template=bug_report.yml&title=${encodeURIComponent("[Mobile app] ")}`;
 const FEATURE_REQUEST_URL = `${ISSUE_FORMS}?template=feature_request.yml&title=${encodeURIComponent("[Mobile app] ")}`;
 
-const FAQ_KEYS = ["createAccount", "backup", "pairRemote", "wallet", "network", "forgotPassword"] as const;
+const feedbackLinks = [
+  { id: "bug", href: BUG_REPORT_URL },
+  { id: "feature", href: FEATURE_REQUEST_URL },
+] as const;
 
-const INCLUDE_KEYS = ["version", "os", "device", "language", "steps"] as const;
+const policyLinks = [
+  { id: "privacy", href: "/privacy#app" },
+  { id: "terms", href: "/terms#app" },
+  { id: "extensionHelp", href: "/help" },
+] as const;
+
+const textLink = `rounded font-medium text-primary-dark hover:underline dark:text-indigo-300 ${focusRing}`;
 
 async function pageMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -33,13 +43,13 @@ async function pageMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    keywords: ["nostr wot support", "nostr wot app", "nostr signer ios"],
-    alternates: generateAlternates("/support", locale as Locale),
+    keywords: ["nostr wot support", "nostr wot app", "nostr signer android", "nostr signer ios"],
+    alternates: generateAlternates("/support", locale),
     openGraph: generateOpenGraph({
       title,
       description,
       path: "/support",
-      locale: locale as Locale,
+      locale,
     }),
     twitter: generateTwitter({ title, description }),
   };
@@ -49,17 +59,23 @@ export default async function SupportPage({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations("support");
 
-  const faqItems = FAQ_KEYS.map((key) => ({
-    question: t(`faq.items.${key}.question`),
-    answer: t(`faq.items.${key}.answer`),
-  }));
+  const privacy = await getTranslations("privacy.app.topics");
+  const faqItems = [
+    { question: t("faq.createAccount.question"), answer: t("faq.createAccount.answer") },
+    { question: t("faq.backup"), answer: privacy("recovery.description") },
+    { question: t("faq.pairRemote.question"), answer: t("faq.pairRemote.answer") },
+    { question: t("faq.wallet"), answer: privacy("hostedWallet.description") },
+    { question: t("faq.network.question"), answer: t("faq.network.answer") },
+    { question: t("faq.copies"), answer: privacy("copies.description") },
+    { question: t("faq.report.question"), answer: t("faq.report.answer") },
+  ];
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": t("meta.title"),
     "description": t("meta.description"),
-    "url": getFullUrl("/support", locale as Locale),
+    "url": getFullUrl("/support", locale),
     "inLanguage": locale,
     "publisher": {
       "@type": "Organization",
@@ -68,114 +84,69 @@ export default async function SupportPage({ params }: Props) {
       "contactPoint": {
         "@type": "ContactPoint",
         "contactType": "customer support",
-        "url": getFullUrl("/contact", locale as Locale),
+        "url": getFullUrl("/contact", locale),
       },
     },
   };
 
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": faqItems.map((item) => ({
-      "@type": "Question",
-      "name": item.question,
-      "acceptedAnswer": { "@type": "Answer", "text": item.answer },
-    })),
-  };
-
-  const cardClass =
-    "flex flex-col h-full bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 hover:border-primary dark:hover:border-primary transition-colors";
-
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }}
-      />
+      <JsonLd data={[jsonLd, faqJsonLd(faqItems)]} />
       <main>
-        {/* Hero */}
-        <PageHero variant="compact" title={t("hero.title")} subtitle={t("hero.subtitle")} />
+        <PageHero variant="compact" title={t("hero.title")} subtitle={t("hero.subtitle")} align="left" />
 
-        {/* Ways to get help */}
-        <section className="py-12">
-          <div className="max-w-4xl mx-auto px-6">
-            <h2 className="text-2xl font-bold mb-6 text-center">{t("channels.title")}</h2>
-            <div className="grid md:grid-cols-3 gap-6">
-              <Link href="/contact" className={cardClass}>
-                <h3 className="font-semibold mb-2">{t("channels.contact.title")}</h3>
-                <p className="text-gray-600 dark:text-gray-400 text-sm">{t("channels.contact.description")}</p>
-              </Link>
-              <a href={BUG_REPORT_URL} target="_blank" rel="noopener noreferrer" className={cardClass}>
-                <h3 className="font-semibold mb-2">{t("channels.bug.title")}</h3>
-                <p className="text-gray-600 dark:text-gray-400 text-sm">{t("channels.bug.description")}</p>
-              </a>
-              <a href={FEATURE_REQUEST_URL} target="_blank" rel="noopener noreferrer" className={cardClass}>
-                <h3 className="font-semibold mb-2">{t("channels.feature.title")}</h3>
-                <p className="text-gray-600 dark:text-gray-400 text-sm">{t("channels.feature.description")}</p>
-              </a>
+        <Section padding="sm">
+          <div className="grid items-start gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
+            <div>
+              <h2 className="mb-4 text-2xl font-bold tracking-tight">{t("channels.title")}</h2>
+              <LinkButton href="/contact">{t("channels.contact")}</LinkButton>
+              <nav aria-label={t("channels.title")} className="mt-5">
+                {feedbackLinks.map(({ id, href }) => (
+                  <a
+                    key={id}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`flex min-h-11 items-center justify-between gap-2 border-b border-gray-200 py-3 dark:border-gray-800 ${textLink}`}
+                  >
+                    {t(`channels.${id}`)}
+                    <span aria-hidden="true"><ExternalLinkIcon className="size-4" /></span>
+                  </a>
+                ))}
+              </nav>
+              <p className="mt-3 text-sm leading-relaxed text-gray-600 dark:text-gray-400">{t("channels.public")}</p>
+              <p className="mt-5 flex items-start gap-3 rounded-xl bg-indigo-50 p-4 text-sm leading-relaxed text-gray-800 dark:bg-indigo-950/50 dark:text-gray-200">
+                <span aria-hidden="true" className="mt-0.5 shrink-0 text-primary-dark dark:text-indigo-300"><LockOutlineIcon className="size-5" /></span>
+                {t("channels.never")}
+              </p>
             </div>
-            <p className="text-gray-600 dark:text-gray-400 text-sm mt-6 text-center">{t("channels.inApp")}</p>
-          </div>
-        </section>
 
-        {/* What to include */}
-        <section className="pb-12">
-          <div className="max-w-3xl mx-auto px-6">
-            <h2 className="text-2xl font-bold mb-4">{t("include.title")}</h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-4">{t("include.description")}</p>
-            <ul className="list-disc pl-6 text-gray-600 dark:text-gray-400 space-y-2 mb-6">
-              {INCLUDE_KEYS.map((key) => (
-                <li key={key}>{t(`include.items.${key}`)}</li>
+            <div className="min-w-0">
+              <h2 className="mb-5 text-2xl font-bold tracking-tight">{t("faq.title")}</h2>
+              <AccordionList variant="rows" items={faqItems} />
+
+              <section id="delete-data" className="mt-10 scroll-mt-24 space-y-4 leading-relaxed text-gray-600 dark:text-gray-300">
+                <h2 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">{t("deleteData.title")}</h2>
+                <p>{t("deleteData.local")}</p>
+                <p>{t("deleteData.hosted")}</p>
+                <p>
+                  {t.rich("deleteData.contact", {
+                    form: chunks => <Link href="/contact" className={textLink}>{chunks}</Link>,
+                  })}
+                </p>
+              </section>
+            </div>
+          </div>
+          <nav aria-label={t("policies.title")} className="mt-10 border-t border-gray-200 pt-5 dark:border-gray-800">
+            <ul className="flex flex-wrap gap-x-7 gap-y-1">
+              {policyLinks.map(({ id, href }) => (
+                <li key={id}>
+                  <Link href={href} className={`inline-flex min-h-11 items-center text-sm ${textLink}`}>{t(`policies.${id}`)}</Link>
+                </li>
               ))}
             </ul>
-            <div className="bg-trust-yellow/5 border border-trust-yellow/20 rounded-xl p-4">
-              <p className="text-gray-700 dark:text-gray-300 font-medium mb-0">{t("include.never")}</p>
-            </div>
-          </div>
-        </section>
-
-        {/* FAQ */}
-        <Section background="gray" padding="md">
-          <ScrollReveal animation="fade-up">
-            <SectionHeader title={t("faq.title")} />
-          </ScrollReveal>
-          <AccordionList items={faqItems} />
+          </nav>
         </Section>
-
-        {/* Deleting your data */}
-        <section id="delete-data" className="py-12">
-          <div className="max-w-3xl mx-auto px-6">
-            <h2 className="text-2xl font-bold mb-4">{t("deleteData.title")}</h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-4">{t("deleteData.description")}</p>
-
-            <p className="text-gray-600 dark:text-gray-400">
-              {t("deleteData.contact")}{" "}
-              <Link href="/contact" className="text-primary hover:underline">{t("deleteData.contactLink")}</Link>.
-            </p>
-          </div>
-        </section>
-
-        {/* Policies */}
-        <section className="pb-16">
-          <div className="max-w-3xl mx-auto px-6">
-            <h2 className="text-2xl font-bold mb-4">{t("policies.title")}</h2>
-            <ul className="list-disc pl-6 text-gray-600 dark:text-gray-400 space-y-2">
-              <li>
-                <Link href="/privacy#app" className="text-primary hover:underline">{t("policies.privacy")}</Link>
-              </li>
-              <li>
-                <Link href="/terms#app" className="text-primary hover:underline">{t("policies.terms")}</Link>
-              </li>
-              <li>
-                <Link href="/help" className="text-primary hover:underline">{t("policies.extensionHelp")}</Link>
-              </li>
-            </ul>
-          </div>
-        </section>
       </main>
     </>
   );

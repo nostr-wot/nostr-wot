@@ -6,6 +6,7 @@ import { focusRing } from "./focus-ring";
 export interface TabItem {
   id: string;
   label: string;
+  icon?: ReactNode;
   content: ReactNode;
 }
 
@@ -18,7 +19,13 @@ export interface TabItem {
  * rather than being unmounted, so all of the content is still present in the
  * HTML a crawler receives. Only its visibility changes.
  */
-export function Tabs({ items, label, className = "" }: { items: TabItem[]; label: string; className?: string }) {
+export function Tabs({ items, label, className = "", variant = "underline" }: {
+  items: TabItem[];
+  label: string;
+  className?: string;
+  variant?: "underline" | "segmented";
+}) {
+  const segmented = variant === "segmented";
   const [active, setActive] = useState(items[0]?.id);
   const base = useId();
   const tabs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -50,7 +57,9 @@ export function Tabs({ items, label, className = "" }: { items: TabItem[]; label
         role="tablist"
         aria-label={label}
         onKeyDown={onKeyDown}
-        className="flex flex-wrap gap-1 border-b border-gray-200 dark:border-gray-800"
+        className={segmented
+          ? "mx-auto flex w-fit max-w-full rounded-xl bg-gray-200/70 p-1 dark:bg-gray-800"
+          : "flex flex-wrap gap-1 border-b border-gray-200 dark:border-gray-800"}
       >
         {items.map(item => {
           const selected = item.id === active;
@@ -67,14 +76,15 @@ export function Tabs({ items, label, className = "" }: { items: TabItem[]; label
               aria-controls={`${base}-panel-${item.id}`}
               tabIndex={selected ? 0 : -1}
               onClick={() => setActive(item.id)}
-              className={`-mb-px rounded-t-lg border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${focusRing} ${
-                selected
-                  // primary is 4.27:1 on the light page background, under the 4.5:1 bar for
-                  // this size; primary-dark clears it and the border keeps the indicator.
-                  ? "border-primary text-primary-dark dark:text-primary"
-                  : "border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-900 dark:text-gray-400 dark:hover:border-gray-600 dark:hover:text-white"
+              className={`inline-flex min-w-0 items-center justify-center gap-2 py-2.5 text-sm font-semibold transition-colors ${focusRing} ${segmented
+                ? "rounded-lg px-2.5 sm:px-6 aria-selected:bg-white aria-selected:shadow-sm dark:aria-selected:bg-gray-700"
+                : "-mb-px rounded-t-lg border-b-2 border-transparent px-4 hover:border-gray-300 aria-selected:border-primary"
+              } ${selected
+                ? "text-primary-dark dark:text-indigo-300"
+                : "text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
               }`}
             >
+              {item.icon && <span aria-hidden="true" className="hidden sm:inline-flex">{item.icon}</span>}
               {item.label}
             </button>
           );
@@ -90,7 +100,7 @@ export function Tabs({ items, label, className = "" }: { items: TabItem[]; label
             aria-labelledby={`${base}-tab-${item.id}`}
             tabIndex={0}
             hidden={!selected}
-            className="pt-6 outline-none"
+            className={`rounded-xl ${segmented ? "mt-9 md:mt-12" : "pt-6"} ${focusRing}`}
           >
             <div className={selected ? "reveal-in" : undefined}>{item.content}</div>
           </div>

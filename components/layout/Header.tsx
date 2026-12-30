@@ -1,34 +1,49 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { usePathname } from "@/i18n/routing";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/routing";
-import { LinkButton, ThemeToggle, LanguageSwitcher } from "../ui";
+import { Link, usePathname } from "@/i18n/routing";
+import { LinkButton, ThemeToggle, LanguageSwitcher, focusRing } from "@/components/ui";
 import { BrandLockup } from "@/components/icons/BrandLockup";
+import { CloseIcon, LogoIcon } from "@/components/icons";
 
-const navLinkStyles = "text-gray-600 dark:text-gray-400 font-medium hover:text-gray-900 dark:hover:text-white transition-colors hidden md:block";
-
-function subscribeToScroll(notify: () => void) {
-  window.addEventListener("scroll", notify, { passive: true });
-  return () => window.removeEventListener("scroll", notify);
-}
-
-const readAtTop = () => window.scrollY <= 16;
-const readServerAtTop = () => true;
+const navigation = [
+  ["/features", "features"],
+  ["/guides", "guides"],
+  ["/docs", "developers"],
+  ["/news", "news"],
+  ["/help", "help"],
+] as const;
 
 export default function Header() {
   const t = useTranslations("common");
-
+  const labels = useTranslations("docs.labels");
   const pathname = usePathname();
   const header = useRef<HTMLElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [scrollPath, setScrollPath] = useState(pathname);
-  const atTop = useSyncExternalStore(subscribeToScroll, readAtTop, readServerAtTop);
   if (scrollPath !== pathname) {
     setScrollPath(pathname);
     setHidden(false);
+    setOpen(false);
   }
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const close = () => setOpen(false);
+    document.addEventListener("pointerdown", closeOutside);
+    desktop.addEventListener("change", close);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      desktop.removeEventListener("change", close);
+    };
+  }, [open]);
 
   useEffect(() => {
     let lastY = window.scrollY;
@@ -36,8 +51,7 @@ export default function Header() {
       const y = Math.max(0, window.scrollY);
       if (y <= 64) setHidden(false);
       else if (Math.abs(y - lastY) > 8) {
-        // Keep an open menu or keyboard-focused navigation available.
-        const interacting = header.current?.querySelector(":focus-visible") || header.current?.querySelector('[aria-expanded="true"]');
+        const interacting = header.current?.querySelector(':focus-visible, [aria-expanded="true"]');
         setHidden(y > lastY && !interacting);
       } else return;
       lastY = y;
@@ -47,41 +61,65 @@ export default function Header() {
   }, [pathname]);
 
   return (
-    <header ref={header} onFocusCapture={() => setHidden(false)} className={`fixed top-0 left-0 right-0 z-50 h-16 transition-[transform,background-color,backdrop-filter] duration-200 motion-reduce:transition-none ${hidden ? "-translate-y-full" : "translate-y-0"} ${atTop ? "bg-transparent" : "bg-white/90 dark:bg-gray-950/90 backdrop-blur-md border-b border-gray-200/30 dark:border-gray-800/30"}`}>
-      <div className="max-w-6xl mx-auto px-6 h-full flex items-center justify-between">
-        <Link
-          href="/"
-          className="flex items-center gap-2 font-semibold text-xl text-gray-900 dark:text-white hover:no-underline"
-        >
-          <BrandLockup />
+    <header
+      ref={header}
+      onFocusCapture={() => setHidden(false)}
+      onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}
+      onKeyDown={event => {
+        if (open && event.key === "Escape") {
+          setOpen(false);
+          trigger.current?.focus();
+        }
+      }}
+      className={`fixed inset-x-0 top-0 z-50 h-16 border-b border-gray-200/70 bg-white/95 backdrop-blur-md transition-transform duration-200 motion-reduce:transition-none dark:border-gray-800 dark:bg-gray-950/95 ${hidden ? "-translate-y-full" : ""}`}
+    >
+      <nav aria-label={labels("navigation")} className="mx-auto flex h-full max-w-6xl items-center gap-2 px-3 min-[375px]:px-6 lg:gap-6">
+        <Link href="/" onClick={() => setOpen(false)} className={`mr-auto inline-flex rounded ${focusRing}`}>
+          <span className="min-[360px]:hidden"><LogoIcon /><span className="sr-only">Nostr WoT</span></span>
+          <span className="hidden min-[360px]:inline-flex"><BrandLockup /></span>
         </Link>
-
-        <nav className="flex items-center gap-2 md:gap-4">
-          <Link href="/features" className={navLinkStyles}>
-            {t("nav.features")}
-          </Link>
-          <Link href="/help" className="text-gray-600 dark:text-gray-400 font-medium hover:text-primary text-sm sm:text-base">
-            {t("nav.help")}
-          </Link>
-          <Link href="/docs" className={navLinkStyles}>
-            {t("nav.developers")}
-          </Link>
-          <Link href="/news" className={navLinkStyles}>
-            {t("nav.news")}
-          </Link>
-
-          <div className="hidden sm:block">
-          <LinkButton href="/download" className="hover-lift">
-            {t("buttons.download")}
-          </LinkButton>
-          </div>
-
-          <div className="flex items-center">
+        <div className="lg:hidden">
+          <LinkButton href="/download" size="sm" onClick={() => setOpen(false)}>{t("buttons.download")}</LinkButton>
+        </div>
+        <button
+          ref={trigger}
+          type="button"
+          className={`grid size-10 shrink-0 place-items-center rounded-lg hover:bg-gray-100 lg:hidden dark:hover:bg-gray-800 ${focusRing}`}
+          aria-label={labels(open ? "closeNavigation" : "toggleNavigation")}
+          aria-expanded={open}
+          aria-controls="site-navigation"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <CloseIcon className="size-5" /> : (
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          )}
+        </button>
+        <div
+          id="site-navigation"
+          className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-16 max-h-[calc(100dvh-4rem)] flex-col overflow-auto border-b border-gray-200 bg-white px-6 py-3 shadow-md lg:static lg:flex lg:max-h-none lg:flex-row lg:items-center lg:gap-6 lg:overflow-visible lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none dark:border-gray-800 dark:bg-gray-950 lg:dark:bg-transparent`}
+        >
+          {navigation.map(([href, key]) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={pathname === href ? "page" : undefined}
+              onClick={() => setOpen(false)}
+              className={`rounded py-3 font-medium text-gray-600 hover:text-gray-950 aria-current:text-primary-dark lg:py-1 lg:text-sm dark:text-gray-300 dark:hover:text-white dark:aria-current:text-indigo-300 ${focusRing}`}
+            >
+              {t(`nav.${key}`)}
+            </Link>
+          ))}
+          <div className="flex items-center justify-between border-t border-gray-200 pt-3 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-4 dark:border-gray-800">
             <LanguageSwitcher />
             <ThemeToggle />
           </div>
-        </nav>
-      </div>
+          <div className="hidden lg:block">
+            <LinkButton href="/download" size="sm">{t("buttons.download")}</LinkButton>
+          </div>
+        </div>
+      </nav>
     </header>
   );
 }

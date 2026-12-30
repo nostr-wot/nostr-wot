@@ -179,6 +179,19 @@ export function collectionPageJsonLd(args: {
   };
 }
 
+/** Share the same questions and answers as the page's visible disclosures. */
+export function faqJsonLd(items: ReadonlyArray<{ question: string; answer: string }>) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  };
+}
+
 /** Renders one or more JSON-LD graphs as script tags. */
 export function JsonLd({ data }: { data: object | object[] }) {
   const graphs = Array.isArray(data) ? data : [data];

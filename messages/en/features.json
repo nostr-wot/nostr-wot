@@ -1,304 +1,43 @@
 {
   "meta": {
-    "title": "Nostr WoT Features for Accounts, Signing and Zaps",
-    "description": "Explore Nostr WoT’s encrypted vault, NIP-46 remote signing, site permissions and Lightning wallet options. Manage your profile, relays and mute list."
+    "title": "Nostr WoT features for your browser and Android",
+    "description": "Explore Nostr WoT for browsers and Android. Choose which Nostr apps can request signatures, manage accounts and use Lightning in the browser extension."
   },
   "hero": {
-    "badge": "Extension Features",
-    "title": "Your signer and wallet",
-    "titleHighlight": "in one extension",
-    "description": "Switch between accounts, review signing requests and send zaps. Set permissions for each website and manage your profile, relays and mute list."
+    "title": "Sign in to Nostr on the web or Android",
+    "description": "Choose an account and review what each app asks you to sign. Your private key stays with your signer."
   },
-  "extensionOverview": {
-    "badge": "What You Get",
-    "title": "Your signer and wallet in one extension",
-    "description": "Choose the features you want to use. You can sign in without connecting a wallet.",
-    "signer": {
-      "title": "NIP-07 Signer",
-      "description": "Compatible apps use window.nostr to request signatures and message encryption (NIP-44 or legacy NIP-04)."
+  "topics": {
+    "title": "Accounts, permissions and zaps",
+    "accounts": {
+      "title": "Set up your account",
+      "description": "Use a passkey or recovery phrase, import a key or connect a remote signer."
     },
-    "vault": {
-      "title": "Encrypted Vault",
-      "description": "AES-256-GCM encrypted key storage with auto-lock and secure backup"
+    "android": {
+      "title": "Sign on Android",
+      "description": "Choose an account on your phone and approve or decline requests from compatible apps."
     },
-    "multiAccount": {
-      "title": "Multi-Account",
-      "description": "HD derivation, watch-only, NIP-46 remote signer — switch identities instantly"
-    },
-    "wallet": {
-      "title": "Lightning Wallet",
-      "description": "Connect via NWC or LNbits, or create a hosted wallet with Quick Setup."
-    },
-    "badges": {
-      "title": "Profile & Relays",
-      "description": "Edit your kind:0 profile and manage NIP-65 relays and your NIP-51 mute list"
+    "profiles": {
+      "title": "Switch profiles",
+      "description": "Switch accounts, edit your profile and choose your relays and muted words."
     },
     "permissions": {
-      "title": "Granular Permissions",
-      "description": "Per-account, per-domain, per-method controls with activity logging"
+      "title": "Set website permissions",
+      "description": "Allow, block or review each request. Payment approvals are separate from signing."
     },
-    "webln": {
-      "title": "WebLN Provider",
-      "description": "Sites can request payments via window.webln with your approval"
+    "wallet": {
+      "title": "Connect a Lightning wallet",
+      "description": "Use NWC or LNbits in the extension. With Quick Setup, the provider holds your funds."
     },
-    "i18n": {
-      "title": "6 Languages",
-      "description": "English, Spanish, Portuguese, German, French, and Italian"
-    }
-  },
-  "universalApi": {
-    "badge": "NIP-07 Signer API",
-    "title": "One signer for compatible sites",
-    "description": "Apps use window.nostr to request signatures without receiving your private key. The experimental Web of Trust API is separate and disabled by default.",
-    "compatibleApps": "Other NIP-07 apps"
-  },
-  "chooseSource": {
-    "badge": "Set Up Your Account",
-    "title": "Three ways to bring your identity",
-    "description": "Pick what fits your needs",
-    "remote": {
-      "title": "Create New Keys",
-      "description": "Create an account with a supported passkey or a 24-word recovery phrase.",
-      "features": {
-        "instant": "Instant onboarding",
-        "noStorage": "HD-derived (BIP-32) keys",
-        "default": "Encrypted at rest",
-        "selfHosted": "Set up recovery during onboarding"
-      },
-      "bestFor": "New users starting fresh on Nostr"
-    },
-    "local": {
-      "title": "Import a key or phrase",
-      "description": "Already have keys? Paste your nsec or seed and the extension takes over signing locally.",
-      "features": {
-        "privacy": "Encrypted local storage",
-        "relays": "Bring your existing identity",
-        "offline": "Sign on this device",
-        "export": "Export/re-import anytime"
-      },
-      "bestFor": "Existing Nostr users migrating in"
-    },
-    "hybrid": {
-      "title": "NIP-46 Remote Signer",
-      "description": "Keep keys on a bunker or remote signer. The extension routes signing requests without holding the key.",
-      "features": {
-        "fast": "Keys stay on the bunker",
-        "privacy": "Review requests on your signer",
-        "coverage": "Pair with a compatible NIP-46 signer",
-        "fallback": "Add watch-only accounts too"
-      },
-      "recommended": "Advanced"
-    }
-  },
-  "trustScoring": {
-    "badge": "Per-Site Permissions",
-    "title": "Not every site gets the same access",
-    "description": "Define what each app is allowed to do",
-    "formula": "permission = account × domain × method",
-    "distance": {
-      "title": "Permission Scopes",
-      "description": "Grants are scoped as narrowly as you like:",
-      "headers": {
-        "hops": "Scope",
-        "default": "Applies to",
-        "custom": "Meaning"
-      },
-      "rows": {
-        "hop1": "Account",
-        "hop1Weight": "1 identity",
-        "hop1Meaning": "Which key can sign",
-        "hop2": "Domain",
-        "hop2Weight": "1 site",
-        "hop2Meaning": "Which app is asking",
-        "hop3": "Method",
-        "hop3Weight": "1 call",
-        "hop3Meaning": "signEvent, nip44, etc.",
-        "hop4": "Kind",
-        "hop4Weight": "1 event kind",
-        "hop4Meaning": "Limit signEvent by kind"
-      }
-    },
-    "bonuses": {
-      "title": "Approval Modes",
-      "description": "Decide how much you get asked:",
-      "headers": {
-        "signal": "Mode",
-        "multiplier": "Behavior"
-      },
-      "rows": {
-        "hop2Paths": "Ask every time",
-        "hop2Bonus": "Prompt",
-        "hop3Paths": "Remember for session",
-        "hop3Bonus": "Auto",
-        "hop4Paths": "Always allow",
-        "hop4Bonus": "Silent",
-        "maxBonus": "Revoke any grant instantly"
-      }
-    },
-    "thresholds": {
-      "title": "Access Levels",
-      "description": "Set boundaries per site:",
-      "trusted": {
-        "label": "Allowed",
-        "range": "Trusted site",
-        "meaning": "Sign without prompts"
-      },
-      "neutral": {
-        "label": "Ask",
-        "range": "New site",
-        "meaning": "Prompt for approval"
-      },
-      "untrusted": {
-        "label": "Blocked",
-        "range": "Denied site",
-        "meaning": "Reject all requests"
-      }
-    }
-  },
-  "formula": {
-    "badge": "Encrypted Vault",
-    "title": "Your keys. Encrypted. Local.",
-    "example": {
-      "title": "Example:",
-      "description": "For password-protected vaults, PBKDF2 derives a key from the password and a salt. The vault uses AES-256-GCM to encrypt local keys."
-    }
-  },
-  "settings": {
-    "badge": "Profile & Relays",
-    "title": "Manage your Nostr presence",
-    "relays": {
-      "title": "Relay List (NIP-65)",
-      "description": "Choose your read and write relays:"
-    },
-    "syncDepth": {
-      "title": "Profile (kind:0)",
-      "description": "Edit the metadata clients display:",
-      "headers": {
-        "depth": "Field",
-        "nodes": "Example",
-        "storage": "Kind",
-        "time": "Type"
-      }
-    },
-    "cache": {
-      "title": "Auto-Lock",
-      "ttl": "Timer:",
-      "ttlDesc": "Lock the vault after inactivity",
-      "ttlDefault": "default: 15 min",
-      "maxEntries": "Password:",
-      "maxEntriesDesc": "Required to unlock and sign",
-      "maxEntriesDefault": "min 8 characters"
-    },
-    "lists": {
-      "title": "Mute List (NIP-51)",
-      "blocklist": {
-        "title": "Muted Pubkeys",
-        "description": "Hide accounts across compatible clients by publishing a NIP-51 mute list.",
-        "add": "+ Add pubkey to mute"
-      },
-      "trustlist": {
-        "title": "Muted Words",
-        "description": "Filter out topics and phrases you'd rather not see.",
-        "add": "+ Add muted word or hashtag"
-      }
-    }
-  },
-  "dashboard": {
-    "badge": "Accounts",
-    "title": "Switch identities in one click",
-    "nodes": "Accounts",
-    "edges": "Approved Sites",
-    "cacheHitRate": "Vault Status",
-    "avgQueryTime": "Sign Latency",
-    "lastSync": "Active account: {time}",
-    "visualize": {
-      "title": "Account Switcher",
-      "comingSoon": "",
-      "description": "Hold multiple identities and switch the active signer instantly"
-    }
-  },
-  "wallet": {
-    "badge": "Lightning Wallet",
-    "title": "Connect a wallet for zaps",
-    "description": "Send sats, create invoices and check activity in the extension. Available actions depend on the wallet and its permissions.",
-    "quickSetup": {
-      "title": "Quick Setup"
-    },
-    "nwc": {
-      "title": "Nostr Wallet Connect"
-    },
-    "lnbits": {
-      "title": "LNbits"
-    },
-    "webln": {
-      "title": "WebLN Provider"
-    },
-    "autoApprove": {
-      "title": "Auto-approve small payments",
-      "description": "One limit in sats covers each automatic payment and the total across sites over the last 24 hours. Set it to zero to review every payment."
-    }
-  },
-  "privacy": {
-    "badge": "Privacy",
-    "title": "Your data, your rules",
-    "remote": {
-      "title": "Signing on this device",
-      "description": "Local keys are encrypted in the vault. You decide how apps can use them.",
-      "features": {
-        "signing": "Sign without sharing your private key",
-        "publicKey": "Choose which sites can see your public key",
-        "access": "Review or revoke saved permissions"
-      }
-    },
-    "local": {
-      "title": "Network connections",
-      "description": "Some actions send data to other services. For example, the extension connects to these services when you use them.",
-      "features": {
-        "relays": "Relays for reading and publishing events",
-        "payments": "Wallet providers for payments",
-        "remoteSigner": "Remote signers for paired accounts"
-      },
-      "badge": "Data sharing"
-    }
-  },
-  "getStarted": {
-    "badge": "Get Started",
-    "title": "Up and running in minutes",
-    "steps": {
-      "install": {
-        "title": "Install extension",
-        "description": "Add to Chrome, Firefox, or Brave"
-      },
-      "pubkey": {
-        "title": "Set up your account",
-        "description": "Create new keys, import nsec, add watch-only, or connect via NIP-46"
-      },
-      "mode": {
-        "title": "Secure your vault",
-        "description": "Choose how to unlock the vault and set an auto-lock timer."
-      },
-      "scoring": {
-        "title": "Set site permissions",
-        "description": "Choose what each app can sign and approve requests"
-      },
-      "browse": {
-        "title": "Browse Nostr",
-        "description": "Choose the browser extension when signing in. Check the website and the selected account."
-      }
+    "limits": {
+      "title": "Set a zap limit",
+      "description": "One limit covers each automatic payment and the 24-hour total across sites. Set it to zero to review every zap."
     }
   },
   "api": {
-    "badge": "API for Developers",
-    "title": "Build Nostr apps on window.nostr",
-    "viewDocs": "View full API docs"
-  },
-  "pricing": {
-    "title": "Free and open source",
-    "description": "Explore the extension’s source code, build with the SDK or host your own Oracle."
-  },
-  "pageDetails": {
-    "installDescription": "Add to Chrome, Brave, Edge, Opera, or Firefox",
-    "vaultDescription": "Choose how to unlock the vault and set an auto-lock timer.",
-    "noTrackingAnalytics": "No tracking or analytics"
+    "title": "Add Nostr sign-in to your site",
+    "description": "Use the extension’s NIP-07 API to request public keys, signatures and message encryption.",
+    "viewDocs": "Read the API docs",
+    "example": "See a signing example"
   }
 }

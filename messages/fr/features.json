@@ -1,304 +1,43 @@
 {
   "meta": {
-    "title": "Comptes, signatures et paiements dans Nostr WoT",
-    "description": "Découvrez le coffre chiffré, la signature à distance NIP-46 et les autorisations par site de Nostr WoT. Gérez profil, relais et paiements Lightning."
+    "title": "Fonctions de Nostr WoT sur navigateur et Android",
+    "description": "Découvrez Nostr WoT sur navigateur et Android. Choisissez les applis qui peuvent demander une signature et utilisez Lightning dans l’extension du navigateur."
   },
   "hero": {
-    "badge": "Fonctionnalités de l'extension",
-    "title": "Votre signataire et votre portefeuille",
-    "titleHighlight": "dans une seule extension",
-    "description": "Changez de compte, vérifiez les demandes de signature et envoyez des zaps. Réglez les autorisations par site et gérez votre profil, vos relais et votre liste de masquage."
+    "title": "Accédez à Nostr sur le Web ou sur Android",
+    "description": "Choisissez un compte et vérifiez ce que chaque appli vous demande de signer. Votre clé privée reste dans votre outil de signature."
   },
-  "extensionOverview": {
-    "badge": "Ce que vous obtenez",
-    "title": "Votre signataire et votre portefeuille dans une seule extension",
-    "description": "Choisissez vos fonctionnalités. Vous pouvez vous connecter sans associer de portefeuille.",
-    "signer": {
-      "title": "Signataire NIP-07",
-      "description": "Les applications compatibles utilisent window.nostr pour demander des signatures et chiffrer des messages avec NIP-44 ou l’ancien format NIP-04."
+  "topics": {
+    "title": "Comptes, autorisations et zaps",
+    "accounts": {
+      "title": "Configurer un compte",
+      "description": "Utilisez une clé d’accès ou une phrase de récupération, importez une clé ou connectez un signataire distant."
     },
-    "vault": {
-      "title": "Coffre chiffré",
-      "description": "Stockage des clés chiffré en AES-256-GCM avec verrouillage automatique et sauvegarde sécurisée"
+    "android": {
+      "title": "Signer sur Android",
+      "description": "Choisissez un compte sur votre téléphone et acceptez ou refusez les demandes des applis compatibles."
     },
-    "multiAccount": {
-      "title": "Multicompte",
-      "description": "Dérivation HD, mode observation seule, signataire distant NIP-46 — changez d'identité instantanément"
-    },
-    "wallet": {
-      "title": "Portefeuille Lightning",
-      "description": "Associez un portefeuille via NWC ou LNbits, ou créez un portefeuille hébergé avec la configuration rapide."
-    },
-    "badges": {
-      "title": "Profil et relais",
-      "description": "Modifiez votre profil kind:0 et gérez vos relais NIP-65 ainsi que votre liste de sourdine NIP-51"
+    "profiles": {
+      "title": "Changer de profil",
+      "description": "Passez d’un compte à l’autre, modifiez votre profil et gérez vos relais et votre liste de masquage."
     },
     "permissions": {
-      "title": "Permissions granulaires",
-      "description": "Contrôles par compte, par domaine et par méthode avec journalisation de l'activité"
+      "title": "Régler les droits de chaque site",
+      "description": "Autorisez, bloquez ou vérifiez chaque demande. Les paiements ont leurs propres autorisations."
     },
-    "webln": {
-      "title": "Fournisseur WebLN",
-      "description": "Les sites peuvent demander des paiements via window.webln avec votre approbation"
+    "wallet": {
+      "title": "Connecter un portefeuille Lightning",
+      "description": "Utilisez NWC ou LNbits dans l’extension. Avec la configuration rapide, le prestataire détient vos fonds."
     },
-    "i18n": {
-      "title": "6 langues",
-      "description": "Anglais, espagnol, portugais, allemand, français et italien"
-    }
-  },
-  "universalApi": {
-    "badge": "API du signataire NIP-07",
-    "title": "Un signataire pour les sites compatibles",
-    "description": "Les applications utilisent window.nostr pour demander des signatures sans recevoir votre clé privée. L’API expérimentale Web of Trust est distincte et désactivée par défaut.",
-    "compatibleApps": "Autres applications NIP-07"
-  },
-  "chooseSource": {
-    "badge": "Configurez votre compte",
-    "title": "Trois façons d'apporter votre identité",
-    "description": "Choisissez ce qui correspond à vos besoins",
-    "remote": {
-      "title": "Créer de nouvelles clés",
-      "description": "Créez un compte avec une clé d’accès compatible ou une phrase de récupération de 24 mots.",
-      "features": {
-        "instant": "Prise en main instantanée",
-        "noStorage": "Clés dérivées en HD (BIP-32)",
-        "default": "Chiffrées au repos",
-        "selfHosted": "Configurez la récupération dès le départ"
-      },
-      "bestFor": "Nouveaux utilisateurs qui débutent sur Nostr"
-    },
-    "local": {
-      "title": "Importer une clé ou une phrase",
-      "description": "Vous avez déjà des clés ? Collez votre nsec ou votre phrase de récupération et l'extension prend en charge la signature localement.",
-      "features": {
-        "privacy": "Stockage local chiffré",
-        "relays": "Apportez votre identité existante",
-        "offline": "Signature sur cet appareil",
-        "export": "Exportez/réimportez à tout moment"
-      },
-      "bestFor": "Utilisateurs Nostr existants qui migrent"
-    },
-    "hybrid": {
-      "title": "Signataire distant NIP-46",
-      "description": "Gardez vos clés sur un bunker ou un signataire distant. L'extension achemine les demandes de signature sans détenir la clé.",
-      "features": {
-        "fast": "Les clés restent sur le bunker",
-        "privacy": "Vérifiez les demandes sur votre signataire",
-        "coverage": "Associez un signataire compatible NIP-46",
-        "fallback": "Ajoutez aussi des comptes en observation seule"
-      },
-      "recommended": "Avancé"
-    }
-  },
-  "trustScoring": {
-    "badge": "Permissions par site",
-    "title": "Tous les sites n'ont pas le même accès",
-    "description": "Définissez ce que chaque application est autorisée à faire",
-    "formula": "permission = compte × domaine × méthode",
-    "distance": {
-      "title": "Portées des permissions",
-      "description": "Les autorisations sont aussi restreintes que vous le souhaitez :",
-      "headers": {
-        "hops": "Portée",
-        "default": "S'applique à",
-        "custom": "Signification"
-      },
-      "rows": {
-        "hop1": "Compte",
-        "hop1Weight": "1 identité",
-        "hop1Meaning": "Quelle clé peut signer",
-        "hop2": "Domaine",
-        "hop2Weight": "1 site",
-        "hop2Meaning": "Quelle application demande",
-        "hop3": "Méthode",
-        "hop3Weight": "1 appel",
-        "hop3Meaning": "signEvent, nip44, etc.",
-        "hop4": "Type",
-        "hop4Weight": "1 kind d'événement",
-        "hop4Meaning": "Limiter signEvent par kind"
-      }
-    },
-    "bonuses": {
-      "title": "Modes d'approbation",
-      "description": "Décidez de la fréquence des demandes :",
-      "headers": {
-        "signal": "Mode",
-        "multiplier": "Comportement"
-      },
-      "rows": {
-        "hop2Paths": "Demander à chaque fois",
-        "hop2Bonus": "Invite",
-        "hop3Paths": "Retenir pour la session",
-        "hop3Bonus": "Auto",
-        "hop4Paths": "Toujours autoriser",
-        "hop4Bonus": "Silencieux",
-        "maxBonus": "Révoquez toute autorisation instantanément"
-      }
-    },
-    "thresholds": {
-      "title": "Niveaux d'accès",
-      "description": "Fixez des limites par site :",
-      "trusted": {
-        "label": "Autorisé",
-        "range": "Site de confiance",
-        "meaning": "Signer sans invite"
-      },
-      "neutral": {
-        "label": "Demander",
-        "range": "Nouveau site",
-        "meaning": "Demander une approbation"
-      },
-      "untrusted": {
-        "label": "Bloqué",
-        "range": "Site refusé",
-        "meaning": "Rejeter toutes les demandes"
-      }
-    }
-  },
-  "formula": {
-    "badge": "Coffre chiffré",
-    "title": "Vos clés. Chiffrées. Locales.",
-    "example": {
-      "title": "Exemple :",
-      "description": "Pour un coffre protégé par mot de passe, PBKDF2 dérive une clé du mot de passe et d’un sel. Le coffre chiffre les clés locales avec AES-256-GCM."
-    }
-  },
-  "settings": {
-    "badge": "Profil et relais",
-    "title": "Gérez votre présence Nostr",
-    "relays": {
-      "title": "Liste de relais (NIP-65)",
-      "description": "Choisissez vos relais de lecture et d'écriture :"
-    },
-    "syncDepth": {
-      "title": "Profil (kind:0)",
-      "description": "Modifiez les métadonnées affichées par les clients :",
-      "headers": {
-        "depth": "Champ",
-        "nodes": "Exemple",
-        "storage": "Type",
-        "time": "Type"
-      }
-    },
-    "cache": {
-      "title": "Verrouillage automatique",
-      "ttl": "Minuterie :",
-      "ttlDesc": "Verrouiller le coffre après inactivité",
-      "ttlDefault": "par défaut : 15 min",
-      "maxEntries": "Mot de passe :",
-      "maxEntriesDesc": "Requis pour déverrouiller et signer",
-      "maxEntriesDefault": "min 8 caractères"
-    },
-    "lists": {
-      "title": "Liste de sourdine (NIP-51)",
-      "blocklist": {
-        "title": "Clés publiques masquées",
-        "description": "Masquez des comptes sur les clients compatibles en publiant une liste de sourdine NIP-51.",
-        "add": "+ Ajouter une clé publique à masquer"
-      },
-      "trustlist": {
-        "title": "Mots masqués",
-        "description": "Filtrez les sujets et expressions que vous préférez ne pas voir.",
-        "add": "+ Ajouter un mot ou hashtag masqué"
-      }
-    }
-  },
-  "dashboard": {
-    "badge": "Comptes",
-    "title": "Changez d'identité en un clic",
-    "nodes": "Comptes",
-    "edges": "Sites approuvés",
-    "cacheHitRate": "État du coffre",
-    "avgQueryTime": "Latence de signature",
-    "lastSync": "Compte actif : {time}",
-    "visualize": {
-      "title": "Sélecteur de compte",
-      "comingSoon": "",
-      "description": "Conservez plusieurs identités et changez de signataire actif instantanément"
-    }
-  },
-  "wallet": {
-    "badge": "Portefeuille Lightning",
-    "title": "Associez un portefeuille pour envoyer des zaps",
-    "description": "Envoyez des sats, créez des factures et consultez l’activité dans l’extension. Les actions disponibles dépendent du portefeuille et de ses autorisations.",
-    "quickSetup": {
-      "title": "Configuration rapide"
-    },
-    "nwc": {
-      "title": "Nostr Wallet Connect"
-    },
-    "lnbits": {
-      "title": "LNbits"
-    },
-    "webln": {
-      "title": "Fournisseur WebLN"
-    },
-    "autoApprove": {
-      "title": "Approuver automatiquement les petits paiements",
-      "description": "Un même plafond en sats s’applique à chaque paiement automatique et au total de tous les sites sur les dernières 24 heures. Réglez-le sur zéro pour vérifier chaque paiement."
-    }
-  },
-  "privacy": {
-    "badge": "Confidentialité",
-    "title": "Vos données, vos règles",
-    "remote": {
-      "title": "Signature sur cet appareil",
-      "description": "Le coffre chiffre les clés locales. Vous décidez comment les applications peuvent les utiliser.",
-      "features": {
-        "signing": "Signez sans partager votre clé privée",
-        "publicKey": "Choisissez les sites qui peuvent voir votre clé publique",
-        "access": "Vérifiez ou révoquez les autorisations enregistrées"
-      }
-    },
-    "local": {
-      "title": "Connexions réseau",
-      "description": "Certaines actions envoient des données à d’autres services. Voici quelques exemples de connexions de l’extension.",
-      "features": {
-        "relays": "Relais pour lire et publier des événements",
-        "payments": "Prestataires de portefeuille pour les paiements",
-        "remoteSigner": "Signataires distants pour les comptes associés"
-      },
-      "badge": "Partage de données"
-    }
-  },
-  "getStarted": {
-    "badge": "Commencer",
-    "title": "Opérationnel en quelques minutes",
-    "steps": {
-      "install": {
-        "title": "Installer l'extension",
-        "description": "Ajoutez-la à Chrome, Firefox ou Brave"
-      },
-      "pubkey": {
-        "title": "Configurez votre compte",
-        "description": "Créez de nouvelles clés, importez une nsec, ajoutez un compte en observation seule ou connectez-vous via NIP-46"
-      },
-      "mode": {
-        "title": "Sécurisez votre coffre",
-        "description": "Choisissez le mode de déverrouillage du coffre et le délai de verrouillage automatique."
-      },
-      "scoring": {
-        "title": "Définir les permissions par site",
-        "description": "Choisissez ce que chaque application peut signer et approuvez les demandes"
-      },
-      "browse": {
-        "title": "Naviguez sur Nostr",
-        "description": "Lors de la connexion, choisissez l’extension du navigateur. Vérifiez le site et le compte sélectionné."
-      }
+    "limits": {
+      "title": "Limiter les zaps",
+      "description": "Le même plafond s’applique à chaque paiement automatique et au total sur 24 heures, tous sites confondus. À zéro, vous vérifiez chaque zap."
     }
   },
   "api": {
-    "badge": "API pour les développeurs",
-    "title": "Créez des applications Nostr sur window.nostr",
-    "viewDocs": "Voir la documentation complète de l'API"
-  },
-  "pricing": {
-    "title": "Gratuite et open source",
-    "description": "Consultez le code de l’extension, créez des applications avec le SDK ou hébergez votre propre Oracle."
-  },
-  "pageDetails": {
-    "installDescription": "Ajoutez-la à Chrome, Brave, Edge, Opera ou Firefox",
-    "vaultDescription": "Choisissez le mode de déverrouillage du coffre et le délai de verrouillage automatique.",
-    "noTrackingAnalytics": "Aucun suivi ni analyse"
+    "title": "Ajouter la connexion Nostr à votre site",
+    "description": "Utilisez l’API NIP-07 de l’extension pour demander une clé publique, une signature ou le chiffrement d’un message.",
+    "viewDocs": "Consulter la documentation de l’API",
+    "example": "Voir un exemple de signature"
   }
 }

@@ -1,4 +1,4 @@
-import { serializeJsonLd } from '@/lib/serialize-jsonld';
+import { JsonLd } from "@/lib/jsonld";
 import { withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -7,7 +7,7 @@ import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl } fr
 import { type Locale } from "@/i18n/config";
 
 type Props = {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: Locale }>;
 };
 
 async function pageMetadata({ params }: Props): Promise<Metadata> {
@@ -20,12 +20,12 @@ async function pageMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     keywords: ["nostr wot contact", "nostr web of trust"],
-    alternates: generateAlternates("/contact", locale as Locale),
+    alternates: generateAlternates("/contact", locale),
     openGraph: generateOpenGraph({
       title,
       description,
       path: "/contact",
-      locale: locale as Locale,
+      locale,
     }),
     twitter: generateTwitter({ title, description }),
   };
@@ -33,7 +33,7 @@ async function pageMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ContactPage({ params }: Props) {
   const { locale } = await params;
-  const url = getFullUrl("/contact", locale as Locale);
+  const url = getFullUrl("/contact", locale);
   const t = await getTranslations("contact.meta");
 
   // JSON-LD structured data
@@ -64,10 +64,7 @@ export default async function ContactPage({ params }: Props) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <ContactContent />
     </>
   );

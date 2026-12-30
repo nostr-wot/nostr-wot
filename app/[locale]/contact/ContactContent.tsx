@@ -2,14 +2,15 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
-import { Input, TextArea, Button, Card, focusRing, PageHero, ScrollReveal } from "@/components/ui";
+import { ArrowLeftIcon, ChevronRightIcon, ExternalLinkIcon, GitHubIcon, GlobeIcon, SettingsIcon } from "@/components/icons";
+import { Input, TextArea, Button, Card, focusRing, PageHero } from "@/components/ui";
 
 import { RecaptchaScript, requestToken } from "@/components/ui/Recaptcha";
 import { CONTACT_LIMITS } from "@/lib/contact";
 
 const inquiries = [
-  { type: "support", icon: "🛠️", items: ["extension", "api", "bugs", "features"] },
-  { type: "media", icon: "📰", items: ["press", "partnerships", "speaking", "collaboration"] },
+  { type: "support", Icon: SettingsIcon },
+  { type: "media", Icon: GlobeIcon },
 ] as const;
 
 type InquiryType = typeof inquiries[number]["type"];
@@ -20,6 +21,15 @@ export default function ContactContent() {
   const [status, setStatus] = useState<"sending" | "success" | "errorMessage" | "genericError" | "limited" | null>(null);
   const isSubmitting = status === "sending";
   const feedback = useRef<HTMLParagraphElement>(null);
+  const formHeading = useRef<HTMLHeadingElement>(null);
+  const inquiryButtons = useRef<Partial<Record<InquiryType, HTMLButtonElement | null>>>({});
+  const previousType = useRef<InquiryType | null>(null);
+
+  useEffect(() => {
+    if (selectedType) formHeading.current?.focus();
+    else if (previousType.current && !feedback.current) inquiryButtons.current[previousType.current]?.focus();
+    previousType.current = selectedType;
+  }, [selectedType]);
 
   useEffect(() => {
     if (status && status !== "sending") feedback.current?.focus();
@@ -65,10 +75,14 @@ export default function ContactContent() {
   return (
     <main>
       <RecaptchaScript />
-      <PageHero variant="compact" title={t("hero.title")} subtitle={t("hero.subtitle")} />
+      <PageHero
+        variant="compact"
+        title={t("hero.title")}
+        subtitle={selectedType ? t(`${selectedType}.formDescription`) : t("hero.subtitle")}
+      />
 
       {/* Contact Form Section */}
-      <section className="py-16">
+      <section className="py-10 sm:py-12">
         <div className="max-w-4xl mx-auto px-6">
           {status === "success" && (
             <p role="status" ref={feedback} tabIndex={-1} className="mb-6 text-center text-green-800 dark:text-green-300 scroll-mt-24">
@@ -76,44 +90,48 @@ export default function ContactContent() {
             </p>
           )}
           {!selectedType ? (
-            <ScrollReveal animation="fade-up" delay={100}>
-              <h2 className="text-2xl font-bold text-center mb-4">{t("typeSelection.title")}</h2>
-              <p className="text-gray-600 dark:text-gray-400 text-center mb-10">
-                {t("typeSelection.subtitle")}
-              </p>
-              <div className="grid md:grid-cols-2 gap-6">
-                {inquiries.map(({ type, icon, items }) => (
-                  <Card key={type} variant="interactive" className="relative hover:shadow-lg">
-                    <div aria-hidden="true" className="text-4xl mb-4">{icon}</div>
-                    <h3 className="text-xl font-semibold mb-2">{t(`${type}.title`)}</h3>
-                    <p className="text-gray-600 dark:text-gray-400 mb-4">{t(`${type}.description`)}</p>
-                    <ul className="list-disc pl-4 text-sm text-gray-600 dark:text-gray-400 space-y-1 mb-4">
-                      {items.map(item => <li key={item}>{t(`${type}.items.${item}`)}</li>)}
-                    </ul>
-                    <button type="button" className={`text-primary-dark dark:text-indigo-300 font-medium hover:underline after:absolute after:inset-0 ${focusRing}`}
-                      onClick={() => { setStatus(null); setSelectedType(type); }}>
-                      {t(`${type}.cta`)}
+            <div className="grid gap-5 md:grid-cols-2">
+              {inquiries.map(({ type, Icon }) => (
+                <Card key={type} variant="interactive" className="relative">
+                  <span aria-hidden="true" className="mb-5 block text-primary-dark dark:text-indigo-300">
+                    <Icon className="size-7" />
+                  </span>
+                  <h2>
+                    <button
+                      type="button"
+                      ref={(button) => { inquiryButtons.current[type] = button; }}
+                      className={`flex w-full items-center justify-between gap-3 rounded text-left text-xl font-semibold after:absolute after:inset-0 hover:text-primary-dark dark:hover:text-indigo-300 ${focusRing}`}
+                      aria-describedby={`contact-${type}`}
+                      onClick={() => { setStatus(null); setSelectedType(type); }}
+                    >
+                      {t(`${type}.title`)}
+                      <span aria-hidden="true" className="shrink-0 text-primary-dark dark:text-indigo-300">
+                        <ChevronRightIcon className="size-5" />
+                      </span>
                     </button>
-                  </Card>
-                ))}
-              </div>
-            </ScrollReveal>
+                  </h2>
+                  <p id={`contact-${type}`} className="mt-2 leading-relaxed text-gray-600 dark:text-gray-400">
+                    {t(`${type}.description`)}
+                  </p>
+                </Card>
+              ))}
+            </div>
           ) : (
             <div className="max-w-2xl mx-auto">
               <button type="button" disabled={isSubmitting}
-                className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mb-6 flex items-center gap-2"
+                className={`mb-4 flex min-h-11 items-center gap-2 rounded text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white ${focusRing}`}
                 onClick={() => {
                   setSelectedType(null);
                   setStatus(null);
                 }}
               >
+                <span aria-hidden="true"><ArrowLeftIcon className="size-4" /></span>
                 {t("form.backToOptions")}
               </button>
 
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold mb-2">{t(`${selectedType}.subtitle`)}</h2>
-                <p className="text-gray-600 dark:text-gray-400">{t(`${selectedType}.formDescription`)}</p>
-              </div>
+              <h2 tabIndex={-1} ref={formHeading} className="mb-6 scroll-mt-28 text-2xl font-bold">
+                {t(`${selectedType}.title`)}
+              </h2>
 
               {status && status !== "success" && status !== "sending" && (
                 <p ref={feedback} tabIndex={-1} role="alert" className="p-4 rounded-lg mb-6 scroll-mt-24 bg-trust-red/10 text-red-700 dark:text-red-300">
@@ -211,28 +229,26 @@ export default function ContactContent() {
         </div>
       </section>
 
-      {/* Other Ways */}
-      <section className="py-16 bg-gray-100 dark:bg-gray-900">
-        <div className="max-w-4xl mx-auto px-6">
-          <h2 className="text-2xl font-bold text-center mb-10">{t("otherWays.title")}</h2>
-          <div className="grid md:grid-cols-2 gap-6">
-            {[
-              { id: "github", icon: "💻", url: "https://github.com/nostr-wot" },
-              { id: "bugReports", icon: "🐛", url: "https://github.com/nostr-wot/nostr-wot-extension/issues" },
-            ].map(({ id, icon, url }) => (
-              <a key={id} href={url} target="_blank" rel="noopener noreferrer" className={`rounded-xl ${focusRing}`}>
-                <Card variant="interactive" className="flex items-start gap-4 h-full">
-                  <span className="text-3xl" aria-hidden="true">{icon}</span>
-                  <div>
-                    <h3 className="font-semibold mb-1">{t(`otherWays.${id}.title`)}</h3>
-                    <p className="text-gray-600 dark:text-gray-400 text-sm">{t(`otherWays.${id}.description`)}</p>
-                  </div>
-                </Card>
+      <nav aria-label={t("otherWays.title")} className="mx-auto max-w-4xl px-6 pb-12">
+        <ul className="flex flex-wrap justify-center gap-x-7 gap-y-2 border-t border-gray-200 pt-5 dark:border-gray-800">
+          {[
+            { id: "github", Icon: GitHubIcon, url: "https://github.com/nostr-wot" },
+            { id: "bugReports", Icon: ExternalLinkIcon, url: "https://github.com/nostr-wot/nostr-wot-extension/issues" },
+          ].map(({ id, Icon, url }) => (
+            <li key={id}>
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex min-h-11 items-center gap-2 rounded text-sm font-medium text-primary-dark hover:underline dark:text-indigo-300 ${focusRing}`}
+              >
+                <span aria-hidden="true"><Icon className="size-4" /></span>
+                {t(`otherWays.${id}`)}
               </a>
-            ))}
-          </div>
-        </div>
-      </section>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </main>
   );
 }

@@ -40,3 +40,13 @@ Use `npm test`, `npm run test:parity`, `npm run lint`, `npx tsc --noEmit` and `n
 The local Chromium review checked every sitemap URL at 360 pixels with scripts disabled. A second pass exercised 31 routes at 375 and 1366 pixels, including manual themes opposite to the system preference, reduced motion, keyboard navigation, disclosures, pitch slides and visible keyboard feedback. Contact and TestFlight submissions used simulated responses. The review sent no email, published no events and initiated no payments. Live private data, external identity sessions and production delivery are outside this verification.
 
 ESLint still flags 35 native image elements. Several display remote profile art, SVG logos or generated previews. Review their origins and rendering constraints individually before replacing them with optimized images.
+
+## Product overview and Android signer follow-up
+
+The home, Features and About pages now offer both the browser extension and the [Android signer on Zapstore](https://zapstore.dev/apps/com.nostrwot.wallet). The download page shows both options, the supported browser stores and a scannable Android link on larger screens. The signer guide covers requests on the same phone and pairing with a browser on another device. The Android overview describes identity and signing. The Lightning walkthrough covers the browser extension.
+
+The home page presents signing, zaps and profiles as three illustrated tabs. The English main content dropped from about 1,040 initially visible words to 204. Features went from 1,088 to 175. Setup instructions, permission controls, wallet limits and API usage have direct links to the corresponding localized guides and documentation.
+
+Use `SignerActions` and the platform destinations in `lib/downloads.ts` for installation choices. `GuideLink` supports standard rows and a compact strip. `PageHero` accepts artwork. `Tabs`, `AccordionList` and `NewsletterSection` have variants for the new layouts. The shared header provides the download action and a keyboard-accessible menu on small screens.
+
+The follow-up production build and 412 tests passed. The browser check covered all seven locales for the eight product and information pages and the pairing guide at 320 pixels. It found no document overflow, broken internal destinations or broken fragments among 2,142 links. Interactive checks included the theme override, keyboard tab changes, mobile navigation, language selection, contact form focus and FAQ disclosures. The Zapstore QR code decoded to the supplied listing. Installation and signing on a physical Android device were outside this website review. ESLint reported 33 native image warnings.
