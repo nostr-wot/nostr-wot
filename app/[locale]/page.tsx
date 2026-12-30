@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { SignerActions } from "@/components/features/SignerActions";
-import { ArrowRightIcon, KeyIcon, LightningIcon, SettingsIcon } from "@/components/icons";
-import { FeaturedArtwork } from "@/components/illustrations/FeaturedArtwork";
+import { ArrowDownIcon, ArrowRightIcon, KeyIcon, LightningIcon, SettingsIcon } from "@/components/icons";
+import { FeatureDemo } from "@/components/features/FeatureDemo";
+import { NetworkHub } from "@/components/illustrations/NetworkHub";
 import { NewsletterSection } from "@/components/layout/NewsletterSection";
 import { AccordionList, focusRing, PageHero, Section, Tabs } from "@/components/ui";
 import { type Locale } from "@/i18n/config";
@@ -33,9 +34,9 @@ async function pageMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const topics = [
-  { id: "identity", Icon: KeyIcon, art: "site-permissions", guide: "site-permissions" },
-  { id: "wallet", Icon: LightningIcon, art: "setting-up-wallet", guide: "setting-up-wallet" },
-  { id: "profile", Icon: SettingsIcon, art: "managing-identity", guide: "managing-identity" },
+  { id: "identity", Icon: KeyIcon, guide: "site-permissions" },
+  { id: "wallet", Icon: LightningIcon, guide: "setting-up-wallet" },
+  { id: "profile", Icon: SettingsIcon, guide: "managing-identity" },
 ] as const;
 
 const textLink = `inline-flex items-center gap-2 rounded font-semibold text-primary-dark hover:underline underline-offset-4 dark:text-indigo-300 ${focusRing}`;
@@ -97,22 +98,24 @@ export default async function Home({ params }: Props) {
       <main>
         <PageHero
           variant="showcase"
-          align="left"
-          title={t("hero.title")}
+          network="home"
+          title={<>{t("hero.title")} <span className="block text-primary-dark dark:text-indigo-300">{t("hero.accent")}</span></>}
           subtitle={t("hero.description")}
-          artwork={<FeaturedArtwork art="home" variant="hero" priority />}
         >
-          <SignerActions />
+          <SignerActions centered />
           <Link href={guideHref("connect-nostr-signer", locale)} className={`mt-5 text-sm ${textLink}`}>
             {t("hero.pair")} <ArrowRightIcon className="size-4 shrink-0" />
           </Link>
+          <a href="#try" className={`network-scroll ${focusRing}`} aria-label={t("capabilities.title")}>
+            <ArrowDownIcon className="size-5" />
+          </a>
         </PageHero>
 
-        <Section padding="md" className="border-y border-gray-200/70 dark:border-gray-800">
+        <Section id="try" className="scroll-mt-12" padding="md">
           <Tabs
             variant="segmented"
             label={t("capabilities.title")}
-            items={topics.map(({ id, Icon, art, guide }) => ({
+            items={topics.map(({ id, Icon, guide }) => ({
               id,
               icon: <Icon className="size-5" />,
               label: t(`${id}.badge`),
@@ -128,19 +131,19 @@ export default async function Home({ params }: Props) {
                       </Link>
                     </div>
                   </div>
-                  <FeaturedArtwork art={art} />
+                  <div data-network="demo" className="min-w-0"><FeatureDemo topic={id} /></div>
                 </div>
               ),
             }))}
           />
         </Section>
 
-        <Section className="bg-white dark:bg-gray-950" padding="md">
+        <Section className="border-y border-indigo-100/70 bg-white/15 dark:border-gray-800 dark:bg-gray-950/10" padding="md">
           <div className="grid gap-8 lg:grid-cols-[1fr_2fr]">
             <div>
               <h2 className={titleStyle}>{t("developers.title")}</h2>
               <Link href="/docs" className={`mt-4 ${textLink}`}>{common("nav.docs")}</Link>
-              <FeaturedArtwork art="developers" variant="hero" className="mt-5 hidden lg:block" />
+              <NetworkHub className="mt-5 hidden lg:grid" />
             </div>
             <div className="grid gap-8 sm:grid-cols-2">
               <div>

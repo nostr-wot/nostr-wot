@@ -1,0 +1,94 @@
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 64% 75% at 50% 45%, #fff 22%, #ffffff00 82%),
+    radial-gradient(ellipse 45% 64% at 2% 82%, #ffe6ce85, transparent 95%),
+    radial-gradient(ellipse 50% 66% at 96% 14%, #e2dcffbb, transparent 94%),
+    linear-gradient(156deg, #e9ecff, #fffcfa 50%, #e2f7f3);
+  --thread: #7773d8;
+  --pulse: #6555ef;
+}
+
+:global(.dark) .sky {
+  background:
+    radial-gradient(ellipse 60% 80% at 50% 45%, #090c1d 18%, #090c1d00 90%),
+    radial-gradient(ellipse 42% 80% at 3% 34%, #24204c, transparent),
+    radial-gradient(ellipse 45% 65% at 96% 79%, #172f40, transparent),
+    var(--color-gray-950);
+  --thread: #a5b4fc;
+  --pulse: #a5b4fc;
+}
+
+.sky canvas {
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(transparent 1.75rem, black 5.75rem);
+}
+
+.node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  height: 100px;
+  width: 100px;
+  padding: 5px;
+  border-radius: 50%;
+  color: var(--color-primary-dark);
+  background: white;
+  box-shadow: 0 0 0 1px #8585c229, 0 10px 30px -9px #4338a745, 0 2px 6px #312e8114;
+  will-change: transform;
+}
+
+:global(.dark) .node { color: #c7d2fe; background: #232645; box-shadow: 0 0 0 1px #a5b4fc55, 0 8px 36px #0004; }
+
+.pause {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 10;
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffffd9;
+  color: var(--color-gray-600);
+  border: 1px solid #818cf84d;
+  cursor: pointer;
+}
+
+:global(.dark) .pause { color: #c7d2fe; background: #171a31e6; }
+.pause:hover { color: var(--pulse, #6366f1); border-color: currentColor; }
+.pause[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .pause { display: none; }
+}
+
+.reaction {
+  position: absolute;
+  top: -14%;
+  right: -26%;
+  width: 48%;
+  transform-origin: bottom left;
+  filter: drop-shadow(0 3px 5px #312e8126);
+}
+
+.node:nth-of-type(4) .reaction {
+  right: auto;
+  left: -25%;
+  transform-origin: bottom right;
+  transform: rotate(-12deg);
+}
+
+@media (max-width: 51.999rem) {
+  .reaction { display: none; }
+}
+
+.sky:not([data-stage="home"]) .reaction { display: none; }

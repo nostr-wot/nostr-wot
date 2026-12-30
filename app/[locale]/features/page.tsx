@@ -11,7 +11,7 @@ import {
   SettingsIcon,
   UserAddIcon,
 } from "@/components/icons";
-import { FeaturedArtwork } from "@/components/illustrations/FeaturedArtwork";
+import { NetworkHub } from "@/components/illustrations/NetworkHub";
 import { CodeBlock, ExternalLinkButton, focusRing, LinkButton, PageHero, Section } from "@/components/ui";
 import type { Locale } from "@/i18n/config";
 import { Link } from "@/i18n/routing";
@@ -92,7 +92,8 @@ export default async function FeaturesPage({ params }: Props) {
           align="left"
           title={t("hero.title")}
           subtitle={t("hero.description")}
-          artwork={<FeaturedArtwork art="extension" priority />}
+          network="hub"
+          artwork={<NetworkHub />}
         >
           <SignerActions />
         </PageHero>

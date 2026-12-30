@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { GuideLink } from "@/components/features/GuideLink";
 import { SignerActions } from "@/components/features/SignerActions";
-import { FeaturedArtwork } from "@/components/illustrations/FeaturedArtwork";
+import { NetworkHub } from "@/components/illustrations/NetworkHub";
 import { ChevronRightIcon, KeyIcon, LightningIcon, LockOutlineIcon } from "@/components/icons";
 import { focusRing, LinkButton, PageHero, Section, WotGraphIllustration } from "@/components/ui";
 import { type Locale } from "@/i18n/config";
@@ -78,7 +78,8 @@ export default async function AboutPage({ params }: Props) {
           title={t("hero.title")}
           subtitle={t("hero.subtitle")}
           align="left"
-          artwork={<FeaturedArtwork art="community" priority />}
+          network="hub"
+          artwork={<NetworkHub />}
         >
           <SignerActions />
           <p className="mt-5 text-sm text-gray-600 dark:text-gray-400">

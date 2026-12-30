@@ -1,4 +1,4 @@
-import { FeaturedArtwork } from "@/components/illustrations/FeaturedArtwork";
+import { NetworkHub } from "@/components/illustrations/NetworkHub";
 import { serializeJsonLd } from '@/lib/serialize-jsonld';
 import { withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from "next";
@@ -75,7 +75,8 @@ export default async function OraclePage({ params }: Props) {
         align="left"
         title={t("hero.title")}
         subtitle={t("showcase.intro")}
-        artwork={<FeaturedArtwork art="oracle" priority />}
+        network="hub"
+        artwork={<NetworkHub />}
       >
         <div className="mt-7 flex flex-wrap gap-3">
           <LinkButton href="/docs/oracle">{t("hero.apiDocs")}</LinkButton>

@@ -15,13 +15,14 @@ const navigation = [
   ["/help", "help"],
 ] as const;
 
-export default function Header() {
+export default function Header({ blend = false }: { blend?: boolean }) {
   const t = useTranslations("common");
   const labels = useTranslations("docs.labels");
   const pathname = usePathname();
   const header = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  const [atTop, setAtTop] = useState(true);
   const [hidden, setHidden] = useState(false);
   const [scrollPath, setScrollPath] = useState(pathname);
   if (scrollPath !== pathname) {
@@ -49,16 +50,18 @@ export default function Header() {
     let lastY = window.scrollY;
     const onScroll = () => {
       const y = Math.max(0, window.scrollY);
-      if (y <= 64) setHidden(false);
+      setAtTop(y <= 4);
+      if (blend || y <= 64) setHidden(false);
       else if (Math.abs(y - lastY) > 8) {
         const interacting = header.current?.querySelector(':focus-visible, [aria-expanded="true"]');
         setHidden(y > lastY && !interacting);
       } else return;
       lastY = y;
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [pathname]);
+  }, [blend, pathname]);
 
   return (
     <header
@@ -71,7 +74,7 @@ export default function Header() {
           trigger.current?.focus();
         }
       }}
-      className={`fixed inset-x-0 top-0 z-50 h-16 border-b border-gray-200/70 bg-white/95 backdrop-blur-md transition-transform duration-200 motion-reduce:transition-none dark:border-gray-800 dark:bg-gray-950/95 ${hidden ? "-translate-y-full" : ""}`}
+      className={`fixed inset-x-0 top-0 z-50 h-16 border-b transition-[transform,background-color,border-color] duration-200 motion-reduce:transition-none ${blend && atTop && !open ? "border-transparent" : "border-gray-200/70 bg-white/95 backdrop-blur-md dark:border-gray-800 dark:bg-gray-950/95"} ${hidden ? "-translate-y-full" : ""}`}
     >
       <nav aria-label={labels("navigation")} className="mx-auto flex h-full max-w-6xl items-center gap-2 px-3 min-[375px]:px-6 lg:gap-6">
         <Link href="/" onClick={() => setOpen(false)} className={`mr-auto inline-flex rounded ${focusRing}`}>
@@ -111,12 +114,12 @@ export default function Header() {
               {t(`nav.${key}`)}
             </Link>
           ))}
+          <div className="hidden lg:block">
+            <LinkButton href="/download" size="sm">{t("buttons.download")}</LinkButton>
+          </div>
           <div className="flex items-center justify-between border-t border-gray-200 pt-3 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-4 dark:border-gray-800">
             <LanguageSwitcher />
             <ThemeToggle />
-          </div>
-          <div className="hidden lg:block">
-            <LinkButton href="/download" size="sm">{t("buttons.download")}</LinkButton>
           </div>
         </div>
       </nav>

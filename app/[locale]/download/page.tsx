@@ -81,7 +81,7 @@ export default async function DownloadPage({ params }: Props) {
     <>
       <JsonLd data={jsonLd} />
       <main>
-        <PageHero variant="compact" align="left" title={t("hero.title")} subtitle={t("hero.subtitle")}>
+        <PageHero network="sides" variant="compact" align="left" title={t("hero.title")} subtitle={t("hero.subtitle")}>
           <Card padding="none" className="mt-8 grid md:grid-cols-2">
             <section id="android" className="scroll-mt-24 rounded-t-xl bg-indigo-50 p-5 sm:p-7 md:rounded-l-xl md:rounded-tr-none dark:bg-indigo-950/50">
               <h2 className={platformHeading}>

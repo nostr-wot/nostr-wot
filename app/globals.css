@@ -831,9 +831,63 @@ a[href],
   }
 }
 
-/* Let the light edge of the enamel illustration blend into the page. */
-html:not(.dark) .hero-art {
-  mask-image: linear-gradient(to right, transparent, black 11% 90%, transparent),
-              linear-gradient(to bottom, transparent, black 12% 89%, transparent);
-  mask-composite: intersect;
+/* Keep the two sides of the Web of Trust clear of localized headings. */
+.network-hero {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: clamp(39rem, calc(96svh - 4rem), 60rem);
+  padding-block: 6rem 8rem;
+}
+
+.network-hero .network-title {
+  font-size: clamp(3.25rem, 5.45vw, 5.5rem);
+  line-height: 1.045;
+  letter-spacing: -0.04em;
+}
+
+.network-hero h1 + p {
+  max-width: 33rem;
+  margin-top: 1.6rem;
+  font-size: clamp(1.125rem, 1.32vw, 1.25rem);
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+.network-hero .btn {
+  padding: .8rem 1.4rem;
+  border-radius: .85rem;
+  box-shadow: 0 4px 10px -6px #322e813b;
+}
+
+.network-hero .btn-primary { box-shadow: 0 6px 18px -6px #4f46e577; }
+
+.network-scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 2rem;
+  translate: -50% 0;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  color: var(--color-primary-dark);
+  border-radius: 50%;
+  border: 1px solid #818cf850;
+  background-color: #ffffff80;
+}
+
+.dark .network-scroll { background-color: #312e8155; color: #c7d2fe; }
+.network-scroll:hover { border-color: currentColor; }
+.network-scroll:hover svg { transform: translateY(2px); }
+
+@media (min-width: 52rem) {
+  .network-hero > div { max-width: min(65vw, 56rem); }
+}
+
+@media (max-width: 51.999rem) {
+  .network-hero { padding-block: 8rem 10rem; min-height: calc(100svh - 4rem); }
+  .network-hero .network-title { font-size: clamp(2rem, 9.5vw, 3.75rem); }
+  .network-hero h1 + p { margin-top: 1.25rem; font-size: 1.0625rem; }
+  .network-scroll { bottom: 1rem; }
 }

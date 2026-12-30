@@ -142,18 +142,18 @@ The media kit's `components/brand/BrandPatterns.tsx` provides live default, inte
 
 ### Compose a marketing section
 
-Use the shared introduction, action pair and illustration. The home page uses the larger `showcase` heading and `FeaturedArtwork variant="hero"` to blend the artwork into the white background. Other illustrated introductions use the standard size and framed artwork.
+Use the shared introduction and action pair. On the home page, `PageHero variant="showcase" network="home"` keeps the center clear for the two-line title and `SignerActions centered`. Keep the pairing guide visible. `FeatureDemo` uses fictional data and has no wallet or signer connection. Keep its example label and local reset action visible in all seven languages.
 
 ```tsx
 import { getTranslations } from 'next-intl/server';
 import { PageHero } from '@/components/ui';
 import { SignerActions } from '@/components/features/SignerActions';
-import { FeaturedArtwork } from '@/components/illustrations/FeaturedArtwork';
+import { NetworkHub } from '@/components/illustrations/NetworkHub';
 
 export async function ProductIntro() {
   const t = await getTranslations('features.hero');
   return (
-    <PageHero align="left" title={t('title')} subtitle={t('description')} artwork={<FeaturedArtwork art="extension" priority />}>
+    <PageHero align="left" title={t('title')} subtitle={t('description')} network="hub" artwork={<NetworkHub />}>
       <SignerActions />
     </PageHero>
   );
@@ -217,6 +217,8 @@ The approved illustrated-page direction is **tactile indigo enamel objects, pale
 - Existing vector art (`HeroAnimation`, `WotGraphIllustration`, `PqcIllustrations`, pitch illustrations) serves explanatory roles. It is not automatically inconsistent with the tactile page art.
 
 ## Theme, interaction and motion
+
+`SiteFrame` loads one decorative `PeopleNetwork` across home, features, about, oracle and download. Reuse `NetworkHub` for an illustrated introduction on these routes. `data-network` anchors locate the web within the page. Give it clear space around localized text, reserve the gutters for wide download layouts and keep reading pages free of continuous motion. Respect the pause preference and reduced motion. Keep content and navigation available without the canvas or JavaScript.
 
 Theme state belongs to `ThemeProvider` and `ThemeToggle`. Use `dark:` variants tied to the root class. Test manual light with a dark OS and manual dark with a light OS, not only matching system themes. Labs defaults to dark when no manual preference exists; preserve that behavior unless changing the Labs product itself.
 

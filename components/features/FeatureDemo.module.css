@@ -1,0 +1,132 @@
+.scene {
+  container-type: inline-size;
+  width: min(100%, 28.75rem);
+  margin-inline: auto;
+  padding-block: 0.5rem;
+}
+
+.paper {
+  --ridge: #dfdaff;
+  --bank: #a5b4fc;
+  --pines: #7ed5be;
+  padding: clamp(1rem, 6cqi, 1.75rem);
+  background: #fffefa;
+  border: 1px solid #ebe7e1;
+  border-radius: 1rem;
+  box-shadow: 0 2px 4px #4233220a, 0 16px 36px -14px #583b232e;
+  overflow-wrap: anywhere;
+}
+
+:global(.dark) .paper {
+  --ridge: #454474;
+  --bank: #696bb9;
+  --pines: #35887f;
+  background: var(--color-gray-900);
+  border-color: var(--color-gray-700);
+  box-shadow: 0 16px 36px -14px #0008;
+}
+
+.portrait {
+  width: 3rem;
+  height: 3rem;
+}
+
+.post {
+  margin-block: 1rem 0.625rem;
+  font-size: clamp(1rem, 4.3cqi, 1.1875rem);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.sketch {
+  width: 100%;
+  height: auto;
+  color: #413971;
+}
+
+:global(.dark) .sketch {
+  color: #d9d6ff;
+}
+
+.signature, .updated {
+  color: var(--color-primary-dark);
+}
+
+:global(.dark) :is(.signature, .updated) {
+  color: var(--color-indigo-300);
+}
+
+.signature {
+  stroke: currentColor;
+}
+
+.bolt {
+  stroke: #40306a;
+  transform-origin: 50% 45%;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.875rem;
+  margin-top: 1rem;
+  border-top: 1px dashed #b6ad9966;
+  padding-top: 1rem;
+}
+
+.controls > p {
+  flex: 1;
+}
+
+.controls .action {
+  max-width: 65%;
+}
+
+@container (width < 22rem) {
+  .controls {
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .controls .action {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .controls .action:active {
+    transform: scale(0.96);
+  }
+
+  .signature {
+    stroke-dasharray: 1;
+    animation: sign 640ms ease-out;
+  }
+
+  .bolt {
+    animation: spark 480ms ease-out;
+  }
+
+  .pop {
+    animation: pop 420ms ease-out;
+  }
+}
+
+@keyframes sign {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes spark {
+  0% { opacity: 0; transform: translateY(36%) scale(0.5) rotate(12deg); }
+  65% { transform: translateY(-5%) scale(1.15) rotate(-5deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes pop {
+  0% { transform: scale(0.8) rotate(-7deg); }
+  55% { transform: scale(1.12) rotate(4deg); }
+  100% { transform: none; }
+}

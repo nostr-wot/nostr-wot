@@ -38,6 +38,7 @@ export function SectionHeader({
 }
 
 interface SectionProps {
+  id?: string;
   children: ReactNode;
   className?: string;
   background?: "white" | "gray" | "dark" | "gradient";
@@ -58,13 +59,14 @@ const paddingStyles = {
 };
 
 export function Section({
+  id,
   children,
   className = "",
   background = "white",
   padding = "lg",
 }: SectionProps) {
   return (
-    <section className={`${bgStyles[background]} ${paddingStyles[padding]} ${className}`}>
+    <section id={id} className={`${bgStyles[background]} ${paddingStyles[padding]} ${className}`}>
       <div className="max-w-6xl mx-auto px-6">{children}</div>
     </section>
   );
