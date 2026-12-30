@@ -4,7 +4,7 @@ import styles from "./SignerScene.module.css";
 /** The same artist and lake as the interactive signing example on the homepage. */
 function BrowserNote() {
   return (
-    <g transform="rotate(-5 125 136)">
+    <g data-layer="far" transform="rotate(-5 125 136)">
       <rect x="26" y="60" width="212" height="161" rx="15" fill="#867be3" />
       <rect x="20" y="53" width="212" height="161" rx="15" fill="var(--paper)" />
       <path d="M20 82V68q0-15 15-15h182q15 0 15 15v14Z" fill="var(--bar)" />
@@ -43,7 +43,7 @@ function BrowserNote() {
 
 function Phone() {
   return (
-    <g transform="rotate(7 369 126)">
+    <g data-layer="near" transform="rotate(7 369 126)">
       <rect x="304" y="25" width="125" height="215" rx="25" fill="#42338b" />
       <rect x="310" y="20" width="125" height="215" rx="25" fill="#8276f5" />
       <rect x="318" y="28" width="109" height="199" rx="18" fill="var(--paper)" strokeWidth="2" />
@@ -92,7 +92,7 @@ export function SignerScene() {
         </g>
       </g>
 
-      <g className={styles.seal}>
+      <g data-layer="near" className={styles.seal}>
         <circle cx="415" cy="179" r="35" fill="#2a948b" stroke="#302653" />
         <circle cx="415" cy="175" r="35" fill="#78e3bd" stroke="#302653" />
         <path d="M388 174q2-19 21-24" stroke="#d2ffe8" strokeWidth="4" />
@@ -103,7 +103,7 @@ export function SignerScene() {
         </g>
         <path className={styles.check} pathLength="1" d="m399 175 11 12 22-25" stroke="#243553" strokeWidth="7" />
       </g>
-      <g className={styles.rays} stroke="var(--indigo)" strokeWidth="4">
+      <g data-layer="near" className={styles.rays} stroke="var(--indigo)" strokeWidth="4">
         <path d="m447 142 8-10m-1 23 13-4m-9 21 10 2" />
       </g>
       <g transform="translate(269 227)">

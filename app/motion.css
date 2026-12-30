@@ -1,0 +1,134 @@
+:root { --ease-settle: cubic-bezier(.22, .85, .25, 1); }
+
+/* The header stays in place while the current section marker moves. */
+.isolate > header { view-transition-name: site-header; }
+.site-nav-link { transition: color 180ms; }
+.site-nav-link[aria-current] { color: var(--color-primary-dark); }
+.dark .site-nav-link[aria-current] { color: var(--color-indigo-300); }
+@media (min-width: 64rem) {
+  .nav-marker {
+    position: absolute;
+    inset: auto 0 -.3rem;
+    height: 2px;
+    border-radius: 1rem;
+    background: currentColor;
+  }
+  .nav-marker::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: -2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+@media (width < 64rem) {
+  #site-navigation {
+    transition: opacity 180ms, translate 240ms var(--ease-settle), display 240ms allow-discrete;
+  }
+  #site-navigation.hidden { opacity: 0; translate: 0 -12px; pointer-events: none; }
+  @starting-style {
+    #site-navigation.flex { opacity: 0; translate: 0 -12px; }
+  }
+}
+
+@keyframes arrive {
+  from { opacity: .25; transform: translateY(18px); }
+}
+@keyframes page-in {
+  from { opacity: 0; translate: 0 18px; }
+  48% { opacity: 1; }
+}
+@keyframes leave {
+  to { opacity: 0; translate: 0 -12px; }
+}
+@keyframes art-in {
+  from { opacity: 0; transform: translate(6%, 5%) rotate(3deg) scale(.84); }
+}
+@keyframes art-out {
+  to { opacity: 0; transform: translate(-6%, -4%) rotate(-3deg) scale(.84); }
+}
+
+/* Direct loads and systems without route snapshots. Keep SSR content readable. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(html:not([data-motion="paused"]) .page-transition:not([data-routed])) [data-intro] :is(h1, h1 ~ :not(:focus-within)) {
+    animation: arrive 490ms var(--ease-settle) backwards;
+  }
+  .page-transition [data-intro] h1 + p { animation-delay: 65ms; }
+  .page-transition [data-intro] h1 ~ div { animation-delay: 125ms; }
+  :where(html:not([data-motion="paused"]) .page-transition:not([data-routed])) .chapter-art > svg {
+    animation: art-in 600ms var(--ease-settle);
+  }
+}
+
+/* Route snapshots never intercept links or stretch a short page to match a long one. */
+::view-transition { pointer-events: none; }
+/* React discards the new snapshot on unchanged routes, e.g. a search query.
+   Never replay an orphaned snapshot over the live controls. */
+::view-transition-old(root):only-child,
+::view-transition-old(site-page):only-child { display: none; animation: none; }
+::view-transition-group(site-header) { z-index: 10; animation: none; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+::view-transition-group(nav-marker) {
+  z-index: 11;
+  animation-duration: 460ms;
+  animation-timing-function: var(--ease-settle);
+}
+::view-transition-group(docs-sidebar) { animation-duration: 320ms; animation-timing-function: var(--ease-settle); }
+::view-transition-old(docs-sidebar):not(:only-child) { display: none; }
+::view-transition-new(docs-sidebar):not(:only-child) { animation: none; }
+::view-transition-group(site-page) { animation: none; }
+::view-transition-old(site-page) { animation: leave 112ms ease-out both; }
+::view-transition-new(site-page) { animation: page-in 385ms var(--ease-settle) 82ms both; }
+::view-transition-group(intro-art),
+::view-transition-group(.story) {
+  animation-duration: 540ms;
+  animation-timing-function: var(--ease-settle);
+  z-index: 2;
+}
+::view-transition-old(intro-art) { animation: art-out 200ms ease-out both; }
+::view-transition-new(intro-art) { animation: art-in 415ms var(--ease-settle) 125ms both; }
+::view-transition-image-pair(.story) { border-radius: .8rem; overflow: hidden; }
+::view-transition-old(.story),
+::view-transition-new(.story) { height: 100%; width: 100%; object-fit: cover; }
+.story-cover img { transition: scale 550ms var(--ease-settle); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="paused"]) a:hover .story-cover img { scale: 1.055; }
+}
+
+html[data-motion="paused"] { scroll-behavior: auto; }
+html[data-motion="paused"] .animated-disclosure::details-content,
+html[data-motion="paused"] .chapter-art [data-layer] { transition: none; }
+html[data-motion="paused"] *:not(.chapter-art svg *),
+html[data-motion="paused"] *::before,
+html[data-motion="paused"] *::after {
+  animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0s !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+html[data-motion="paused"] .chapter-art svg * { animation-play-state: paused !important; }
+@media (scripting: none) {
+  .chapter-art * { animation: none !important; }
+}
+html[data-motion="paused"]::view-transition-group(*),
+html[data-motion="paused"]::view-transition-old(*),
+html[data-motion="paused"]::view-transition-new(*) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
+
+/* Independent of the paths and transforms animated by each illustration. */
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  .chapter-art [data-layer] { transition: translate 460ms var(--ease-settle); }
+  .chapter-art [data-layer="near"] { translate: var(--look-x, 0px) var(--look-y, 0px); }
+  .chapter-art [data-layer="far"] { translate: calc(var(--look-x, 0px) * -.65) calc(var(--look-y, 0px) * -.65); }
+}

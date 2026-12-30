@@ -13,7 +13,7 @@ function Readers() {
         <path d={path} strokeWidth="2.5" strokeDasharray="2 8" opacity=".7" />
         <path className={styles.report} d={path} pathLength="100" strokeWidth="9" />
       </g>
-      <g transform={`translate(${x} ${y})`}>
+      <g data-layer="far" transform={`translate(${x} ${y})`}>
         <g className={styles.reader}>
           <circle r="45" fill="var(--paper)" stroke="currentColor" strokeWidth="2.5" />
           <g transform="translate(-40 -40)"><NetworkPortrait person={person} /></g>
@@ -26,7 +26,7 @@ function Readers() {
 
 function Newspaper() {
   return (
-    <g transform="rotate(-4 240 150)" stroke="currentColor" strokeWidth="2.5" fill="none">
+    <g data-layer="near" transform="rotate(-4 240 150)" stroke="currentColor" strokeWidth="2.5" fill="none">
       {/* The folded back sheet curls around the lower edge. */}
       <path fill="var(--fold)" d="M143 89Q250 84 361 91L359 214Q358 230 343 230L151 228Z" />
       <path d="M353 98l-2 116" strokeWidth="1.7" />

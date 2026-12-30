@@ -3,8 +3,7 @@ import { newsPath } from '@/lib/news-path.mjs';
 import { articleTitle, withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { newsArtwork } from '@/lib/news-artwork';
-import Image from 'next/image';
+import { StoryCover } from '@/components/news/StoryCover';
 import { getTranslations } from 'next-intl/server';
 import { getNewsPost, getNewsTranslationPaths, getRelatedNews, getAllNews, getAllNewsTags } from '@/lib/news';
 import { formatDate } from '@/lib/blog';
@@ -118,64 +117,38 @@ export default async function NewsPostPage({ params }: Props) {
       <JsonLd data={graphs} />
       <main className="py-4 mb-14">
         <article>
-          {/* Hero */}
-          <header className="relative pt-24 pb-16">
-            <div className="max-w-4xl mx-auto px-6">
-              <ScrollReveal animation="fade-up" immediate>
-                <LinkButton
-                  href="/news"
-                  variant="secondary"
-                  className="mb-8 inline-flex items-center gap-2 !px-4 !py-2 text-sm"
-                >
-                  <ArrowLeftIcon className="w-4 h-4" />
-                  {t('backToNews')}
-                </LinkButton>
-              </ScrollReveal>
-
-              <ArticleHeading post={post}>
-                <p className="font-medium text-gray-900 dark:text-white mb-3">
-                  {post.author.name}
-                </p>
-                <NewsMeta
-                  post={post}
-                  typeLabel={t(`types.${post.type}`)}
-                  formattedDate={formatDate(post.date, locale)}
-                  disclosure={t('disclosure')}
-                />
-                <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
-                  <time dateTime={post.publishedAt}>
-                    {t('publishedOn', { date: formatDate(post.publishedAt, locale) })}
-                  </time>
-                  {post.updated && (
-                    <>
-                      <span className="mx-2" aria-hidden="true">
-                        ·
-                      </span>
-                      <time dateTime={post.updated}>
-                        {t('updatedOn', { date: formatDate(post.updated, locale) })}
-                      </time>
-                    </>
-                  )}
-                </p>
-              </ArticleHeading>
-            </div>
+          <header className="mx-auto max-w-6xl px-6 pt-3 pb-10 md:pt-6">
+            <LinkButton href="/news" variant="secondary" className="mb-6 inline-flex items-center gap-2 !px-4 !py-2 text-sm">
+              <ArrowLeftIcon className="size-4" />
+              {t('backToNews')}
+            </LinkButton>
+            <ArticleHeading post={post} artwork={<StoryCover slug={post.slug} src={post.featuredImage} variant="article" />}>
+              <p className="font-medium text-gray-900 dark:text-white mb-3">
+                {post.author.name}
+              </p>
+              <NewsMeta
+                post={post}
+                typeLabel={t(`types.${post.type}`)}
+                formattedDate={formatDate(post.date, locale)}
+                disclosure={t('disclosure')}
+              />
+              <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
+                <time dateTime={post.publishedAt}>
+                  {t('publishedOn', { date: formatDate(post.publishedAt, locale) })}
+                </time>
+                {post.updated && (
+                  <>
+                    <span className="mx-2" aria-hidden="true">
+                      ·
+                    </span>
+                    <time dateTime={post.updated}>
+                      {t('updatedOn', { date: formatDate(post.updated, locale) })}
+                    </time>
+                  </>
+                )}
+              </p>
+            </ArticleHeading>
           </header>
-
-          {/* Featured Image */}
-          <ScrollReveal animation="fade-up" delay={300} immediate>
-            <div className="max-w-5xl mx-auto px-6 mb-12">
-              <div className="relative aspect-[2/1] rounded-2xl overflow-hidden">
-                <Image
-                  src={newsArtwork(post.featuredImage)}
-                  alt=""
-                  fill
-                  className="object-cover"
-                  priority
-                  sizes="(max-width: 1200px) 100vw, 1200px"
-                />
-              </div>
-            </div>
-          </ScrollReveal>
 
           {/* Content + Sidebar */}
           <div className="flex justify-center max-w-7xl mx-auto px-6 pb-16">

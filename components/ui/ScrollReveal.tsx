@@ -1,5 +1,6 @@
 "use client";
 
+import { motionAllowed, onMotionChange } from "./motion";
 import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 
 const transforms = {
@@ -24,6 +25,59 @@ interface ScrollRevealProps {
   immediate?: boolean;
 }
 
+/** Share one observer across a directory. Do not hide SSR content, replay
+ * visible items on hydration or interrupt a filter/selection animation. */
+function observeEntrances(elements: HTMLElement[], {
+  animation = "fade-up", delay = 0, duration = 440, threshold = 0, once = true,
+}: Omit<ScrollRevealProps, "children"> = {}) {
+  if (!elements.length || !("IntersectionObserver" in window)) return;
+  const initialized = new WeakSet<Element>();
+  const running = new Map<HTMLElement, Animation>();
+  function cancel(element: HTMLElement) {
+    running.get(element)?.cancel();
+    running.delete(element);
+  }
+  function onFocus(event: FocusEvent) {
+    if (event.currentTarget instanceof HTMLElement) cancel(event.currentTarget);
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    let stagger = 0;
+    for (const entry of entries) {
+      const element = entry.target as HTMLElement;
+      const first = !initialized.has(element);
+      initialized.add(element);
+      cancel(element);
+      if (!entry.isIntersecting) continue;
+      if (once) observer.unobserve(element);
+      if (first || !element.animate || !motionAllowed() || element.matches(":focus-within") || element.getAnimations().length) continue;
+      const entrance = element.animate(
+        [{ opacity: .12, transform: transforms[animation] }, { opacity: 1, transform: "none" }],
+        { duration, delay: delay + stagger, easing: "cubic-bezier(.22,.85,.25,1)", fill: "backwards" },
+      );
+      running.set(element, entrance);
+      entrance.onfinish = () => running.delete(element);
+      stagger = Math.min(120, stagger + 42);
+    }
+  }, { threshold });
+  for (const element of elements) {
+    observer.observe(element);
+    element.addEventListener("focusin", onFocus);
+  }
+  const stop = () => running.forEach((_, element) => cancel(element));
+  const unsubscribe = onMotionChange(stop);
+  return () => {
+    observer.disconnect();
+    for (const element of elements) element.removeEventListener("focusin", onFocus);
+    unsubscribe();
+    stop();
+  };
+}
+
+export function observeSectionEntrances(page: HTMLElement) {
+  return observeEntrances(Array.from(page.querySelectorAll<HTMLElement>("[data-stagger] > *, [data-reveal]")));
+}
+
 /** The resting HTML is readable. Only animate an entrance after hydration. */
 export default function ScrollReveal({
   children, className, animation = "fade-up", delay = 0, duration = 600,
@@ -32,46 +86,9 @@ export default function ScrollReveal({
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const element = ref.current;
-    if (immediate || !element?.animate || !window.matchMedia) return;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motion.matches) return;
-    let entrance: Animation | undefined;
-    let observer: IntersectionObserver | undefined;
-
-    const play = () => {
-      if (motion.matches || element.matches(":focus-within")) return;
-      entrance?.cancel();
-      entrance = element.animate(
-        [{ opacity: 0, transform: transforms[animation] }, { opacity: 1, transform: "none" }],
-        { duration, delay, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "backwards" },
-      );
-    };
-    const cancel = () => entrance?.cancel();
-
-    if ("IntersectionObserver" in window) {
-      // Don't hide content that was already on screen while the page hydrated.
-      let first = true;
-      observer = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) {
-          if (!first) play();
-          if (once) observer?.disconnect();
-        } else {
-          cancel();
-        }
-        first = false;
-      }, { threshold });
-      observer.observe(element);
+    if (!immediate && ref.current) {
+      return observeEntrances([ref.current], { animation, delay, duration, threshold, once });
     }
-
-    motion.addEventListener("change", cancel);
-    element.addEventListener("focusin", cancel);
-    return () => {
-      observer?.disconnect();
-      motion.removeEventListener("change", cancel);
-      element.removeEventListener("focusin", cancel);
-      cancel();
-    };
   }, [animation, delay, duration, immediate, once, threshold]);
 
   return <div ref={ref} className={`min-w-0 ${immediate ? "reveal-in" : ""} ${className ?? ""}`}>{children}</div>;
@@ -94,8 +111,7 @@ export function AnimatedCounter({
   useEffect(() => {
     const element = ref.current;
     if (!element || !("IntersectionObserver" in window) || duration <= 0) return;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motion.matches) return;
+    if (!motionAllowed()) return;
     let frame: number;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
@@ -115,9 +131,9 @@ export function AnimatedCounter({
       setCount(null);
     };
     observer.observe(element);
-    motion.addEventListener("change", stop);
+    const unsubscribe = onMotionChange(stop);
     return () => {
-      motion.removeEventListener("change", stop);
+      unsubscribe();
       stop();
     };
   }, [end, duration]);

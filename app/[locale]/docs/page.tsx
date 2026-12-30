@@ -80,14 +80,14 @@ export default async function DocsOverviewPage({ params }: Props) {
             </div>
           </PageHero>
           <h2 className="mb-4 text-2xl tracking-tight">{t("landing.tasks")}</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div data-stagger className="grid gap-3 sm:grid-cols-2">
             {docTasks.map(({ id, href, Icon, tone }) => (
               <DocLinkCard key={id} variant="action" href={href} title={t(`landing.${id}`)}
                 icon={<span className={`grid size-10 place-items-center rounded-xl ${tone}`}><Icon className="size-5" /></span>} />
             ))}
           </div>
           <h2 className="mt-9 mb-2 text-2xl tracking-tight">{t("landing.reference")}</h2>
-          <ul className="divide-y divide-gray-200 dark:divide-gray-800">
+          <ul data-stagger className="divide-y divide-gray-200 dark:divide-gray-800">
             {tools.map(({ id, href, Icon, title }) => (
               <li key={id}>
                 <DocLinkCard variant="row" href={href} title={title} icon={<Icon className="size-7" />}>

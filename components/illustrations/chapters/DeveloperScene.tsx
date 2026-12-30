@@ -6,7 +6,7 @@ export function DeveloperScene() {
   return (
     <svg viewBox="0 0 480 260" aria-hidden="true" className={styles.scene} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
       <path d="M33 236h350m14 0h42" opacity=".25" />
-      <g transform="rotate(-3 214 130)">
+      <g data-layer="far" transform="rotate(-3 214 130)">
         <rect x="73" y="32" width="294" height="184" rx="17" fill="#8379db" />
         <rect x="65" y="24" width="294" height="184" rx="16" fill="#292648" />
         <path fill="var(--paper)" d="M65 61V40q0-16 16-16h262q16 0 16 16v21Z" />
@@ -25,7 +25,7 @@ export function DeveloperScene() {
           <path className={styles.cursor} d="M111 186h16" stroke="#fffefa" strokeWidth="4" />
         </g>
       </g>
-      <g transform="translate(297 60) rotate(7 70 74)">
+      <g data-layer="near" transform="translate(297 60) rotate(7 70 74)">
         <g className={styles.preview}>
           <rect x="5" y="7" width="131" height="159" rx="16" fill="#7ed5be" />
           <rect width="131" height="159" rx="16" fill="var(--paper)" />

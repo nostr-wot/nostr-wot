@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { edges, positions, sceneAt, type Anchor } from "../components/illustrations/network/layout";
+import { edges, marginPositions, positions, sceneAt, type Anchor } from "../components/illustrations/network/layout";
 
 test("the home web frames the text on desktop and moves above and below it on small screens", () => {
   for (const width of [320, 390, 768, 831, 832, 1024, 1511, 1920]) {
@@ -42,6 +42,18 @@ test("chapter backgrounds leave the main illustration in the foreground", () => 
       assert.ok(p.radius <= 5 && right[i].radius <= 5);
       assert.ok(Math.abs(p.x + right[i].x - 2 * frame.left - width) < 0.001);
       assert.equal(p.y, right[i].y);
+    }
+  }
+});
+
+test("chapter signals stay outside the reading column as the page scrolls", () => {
+  for (const width of [320, 390, 1024, 1280, 1440, 1920]) {
+    const left = marginPositions(width, 900, false);
+    const right = marginPositions(width, 900, true);
+    assert.equal(left.length, positions("chapter", { left: 0, top: 0, width, height: 260 }, false).length);
+    for (const [i, p] of left.entries()) {
+      assert.ok(p.x >= 0 && p.x + p.radius <= Math.max(18, (width - 1180) / 2));
+      assert.ok(Math.abs(p.x + right[i].x - width) < .001);
     }
   }
 });

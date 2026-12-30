@@ -1,0 +1,108 @@
+.navigation {
+  --disclosure-time: 240ms;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+.navigation a {
+  position: relative;
+}
+
+.navigation a::before {
+  content: "";
+  position: absolute;
+  inset-block: 18%;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 1rem;
+  background: var(--color-primary);
+  transform: scaleY(.25);
+  opacity: 0;
+}
+
+.navigation a[aria-current]::before {
+  transform: scaleY(1);
+  opacity: 1;
+}
+
+.navigation [aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+
+/* A zero-minimum track folds to its actual content height at every width. */
+.branch {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.branch > div {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+
+.branch[inert] {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.results {
+  --disclosure-time: 155ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .navigation a,
+  .navigation button {
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  .navigation a::before {
+    transition: transform 230ms var(--ease), opacity 150ms ease;
+  }
+
+  .navigation [aria-expanded] svg {
+    transition: transform 210ms var(--ease);
+  }
+
+  .branch {
+    transition:
+      grid-template-rows var(--disclosure-time) var(--ease),
+      transform var(--disclosure-time) var(--ease),
+      opacity 150ms ease-out,
+      visibility var(--disclosure-time);
+  }
+
+  /* Keep keyboard focus visible while a filtered list is shrinking. */
+  .branch:focus-within,
+  .results:focus-within .branch {
+    transition: none;
+  }
+
+  .results {
+    transition: opacity 150ms ease-out, transform 180ms var(--ease);
+  }
+
+  @starting-style {
+    .results {
+      opacity: .45;
+      transform: translateY(5px);
+    }
+  }
+}
+
+/* Suppress even the site's short fallback transitions on inherited visibility. */
+@media (prefers-reduced-motion: reduce) {
+  .navigation *,
+  .navigation a::before {
+    transition: none;
+  }
+}
+
+/* The mobile menu lives in a portal beside the site frame. */
+:global(.isolate[data-motion="paused"]) .navigation *,
+:global(.isolate[data-motion="paused"]) .navigation a::before,
+:global(html[data-motion="paused"]) .navigation *,
+:global(html[data-motion="paused"]) .navigation a::before {
+  transition: none;
+}

@@ -5,7 +5,7 @@ import { newsPath } from '@/lib/news-path.mjs';
 
 import ReadingTime from '@/components/ui/ReadingTime';
 
-import Image from 'next/image';
+import { StoryCover } from './StoryCover';
 import { Link } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
 import { ArticleCard, ArticleDate } from '@/components/layout/ArticleCard';
@@ -42,9 +42,7 @@ export function NewsCard({ post, featured = false, variant = 'card' }: NewsCardP
               <ReadingTime value={post.readingTime} />
             </div>
           </div>
-          <div className="relative aspect-[4/3] w-20 shrink-0 xl:w-24 overflow-hidden rounded-lg">
-            <Image src={newsArtwork(post.previewImage)} alt="" fill sizes="(min-width: 1280px) 96px, 80px" className="object-cover motion-safe:transition-transform motion-safe:group-hover:scale-105" />
-          </div>
+          <StoryCover slug={post.slug} src={post.previewImage} variant="compact" />
         </article>
       </Link>
     );
@@ -54,9 +52,7 @@ export function NewsCard({ post, featured = false, variant = 'card' }: NewsCardP
     return (
       <Link href={newsPath(post)} className="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
         <article>
-          <div className="relative mb-5 aspect-[1200/630] overflow-hidden rounded-xl">
-            <Image src={newsArtwork(post.featuredImage)} alt="" fill priority sizes="(min-width: 1280px) 32vw, (min-width: 768px) 45vw, 100vw" className="object-cover" />
-          </div>
+          <StoryCover slug={post.slug} src={post.featuredImage} variant="lead" />
           <div className="mb-3 flex flex-wrap gap-2">
             <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${typeBadgeStyles[post.type]}`}>{typeLabel}</span>
             <span className="text-sm text-gray-600 dark:text-gray-300">{post.tags[0]}</span>

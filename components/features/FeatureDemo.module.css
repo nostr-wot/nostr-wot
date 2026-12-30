@@ -48,21 +48,66 @@
   color: #d9d6ff;
 }
 
-.signature, .updated {
-  color: var(--color-primary-dark);
-}
-
-:global(.dark) :is(.signature, .updated) {
-  color: var(--color-indigo-300);
-}
-
 .signature {
+  color: var(--color-primary-dark);
   stroke: currentColor;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.scene[data-done="true"] .signature {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+:global(.dark) .signature {
+  color: var(--color-indigo-300);
 }
 
 .bolt {
   stroke: #40306a;
+  opacity: 0;
+  transform: translateY(12px) scale(.45) rotate(14deg);
+}
+
+.bolt, .rays {
   transform-origin: 50% 45%;
+}
+
+.rays {
+  transform: scale(.4);
+}
+
+.scene[data-done="true"] :is(.bolt, .rays) {
+  opacity: 1;
+  transform: none;
+}
+
+.avatar {
+  border-radius: 50%;
+}
+
+.scene[data-done="true"] .avatar {
+  box-shadow: 0 0 0 3px var(--color-primary);
+  transform: rotate(-5deg) scale(1.05);
+}
+
+/* Keep both translations in the same grid cell so replay stays under
+   the pointer even when its label is much shorter than the action. */
+.swap, .controls .action {
+  display: grid;
+  align-items: center;
+}
+
+.swap > * {
+  grid-area: 1 / 1;
+}
+
+.swap > [aria-hidden="true"] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .controls {
@@ -96,37 +141,97 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .controls .action:active {
-    transform: scale(0.96);
+  .scene {
+    --spring: cubic-bezier(.24, 1.48, .35, 1);
   }
+
+  .controls .action:active {
+    transform: scale(.96);
+  }
+
+  .sun { animation: dawn 6s ease-in-out infinite alternate; }
+  .birds { animation: glide 8s ease-in-out infinite alternate; }
+  .glint { animation: ripple 3s ease-in-out infinite alternate; }
 
   .signature {
-    stroke-dasharray: 1;
-    animation: sign 640ms ease-out;
+    transition: stroke-dashoffset 380ms ease-in-out, opacity 80ms 300ms;
   }
 
-  .bolt {
-    animation: spark 480ms ease-out;
+  .scene[data-done="true"] .signature {
+    transition: stroke-dashoffset 820ms ease-in-out;
   }
 
-  .pop {
-    animation: pop 420ms ease-out;
+  .bolt, .rays {
+    transition: transform 270ms ease-in, opacity 240ms;
+  }
+
+  .scene[data-done="true"] .bolt {
+    transition: transform 490ms var(--spring), opacity 150ms;
+  }
+
+  .scene[data-done="true"] .rays {
+    transition: transform 400ms var(--spring) 120ms;
+  }
+
+  .avatar {
+    transition: transform 520ms var(--spring), box-shadow 320ms;
+  }
+
+  .swap > * {
+    transition: transform 350ms cubic-bezier(.16, 1, .3, 1) 90ms, opacity 180ms 90ms;
+  }
+
+  .swap > [aria-hidden="true"] {
+    transform: translateY(-6px);
+    transition: transform 140ms, opacity 100ms, visibility 0s 100ms;
+  }
+
+  .swap > [aria-hidden="true"]:last-child {
+    transform: translateY(6px);
+  }
+
+  .status {
+    animation: confirm 360ms ease-out;
+  }
+
+  .status svg {
+    animation: stamp 460ms var(--spring);
   }
 }
 
-@keyframes sign {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
+:global(.isolate[data-motion="paused"]) .scene * {
+  animation: none;
+  transition: none;
 }
 
-@keyframes spark {
-  0% { opacity: 0; transform: translateY(36%) scale(0.5) rotate(12deg); }
-  65% { transform: translateY(-5%) scale(1.15) rotate(-5deg); }
-  100% { opacity: 1; transform: none; }
+:global(.isolate[data-motion="paused"]) .scene .action {
+  transform: none;
 }
 
-@keyframes pop {
-  0% { transform: scale(0.8) rotate(-7deg); }
-  55% { transform: scale(1.12) rotate(4deg); }
-  100% { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .scene * { transition: none; }
+  .scene .action { transform: none; }
+}
+
+@keyframes dawn {
+  from { transform: translateY(4px); }
+  to { transform: translateY(-2px); }
+}
+
+@keyframes glide {
+  from { transform: translate(-6px, 4px); }
+  to { transform: translate(20px, -4px); }
+}
+
+@keyframes ripple {
+  from { transform: translateX(-4px); opacity: .65; }
+  to { transform: translateX(4px); }
+}
+
+@keyframes confirm {
+  from { transform: translateY(5px); opacity: .3; }
+}
+
+@keyframes stamp {
+  from { transform: scale(.45) rotate(-25deg); }
 }

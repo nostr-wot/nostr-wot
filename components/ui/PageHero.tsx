@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 
 interface PageHeroProps {
   title: ReactNode;
@@ -28,6 +28,7 @@ export function PageHero({ title, subtitle, variant = "standard", align = "cente
   const columns = directory ? "grid-cols-[minmax(0,1fr)_36%] gap-x-3 md:grid-cols-[1.4fr_1fr] md:gap-4" : "gap-8 md:grid-cols-2 lg:gap-10";
   return (
     <section
+      data-intro={variant}
       data-network={network === "hub" ? undefined : network}
       className={`${network || illustrated ? "" : "bg-white dark:bg-gray-950"} ${size.section}`}
     >
@@ -38,13 +39,15 @@ export function PageHero({ title, subtitle, variant = "standard", align = "cente
           {directory ? <div className="col-span-full">{children}</div> : children}
         </div>
         {artwork && (
-          <div
-            data-network={illustrated ? "chapter" : undefined}
-            aria-hidden={illustrated || undefined}
-            className={illustrated ? `chapter-art mx-auto w-full min-w-0 ${directory ? "col-start-2 row-start-1 max-w-52 md:max-w-sm" : "max-w-sm md:max-w-[28rem]"}` : "min-w-0"}
-          >
-            {artwork}
-          </div>
+          <ViewTransition name="intro-art" default="none" enter="scene" exit="scene" share="scene">
+            <div
+              data-network={illustrated ? "chapter" : undefined}
+              aria-hidden={illustrated || undefined}
+              className={illustrated ? `chapter-art mx-auto w-full min-w-0 ${directory ? "col-start-2 row-start-1 max-w-52 md:max-w-sm" : "max-w-sm md:max-w-[28rem]"}` : "min-w-0"}
+            >
+              {artwork}
+            </div>
+          </ViewTransition>
         )}
       </div>
     </section>

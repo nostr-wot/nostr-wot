@@ -13,7 +13,7 @@ function Pine() {
 
 function Hiker() {
   return (
-    <g stroke="#30284f">
+    <g data-layer="near" stroke="#30284f">
       <path d="M109 136q-1 10-12 20l-8 7 6 6 17-11 6-13 8 20 8-2-4-23Z" fill="#454474" />
       <path d="M90 161l-7 5 8 10q8 3 5-4l-2-5ZM126 164l1 8 15-1q1-6-8-6l-1-3Z" fill="#FFB471" />
       <path d="M104 114q9-7 18-1l7 16 3 14q-15 6-29 1Z" fill="#FF796D" />
@@ -59,7 +59,7 @@ export function GuideScene() {
         <circle cx="260" cy="53" r="29" fill="#FFB471" stroke="none" />
         <path d="M260 15V8m19 12 4-7m9 20 7-4m-59-9-4-7m-10 21-7-4" stroke="#F39756" strokeWidth="3" />
       </g>
-      <g className={styles.clouds} strokeWidth="1.7">
+      <g data-layer="far" className={styles.clouds} strokeWidth="1.7">
         <path fill="var(--paper)" d="M74 45q0-8 11-8 3-17 23-11 7 2 9 11 14-2 18 8ZM338 37q2-7 12-7 6-13 19-6 4 2 5 6 9-2 13 7Z" />
         <path d="M117 51h20m-51 0h17m244-8h11m9 0h23" />
       </g>

@@ -71,6 +71,19 @@ export function positions(stage: Stage, frame: Frame, right: boolean): Point[] {
   });
 }
 
+/** Keep the signals in the margins after the illustration scrolls away. */
+export function marginPositions(width: number, height: number, right: boolean): Point[] {
+  const gutter = Math.min(210, Math.max(13, (width - 1200) / 2));
+  return pattern.map(([px, py], i) => {
+    const inset = (px + 4) / 45 * gutter;
+    return {
+      x: right ? width - inset : inset,
+      y: (py + (right ? Math.sin(i) * 4 : 0)) / 100 * height,
+      radius: Math.min(1, gutter / 60) * (i % 3 === 0 ? 5 : 3),
+    };
+  });
+}
+
 export type Anchor = { name: Stage; top: number; height: number; layout: Point[][] };
 
 /** Interpolate in document coordinates so reversing a scroll reverses the journey. */

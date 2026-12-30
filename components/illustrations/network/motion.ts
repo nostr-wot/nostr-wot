@@ -1,4 +1,4 @@
-import { clamp, mix, positions, sceneAt, type Anchor, type Point, type Stage } from "./layout";
+import { clamp, marginPositions, mix, positions, sceneAt, type Anchor, type Point, type Stage } from "./layout";
 import { drawWeb, connectSides } from "./draw";
 
 /** One timeline for the whole layout. Re-measure anchors only when layout changes. */
@@ -15,6 +15,8 @@ export function startNetwork(sky: HTMLElement, control: HTMLButtonElement, pause
   let colors = { thread: "", pulse: "" };
   let stages: Anchor[] = [];
   let points: Point[][] = [];
+  let margins: Point[][] = [];
+  let art: HTMLElement | null = null;
   let time = 0, last = 0, request = 0, lastScroll = -1;
   let opacity = 0;
   let pointer: { x: number; y: number } | null = null;
@@ -37,6 +39,8 @@ export function startNetwork(sky: HTMLElement, control: HTMLButtonElement, pause
       const frame = { top, left: rect.left, width: rect.width, height: rect.height };
       return [{ name, top, height: rect.height, layout: [positions(name, frame, false), positions(name, frame, true)] }];
     });
+    art = frame.querySelector(".chapter-art");
+    margins = [marginPositions(width, height, false), marginPositions(width, height, true)];
     if (stages.length) {
       const scale = Math.min(devicePixelRatio, 2);
       if (canvas.width !== Math.round(width * scale) || canvas.height !== Math.round(height * scale)) {
@@ -65,12 +69,14 @@ export function startNetwork(sky: HTMLElement, control: HTMLButtonElement, pause
 
     const y = scrollY;
     const center = y + Math.min(height * .48, 550);
-    const scene = sceneAt(stages, center, animate && width >= 832);
+    const scene = sceneAt(stages, center, animate);
     const stage = scene && (scene.progress < .5 ? scene.from : scene.to);
     const distance = stage ? Math.max(0, y - stage.top - stage.height, stage.top - y - height) : Infinity;
-    const visible = stage && distance < 60;
-    const playState = visible && animate ? "playing" : "paused";
-    if (frame.dataset.motion !== playState) frame.dataset.motion = playState;
+    const chapter = stage?.name === "chapter";
+    const lastHomeSection = stages[0]?.name === "home" && stage === stages.at(-1) && stage?.name !== "home";
+    const visible = stage && (distance < 60 || chapter || lastHomeSection);
+    const offscreen = distance >= 60 || document.hidden;
+    if (frame.hasAttribute("data-network-idle") !== offscreen) frame.toggleAttribute("data-network-idle", offscreen);
     const ease = animate && points.length ? 1 - Math.exp(-dt * 8) : 1;
     opacity = mix(opacity, visible ? 1 : 0, ease);
     if (opacity < .005 && !visible) {
@@ -92,20 +98,27 @@ export function startNetwork(sky: HTMLElement, control: HTMLButtonElement, pause
     if (sky.dataset.stage !== stage.name) sky.dataset.stage = stage.name;
     if (!points.length) points = stage.layout.map(side => side.map(p => ({ ...p })));
     const hasFaces = (name: Stage) => name === "chapter" || name === "demo" ? 0 : 1;
-    const people = mix(hasFaces(from.name), hasFaces(to.name), progress);
+    // Retreat to the margins beyond the illustration or last home section.
+    // On phones, take the same detour around the copy above the demo.
     const crossover = Math.sin(progress * Math.PI);
-    // Let the two halves fold around the note without drawing over its caption.
-    canvas.style.opacity = String(stage.name === "chapter" ? .38 : 1 - .82 * crossover);
+    const travel = chapter || lastHomeSection ? clamp((y + 64 - stage.top) / Math.max(stage.height, 160)) : 0;
+    const edge = animate
+      ? Math.max(travel ** 2 * (3 - 2 * travel), width < 832 ? crossover : 0)
+      : Math.round(travel);
+    const people = mix(hasFaces(from.name), hasFaces(to.name), progress) * clamp(1 - edge * 3);
+    const contrast = mix(chapter ? .42 : 1 - .82 * crossover, width < 1280 ? .20 : .54, edge);
+    canvas.style.opacity = String(contrast * (1 - .76 * Math.sin(edge * Math.PI)));
     burst = animate ? Math.max(0, burst - dt * 1.6) : 0;
     const drift = stage.name === "home" && width >= 832 ? 1 : .38;
     ctx.clearRect(0, 0, width, height);
     ctx.save();
     const note = stages.find(anchor => anchor.name === "demo");
-    if (note && width >= 768) {
+    if (note && !edge && (width >= 768 || stage.name === "demo")) {
       // Keep the caption column clear even midway through a fast scroll.
       ctx.beginPath();
       ctx.rect(0, 0, width, height);
-      ctx.rect(width / 2, note.top - y - 12, width / 2, note.height + 24);
+      if (width >= 768) ctx.rect(width / 2, note.top - y - 12, width / 2, note.height + 24);
+      else ctx.rect(0, 0, width, Math.max(0, note.top - y - 8));
       ctx.clip("evenodd");
     }
     const moving = points.map((side, index) => {
@@ -126,6 +139,15 @@ export function startNetwork(sky: HTMLElement, control: HTMLButtonElement, pause
           x += dx * pull;
           top += dy * pull;
         }
+        if (edge) {
+          const target = margins[index][i];
+          const phaseY = Math.sin(phase + (animate ? y / 290 : 0));
+          return {
+            x: mix(x, target.x + Math.cos(phase) * 3, edge),
+            y: mix(top, target.y + phaseY * 16, edge),
+            radius: mix(p.radius, target.radius, edge),
+          };
+        }
         return { x, y: top, radius: p.radius };
       });
     });
@@ -135,7 +157,7 @@ export function startNetwork(sky: HTMLElement, control: HTMLButtonElement, pause
       const settling = from !== to ? (index ? 1 - crossover : 1) : clamp(1 - distance / 360);
       drawWeb(ctx, side, sides[index], time + index * .8, colors, activity[index], people * settling);
     });
-    if (hub || (home && width >= 832)) connectSides(ctx, moving, hub, time, colors);
+    if ((hub && !edge) || (home && width >= 832)) connectSides(ctx, moving, hub, time, colors);
     ctx.restore();
     if (animate) schedule();
   }
@@ -144,9 +166,20 @@ export function startNetwork(sky: HTMLElement, control: HTMLButtonElement, pause
     if (!(event.target instanceof Element) || paused || motion.matches || !opacity) return;
     const action = event.target.closest<HTMLElement>("[data-signer]")?.dataset.signer;
     highlight = action === "browser" ? 0 : action === "android" ? 1 : -1;
-    if (event instanceof PointerEvent) pointer = { x: event.clientX, y: event.clientY };
+    if (event instanceof PointerEvent && event.pointerType !== "touch") {
+      pointer = { x: event.clientX, y: event.clientY };
+      if (art && !frame.hasAttribute("data-network-idle")) {
+        art.style.setProperty("--look-x", (pointer.x / width - .5) * 20 + "px");
+        art.style.setProperty("--look-y", (pointer.y / height - .5) * 16 + "px");
+      }
+    }
   }
-  function clear() { pointer = null; highlight = -1; }
+  function clear() {
+    pointer = null;
+    highlight = -1;
+    art?.style.removeProperty("--look-x");
+    art?.style.removeProperty("--look-y");
+  }
   function visibility() {
     if (document.hidden) {
       cancelAnimationFrame(request);
@@ -166,16 +199,20 @@ export function startNetwork(sky: HTMLElement, control: HTMLButtonElement, pause
   window.addEventListener("pointermove", interact, options);
   window.addEventListener("focusin", interact, options);
   window.addEventListener("click", event => {
-    if ((event.target as Element)?.closest?.("#try button")) burst = 1;
+    if (event.target instanceof Element && event.target.closest("main button, main a, [data-signer]")) burst = 1;
   }, options);
   document.addEventListener("pointerleave", clear, options);
   document.addEventListener("visibilitychange", visibility, options);
   motion.addEventListener("change", schedule, options);
   return {
-    navigate() { clear(); measure(); },
+    navigate() {
+      clear();
+      if (points.length) burst = 1;
+      measure();
+    },
     pause(value: boolean) { paused = value; schedule(); },
     destroy() {
-      delete frame.dataset.motion;
+      delete frame.dataset.networkIdle;
       events.abort();
       resize.disconnect();
       theme.disconnect();

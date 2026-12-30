@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { ViewTransition, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/routing";
 import { LinkButton, ThemeToggle, LanguageSwitcher, focusRing } from "@/components/ui";
@@ -107,11 +107,16 @@ export default function Header({ blend = false }: { blend?: boolean }) {
             <Link
               key={href}
               href={href}
-              aria-current={pathname === href ? "page" : undefined}
+              aria-current={pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "location" : undefined}
               onClick={() => setOpen(false)}
-              className={`rounded py-3 font-medium text-gray-600 hover:text-gray-950 aria-current:text-primary-dark lg:py-1 lg:text-sm dark:text-gray-300 dark:hover:text-white dark:aria-current:text-indigo-300 ${focusRing}`}
+              className={`site-nav-link relative rounded py-3 font-medium text-gray-600 hover:text-gray-950 aria-current:text-primary-dark lg:py-1 lg:text-sm dark:text-gray-300 dark:hover:text-white dark:aria-current:text-indigo-300 ${focusRing}`}
             >
               {t(`nav.${key}`)}
+              {(pathname === href || pathname.startsWith(`${href}/`)) && (
+                <ViewTransition name="nav-marker" default="none" share="nav-line" enter="nav-line" exit="nav-line">
+                  <span aria-hidden="true" className="nav-marker" />
+                </ViewTransition>
+              )}
             </Link>
           ))}
           <div className="hidden lg:block">

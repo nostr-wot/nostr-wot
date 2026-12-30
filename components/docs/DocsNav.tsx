@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { ChevronDownIcon, CodeOutlineIcon, SearchIcon } from "@/components/icons";
 import { Modal, focusRing } from "@/components/ui";
 import { Link, usePathname } from "@/i18n/routing";
+import styles from "./DocsNav.module.css";
 
 interface NavLink { href: string; label: string; parentPath?: string; task?: string }
 interface NavSection { title: string; links: NavLink[] }
@@ -75,6 +76,16 @@ function labelText(label: string) {
   ));
 }
 
+function revealCurrentLink(list: HTMLElement) {
+  const active = list.querySelector<HTMLElement>("[aria-current]");
+  if (!active?.offsetParent || active.closest("[inert]") || list.contains(document.activeElement)) return;
+  // Scroll within the sidebar, never the article.
+  const { top, bottom } = list.getBoundingClientRect();
+  const item = active.getBoundingClientRect();
+  if (item.top < top) list.scrollTop += item.top - top - 4;
+  if (item.bottom > bottom) list.scrollTop += item.bottom - bottom + 4;
+}
+
 const activeStyle = "bg-indigo-50 font-semibold text-indigo-800 dark:bg-indigo-400/15 dark:text-indigo-200";
 const linkStyle = `flex-1 min-w-0 rounded-lg px-2.5 py-2 wrap-anywhere hover:text-primary-dark dark:hover:text-indigo-200 ${focusRing}`;
 
@@ -88,38 +99,43 @@ function Navigation({ sections, current, onNavigate }: {
   const navId = useId();
   const search = useRef<HTMLInputElement>(null);
   const nav = useRef<HTMLElement>(null);
+  const path = current.split("#")[0];
+  const [previousPath, setPreviousPath] = useState(path);
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  // Keep the sidebar mounted across pages so open branches can fold into the next selection.
+  if (path !== previousPath) {
+    setPreviousPath(path);
+    setExpanded({});
+    setQuery("");
+  }
+
   const groups = useMemo(() => sections.map(groupLinks), [sections]);
   const term = query.trim().toLowerCase();
   const words = term.split(/\s+/);
-  const results = term ? groups.flatMap(group => group.entries.filter(link => words.every(word => link.search.includes(word)))) : [];
+  const candidates = term ? groups.flatMap(group => group.entries) : [];
+  const matches = new Set(candidates.filter(link => words.every(word => link.search.includes(word))));
 
   useEffect(() => {
     const list = nav.current;
     if (!list) return;
-    if (term) {
-      list.scrollTop = 0;
-      return;
-    }
-    const active = list.querySelector<HTMLElement>("[aria-current]");
-    if (!active?.offsetParent || list.contains(document.activeElement)) return;
-    // Keep the current link visible without moving the article or taking focus.
-    const { top, bottom } = list.getBoundingClientRect();
-    const item = active.getBoundingClientRect();
-    if (item.top < top) list.scrollTop += item.top - top - 4;
-    if (item.bottom > bottom) list.scrollTop += item.bottom - bottom + 4;
+    if (term) list.scrollTop = 0;
+    else revealCurrentLink(list);
   }, [current, term]);
 
-  function navigate() {
-    setQuery("");
-    setExpanded({});
+  function navigate(href: string) {
+    // A new page resets the sidebar when it arrives. Keep the current branch
+    // steady while it loads, especially when following a manually opened link.
+    if (href.split("#")[0] === path) {
+      setQuery("");
+      setExpanded({});
+    }
     onNavigate?.();
   }
 
   function searchKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (!term || event.nativeEvent.isComposing) return;
-    const links = Array.from(nav.current?.querySelectorAll("a") ?? []);
+    const links = Array.from(nav.current?.querySelectorAll<HTMLAnchorElement>("li:not([inert]) a") ?? []);
     if (event.key === "Enter" && event.target === search.current) {
       event.preventDefault();
       links[0]?.click();
@@ -151,19 +167,40 @@ function Navigation({ sections, current, onNavigate }: {
           className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pr-2 pl-9 outline-none placeholder:text-gray-500 focus:border-primary focus:ring-2 focus:ring-primary/30 lg:text-sm dark:border-gray-700 dark:bg-gray-900 dark:placeholder:text-gray-400"
         />
       </div>
-      <nav ref={nav} id={navId} onKeyDown={searchKeyDown} aria-label={t("meta.title")} className="min-h-0 overflow-y-auto overscroll-contain p-1 text-sm leading-5">
+      <nav
+        ref={nav}
+        id={navId}
+        onKeyDown={searchKeyDown}
+        onTransitionEnd={event => {
+          if (!term && event.propertyName === "grid-template-rows") revealCurrentLink(event.currentTarget);
+        }}
+        aria-label={t("meta.title")}
+        className={`${styles.navigation} min-h-0 overflow-y-auto overscroll-contain p-1 text-sm leading-5`}
+      >
         {term ? (
-          results.length === 0 ? <p role="status" className="p-2 text-gray-600 dark:text-gray-300">{t("navigationNoResults")}</p> :
-          <ul className="space-y-1">
-            {results.map(({ href, label, context }) => (
-              <li key={href}>
-                <Link href={href} aria-current={location(href)} onNavigate={navigate} className={`block ${linkStyle} ${current === href ? activeStyle : "hover:bg-gray-100 dark:hover:bg-gray-800"}`}>
-                  <span className="font-medium">{labelText(label)}</span>
-                  {context && <span className="block text-xs text-gray-600 dark:text-gray-400">{context}</span>}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className={styles.results}>
+            {matches.size === 0 && (
+              <p role="status" className="p-2 text-gray-600 dark:text-gray-300">{t("navigationNoResults")}</p>
+            )}
+            <ul>
+              {candidates.map(link => (
+                <li key={link.href} className={styles.branch} inert={!matches.has(link)}>
+                  <div>
+                    <Link
+                      href={link.href}
+                      aria-current={location(link.href)}
+                      prefetch={false}
+                      onNavigate={() => navigate(link.href)}
+                      className={`block ${linkStyle} ${current === link.href ? activeStyle : "hover:bg-gray-100 dark:hover:bg-gray-800"}`}
+                    >
+                      <span className="font-medium">{labelText(link.label)}</span>
+                      {link.context && <span className="block text-xs text-gray-600 dark:text-gray-400">{link.context}</span>}
+                    </Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : groups.map(({ title, entries, root }) => {
           const selected = entries.find(entry => entry.href === current);
           function row({ href, label, primary }: (typeof entries)[number]): ReactNode {
@@ -178,7 +215,7 @@ function Navigation({ sections, current, onNavigate }: {
             return (
               <li key={href}>
                 <div className="flex items-center gap-1">
-                  <Link href={href} aria-current={location(href)} onNavigate={navigate} className={`${linkStyle} ${tone}`}>{labelText(label)}</Link>
+                  <Link href={href} aria-current={location(href)} onNavigate={() => navigate(href)} className={`${linkStyle} ${tone}`}>{labelText(label)}</Link>
                   {collapsible && (
                     <button
                       type="button"
@@ -188,14 +225,18 @@ function Navigation({ sections, current, onNavigate }: {
                       onClick={() => setExpanded(state => ({ ...state, [href]: !open }))}
                       className={`grid size-10 shrink-0 place-items-center rounded-lg text-gray-600 hover:bg-gray-100 lg:size-8 dark:text-gray-300 dark:hover:bg-gray-800 ${focusRing}`}
                     >
-                      <span aria-hidden="true" className={open ? "" : "-rotate-90"}><ChevronDownIcon /></span>
+                      <span aria-hidden="true"><ChevronDownIcon /></span>
                     </button>
                   )}
                 </div>
                 {children.length > 0 && (
-                  <ul id={listId} hidden={!open} className="my-1 ml-3 border-l border-gray-200 pl-2 dark:border-gray-700">
-                    {children.map(row)}
-                  </ul>
+                  <div id={listId} inert={!open} className={styles.branch}>
+                    <div>
+                      <ul className="my-1 ml-3 border-l border-gray-200 pl-2 dark:border-gray-700">
+                        {children.map(row)}
+                      </ul>
+                    </div>
+                  </div>
                 )}
               </li>
             );
@@ -248,12 +289,12 @@ export function DocsNav({ sections }: { sections: NavSection[] }) {
           <Navigation sections={sections} current={current} onNavigate={() => setOpen(false)} />
         </div>
       </Modal>
-      <aside className="hidden shrink-0 self-start border-r border-gray-200 pr-4 lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100dvh-7.5rem)] lg:w-64 lg:flex-col dark:border-gray-800">
+      <aside className="hidden [view-transition-name:docs-sidebar] shrink-0 self-start border-r border-gray-200 pr-4 lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100dvh-7.5rem)] lg:w-64 lg:flex-col dark:border-gray-800">
         <p className="mb-4 flex items-center gap-2 px-1 text-lg font-bold tracking-tight">
           <span aria-hidden="true" className="text-primary-dark dark:text-indigo-300"><CodeOutlineIcon className="size-5" /></span>
           {t("meta.title")}
         </p>
-        <Navigation key={pathname} sections={sections} current={current} />
+        <Navigation sections={sections} current={current} />
       </aside>
     </>
   );

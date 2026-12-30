@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { GlobeIcon, PhoneIcon } from "@/components/icons";
 import { focusRing } from "@/components/ui/focus-ring";
@@ -8,32 +8,27 @@ import { NetworkPortrait } from "./NetworkPortrait";
 import { startNetwork } from "./network/motion";
 import styles from "./PeopleNetwork.module.css";
 
-const preference = "nostr-wot:pause-network";
-
-function readPreference() {
-  try { return localStorage.getItem(preference) === "1"; } catch { return false; }
+interface NetworkProps {
+  pathname: string;
+  paused: boolean;
+  onToggle: () => void;
 }
 
-export default function PeopleNetwork({ pathname }: { pathname: string }) {
+export default function PeopleNetwork({ pathname, paused, onToggle }: NetworkProps) {
   const t = useTranslations("common.motion");
   const sky = useRef<HTMLDivElement>(null);
   const control = useRef<HTMLButtonElement>(null);
   const network = useRef<ReturnType<typeof startNetwork> | null>(null);
-  const [paused, setPaused] = useState(readPreference);
+  const initiallyPaused = useRef(paused);
 
   useLayoutEffect(() => {
-    network.current = startNetwork(sky.current!, control.current!, readPreference());
+    network.current = startNetwork(sky.current!, control.current!, initiallyPaused.current);
     return () => network.current?.destroy();
   }, []);
 
   useLayoutEffect(() => network.current?.navigate(), [pathname]);
 
-  function toggle() {
-    const next = !paused;
-    setPaused(next);
-    network.current?.pause(next);
-    try { localStorage.setItem(preference, next ? "1" : "0"); } catch { /* This visit only. */ }
-  }
+  useLayoutEffect(() => network.current?.pause(paused), [paused]);
 
   const label = t(paused ? "play" : "pause");
   return (
@@ -59,7 +54,7 @@ export default function PeopleNetwork({ pathname }: { pathname: string }) {
           </div>
         ))}
       </div>
-      <button type="button" hidden ref={control} title={label} aria-label={label} onClick={toggle} className={`${styles.pause} ${focusRing}`}>
+      <button type="button" hidden ref={control} title={label} aria-label={label} onClick={onToggle} className={`${styles.pause} ${focusRing}`}>
         <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
           {paused ? <path d="M5 3 17 10 5 17Z" /> : <path d="M5 4h3.5v12H5zm6.5 0H15v12h-3.5z" />}
         </svg>

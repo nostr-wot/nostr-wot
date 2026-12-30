@@ -121,7 +121,7 @@ export default async function Home({ params }: Props) {
               label: t(`${id}.badge`),
               content: (
                 <div className="grid items-center gap-7 md:grid-cols-2 lg:gap-16">
-                  <div className="md:order-last">
+                  <div data-reveal className="md:order-last">
                     <h2 className={titleStyle}>{t(`${id}.title`)}</h2>
                     <p className={`${copyStyle} md:text-lg`}>{t(`${id}.description`)}</p>
                     <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -145,7 +145,7 @@ export default async function Home({ params }: Props) {
               <Link href="/docs" className={`mt-4 ${textLink}`}>{common("nav.docs")}</Link>
               <NetworkHub className="mt-5 hidden lg:grid" />
             </div>
-            <div className="grid gap-8 sm:grid-cols-2">
+            <div data-stagger className="grid gap-8 sm:grid-cols-2">
               <div>
                 <h3 className="text-xl font-bold">{t("developers.sdk.title")}</h3>
                 <p className={copyStyle}>{t("developers.sdk.description")}</p>
@@ -183,7 +183,7 @@ export default async function Home({ params }: Props) {
         </Section>
 
         <Section padding="md">
-          <div className="grid items-start gap-8 lg:grid-cols-[1fr_2fr]">
+          <div data-stagger className="grid items-start gap-8 lg:grid-cols-[1fr_2fr]">
             <div>
               <h2 className={titleStyle}>{t("faq.title")}</h2>
               <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">

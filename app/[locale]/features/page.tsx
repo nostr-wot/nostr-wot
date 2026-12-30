@@ -105,7 +105,7 @@ export default async function FeaturesPage({ params }: Props) {
               {c("nav.guides")}
             </Link>
           </div>
-          <ul className="grid gap-x-14 md:grid-cols-2">
+          <ul data-stagger className="grid gap-x-14 md:grid-cols-2">
             {topics.map(({ key, guide, title, description, Icon }) => (
               <li key={key} className="min-w-0 border-t border-gray-200 dark:border-gray-800">
                 <GuideLink locale={locale} guide={guide} Icon={Icon} title={title} description={description} />
@@ -115,7 +115,7 @@ export default async function FeaturesPage({ params }: Props) {
         </Section>
 
         <Section padding="sm" className="border-t border-gray-200 bg-white/75 dark:border-gray-800 dark:bg-gray-900/60">
-          <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-14">
+          <div data-stagger className="grid items-start gap-6 lg:grid-cols-2 lg:gap-14">
             <div>
               <h2 className="text-3xl font-bold tracking-tight">{t("api.title")}</h2>
               <p className="mt-3 max-w-xl leading-relaxed text-gray-600 dark:text-gray-400">{t("api.description")}</p>
@@ -130,7 +130,7 @@ export default async function FeaturesPage({ params }: Props) {
               <details className="animated-disclosure group mt-3">
                 <summary className={`flex w-fit cursor-pointer list-none items-center gap-2 rounded py-2 font-medium text-primary-dark dark:text-indigo-300 ${focusRing}`}>
                   {t("api.example")}
-                  <span aria-hidden="true" className="shrink-0 group-open:rotate-180"><ChevronDownIcon /></span>
+                  <span aria-hidden="true" className="shrink-0 motion-safe:transition-transform group-open:rotate-180"><ChevronDownIcon /></span>
                 </summary>
                 <CodeBlock code={SIGN_NOTE} language="javascript" className="mt-2 [&_pre]:whitespace-pre-wrap [&_pre]:wrap-anywhere" />
               </details>
