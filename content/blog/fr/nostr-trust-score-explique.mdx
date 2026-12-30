@@ -1,7 +1,7 @@
 ---
-title: "Le Trust Score Nostr explique : comment la confiance est calculee"
-description: "Decouvrez comment Nostr Web of Trust calcule les scores de confiance en utilisant la distance sociale, les follows mutuels, les noeuds de pont et la diversite des chemins."
-excerpt: "Les scores de confiance vont au-dela d'une simple verification de follow. Decouvrez exactement comment le Web of Trust calcule un score de 0 a 1 pour chaque cle publique Nostr, en se basant sur la distance, les follows mutuels, le nombre de chemins et les bonus de pont."
+title: "Comment Nostr WoT estimait la proximité entre comptes"
+description: "L’exemple de mars 2026 estimait la proximité de deux comptes Nostr selon la distance, les abonnements mutuels et les chemins entre eux. L’API a évolué."
+excerpt: "En mars 2026, nous avons montré comment les liens entre comptes influençaient le score de confiance. Ne l’utilisez jamais pour autoriser un paiement."
 date: "2026-03-12"
 author:
   name: "Leon Acosta"
@@ -20,11 +20,13 @@ tags:
   - "Nostr"
   - "Web of Trust"
 published: true
-seoTitle: "Le Trust Score Nostr explique : comment la confiance est calculee"
-seoDescription: "Plongee approfondie dans le calcul des scores de confiance par Nostr Web of Trust. Comprenez la decroissance par distance, les follows mutuels, les bonus de pont et la diversite des chemins."
+seoTitle: "Comment Nostr WoT estimait la proximité entre comptes"
+seoDescription: "L’exemple de mars 2026 estimait la proximité de deux comptes Nostr selon la distance, les abonnements mutuels et les chemins entre eux. L’API a évolué."
 ogImage: "/images/blog/trust-score/og.jpg"
 translationKey: "nostr-trust-score-explained"
 ---
+
+> **Note de la rédaction** La formule de bonus et les champs de l’API de cet exemple de mars 2026 sont obsolètes. Le score reflète les liens sociaux. Ne l’utilisez jamais pour autoriser des zaps ou d’autres paiements. Dans la version 0.8.25, [l’API `window.nostr.wot`](https://github.com/nostr-wot/nostr-wot-extension/blob/v0.8.25/docs/wot.md#page-api) reste désactivée tant que vous n’activez pas Web of Trust dans le menu des fonctions expérimentales.
 
 Lorsque vous utilisez l'extension Nostr Web of Trust, chaque cle publique recoit un **score de confiance** entre 0 et 1. Mais que signifie reellement ce nombre ? Et comment est-il calcule ?
 

@@ -1,7 +1,7 @@
 ---
-title: "Reclamar tu Direccion Lightning"
-description: "Reclama tu propia Lightning Address con la extension Nostr WoT. Recibe zaps facilmente con tunombre@zaps.nostr-wot.com sin configuracion tecnica."
-excerpt: "Reclama tu Lightning Address personalizada y agrega la a tu perfil para que cualquiera pueda zapearte con solo conocer tu nombre."
+title: "Configurar una dirección Lightning"
+description: "Aprende a reclamar una dirección Lightning para una billetera LNbits compatible, añadirla a tu perfil de Nostr y comprobar el destino antes de recibir zaps."
+excerpt: "Aprende a reclamar una dirección Lightning para una billetera LNbits compatible, añadirla a tu perfil de Nostr y comprobar el destino antes de recibir zaps."
 date: "2026-03-11"
 author:
   name: "Leon Acosta"
@@ -10,93 +10,41 @@ author:
 featuredImage: "/images/illustrations/lightning-address.webp"
 previewImage: "/images/illustrations/lightning-address.webp"
 tags:
-  - "Direccion Lightning"
+  - "Dirección Lightning"
   - "Zaps"
   - "Identidad"
 published: true
-seoTitle: "Reclamar tu Direccion Lightning con Nostr WoT"
-seoDescription: "Reclama tu propia Lightning Address con la extension Nostr WoT. Recibe zaps facilmente con tunombre@zaps.nostr-wot.com sin configuracion tecnica."
+seoTitle: "Cómo configurar una dirección Lightning en Nostr WoT"
+seoDescription: "Aprende a reclamar una dirección Lightning para una billetera LNbits compatible, añadirla a tu perfil de Nostr y comprobar el destino antes de recibir zaps."
 ogImage: "/images/illustrations/lightning-address.webp"
 translationKey: "lightning-address"
 difficulty: "beginner"
 order: 7
 ---
 
-Una Lightning Address es como un correo electronico para recibir pagos en Bitcoin a traves de la red Lightning. En lugar de compartir invoices largos y complicados, le das a la gente una direccion legible y ellos pueden enviarte sats al instante. Con la extension Nostr WoT, puedes reclamar tu propia direccion en el dominio `zaps.nostr-wot.com`.
+Una dirección Lightning se parece a una dirección de correo electrónico. Una aplicación compatible la usa para solicitar una factura nueva para cada pago. Copia siempre la dirección completa que muestra la billetera receptora, incluido el dominio.
 
-## Que es una Lightning Address?
+<span id="setup" className="block scroll-mt-32"></span>
 
-Es una direccion con formato de correo electronico — por ejemplo, `leon@zaps.nostr-wot.com` — que resuelve automaticamente a un invoice Lightning cuando alguien quiere enviarte sats. No necesitas estar en linea, no necesitas generar invoices manualmente y funciona con cualquier billetera o cliente que soporte Lightning Address.
+## Reclamar una dirección
 
-En el contexto de Nostr, la Lightning Address se incluye en tu perfil. Cuando alguien quiere zapearte, su cliente lee tu Lightning Address y crea el pago automaticamente.
+1. Abre la extensión y revisa la cuenta y la [billetera](/guides/setting-up-wallet) activas. Si usas una billetera LNbits compatible, abre **Billetera → Configuración → Dirección Lightning**. Si conectaste una billetera externa por NWC, consulta la dirección con tu proveedor.
+2. Si ya aparece una dirección, cópiala. Si no, escribe un nombre de usuario, pulsa **Reclamar** y espera la confirmación. Si el nombre está ocupado, prueba con otro.
 
-## Reclamar tu Direccion
+Usa entre 3 y 30 caracteres. Empieza y termina con una letra minúscula de la a a la z o un dígito. En el medio también puedes usar puntos, guiones bajos y guiones.
 
-Para obtener tu Lightning Address necesitas tener una billetera configurada con la opcion de Configuracion Rapida. Este es el proceso:
+## Añadirla a tu perfil de Nostr
 
-1. Abre la extension y ve a la pestana de **Wallet**.
-2. Si aun no tienes billetera, usa **Configuracion Rapida** para crear una (ver la guia de [configurar billetera](/guides/configurar-billetera)).
-3. Busca la seccion **Lightning Address** en la configuracion de la billetera.
-4. Escribe el nombre de usuario que quieres — por ejemplo, `leon`.
-5. Haz clic en **Reclamar**.
+Si aparece la opción **Añadir al perfil**, selecciónala, verifica la dirección completa y confirma la publicación. También puedes editar tu perfil en una aplicación compatible y pegar la dirección en el campo Dirección Lightning (`lud16`). Tu dirección quedará pública.
 
-Si el nombre esta disponible, la direccion es tuya al instante. Tu Lightning Address sera `tunombre@zaps.nostr-wot.com`.
+## Compartir la dirección y verificar los pagos
 
-{/* TODO: Captura de pantalla del formulario para reclamar Lightning Address */}
+Puedes compartir la dirección en un sitio web o en tu firma de correo. Quien envía el pago puede usar una billetera compatible con direcciones Lightning sin tener una cuenta de Nostr.
 
-<Callout type="tip">
-Los nombres de usuario deben tener entre 3 y 30 caracteres. Solo se permiten letras minusculas, numeros, puntos y guiones. Es primero en llegar, primero en servirse, asi que elige rapido si quieres un nombre corto.
+Para confirmar la recepción, abre el historial de la billetera receptora y busca un pago entrante completado que coincida en monto y hora. Una notificación de zap por sí sola no confirma el pago.
+
+<Callout type="warning">
+Si cambias de billetera, comprueba de nuevo la dirección de recepción. Conectar otra billetera no actualiza por sí solo tu perfil público. Antes de liberar una dirección, actualiza los perfiles, sitios y pagos recurrentes que la usen. Otra persona podría reclamar el nombre liberado y recibir los próximos pagos que lleguen a esa dirección.
 </Callout>
 
-## Agregar la Direccion a tu Perfil
-
-Una vez reclamada, la extension te ofrece agregar la Lightning Address a tu perfil de Nostr automaticamente.
-
-1. Despues de reclamar la direccion, aparece un aviso preguntando si quieres actualizar tu perfil.
-2. Haz clic en **Agregar a Perfil**.
-3. La extension firma un evento actualizado de perfil y lo publica en tus relays.
-
-Ahora cualquier persona que visite tu perfil en cualquier cliente Nostr vera tu Lightning Address y podra zapearte directamente.
-
-{/* TODO: Captura de pantalla del perfil actualizado con la Lightning Address */}
-
-### Actualizar Manualmente
-
-Si prefieres hacerlo a mano, tambien puedes:
-
-1. Ir a la seccion de perfil de la extension.
-2. Buscar el campo **Lightning Address** o **LUD-16**.
-3. Escribir tu direccion completa (por ejemplo, `leon@zaps.nostr-wot.com`).
-4. Guardar los cambios.
-
-## Recibir Zaps
-
-Con tu Lightning Address activa en tu perfil, recibir zaps es completamente automatico:
-
-- Alguien ve tu nota en su cliente Nostr.
-- Hace clic en el boton de zap.
-- Su cliente lee tu Lightning Address de tu perfil.
-- Se crea un invoice y se envia el pago.
-- Los sats llegan a tu billetera conectada en la extension.
-
-No necesitas hacer nada. Los sats aparecen en tu balance y en el historial de transacciones.
-
-{/* TODO: Video del flujo completo de recibir un zap */}
-
-<Callout type="tip">
-Si cambias de billetera despues de reclamar tu Lightning Address, la direccion sigue funcionando siempre que mantengas una billetera activa en la extension. Los pagos se redirigen al proveedor conectado en ese momento.
-</Callout>
-
-## Compartir tu Direccion
-
-Ademas de tenerla en tu perfil de Nostr, puedes compartir tu Lightning Address en cualquier lugar:
-
-- En tu bio de otras redes sociales.
-- En tu sitio web personal.
-- En tarjetas de presentacion o firmas de correo.
-
-Cualquiera con una billetera Lightning puede enviarte sats usando esa direccion, sin necesidad de estar en Nostr.
-
-## Que Sigue?
-
-Ya puedes enviar y recibir sats sin salir de la extension. Ahora aprende a controlar los [permisos por sitio web](/guides/permisos-por-sitio) para decidir que aplicaciones tienen acceso a tu identidad y tu billetera.
+Para enviar pagos, consulta las guías de [zaps y aprobación automática](/guides/zapping-auto-approve) y [permisos por sitio](/guides/site-permissions).

@@ -39,13 +39,13 @@ A Nostr identity is a secp256k1 keypair. Not primarily. Only.
 
 Your npub is the public half of that specific key on that specific curve. There is no algorithm identifier beside it, no version, no capability field, no key-set envelope. The protocol cannot express the sentence "this identity uses algorithm X", because it never occurred to the design that there would be more than one.
 
-Compare what the same project did one layer up. [NIP-44](https://github.com/nostr-protocol/nips/blob/master/44.md), the encryption scheme, **is versioned**: its payloads lead with a version byte, precisely so the scheme can change without breaking readers. The people who designed the encryption understood that algorithms have lifespans. The identity underneath it got no such treatment.
+Compare what the same project did one layer up. [NIP-44](https://github.com/nostr-protocol/nips/blob/master/44.md)<Citation id="2" />, the encryption scheme, **is versioned**: its payloads lead with a version byte, precisely so the scheme can change without breaking readers. The people who designed the encryption understood that algorithms have lifespans. The identity underneath it got no such treatment.
 
 So the inconsistency is internal to Nostr, not a matter of hindsight. Versioning was a known idea, applied to the payload and skipped on the key.
 
 ## Why that closes the door
 
-Post-quantum encryption needs the recipient's ML-KEM public key, a lattice key of about 1,568 bytes with no mathematical relationship to secp256k1.
+Post-quantum encryption needs the recipient's ML-KEM<Citation id="7" /> public key, a lattice key of about 1,568 bytes with no mathematical relationship to secp256k1.
 
 It cannot be derived from an npub, and that is not a gap in our implementation, it is a requirement. We derive post-quantum keys from the BIP-39 seed as *siblings* of the secp256k1 key, deliberately never from the key itself. If a post-quantum key could be computed from a Nostr private key, then Shor's algorithm recovers that private key from the published pubkey, the attacker reruns the derivation, and the post-quantum key falls with it. Any scheme where the identity implies the new key is a scheme with no post-quantum security at all.
 
@@ -87,9 +87,9 @@ That marker is not a feature. It is scar tissue. In a protocol where identity de
 
 ## What should exist instead
 
-Identity needs to carry its algorithms, the way [X.509](https://datatracker.ietf.org/doc/html/rfc5280) certificates have always carried an algorithm identifier and the way TLS negotiates a ciphersuite per connection. Concretely, for Nostr, that means an identity able to declare a **key set** rather than being one key: this npub, these algorithms, these public keys, signed and rotatable.
+Identity needs to carry its algorithms, the way [X.509](https://datatracker.ietf.org/doc/html/rfc5280)<Citation id="6" /> certificates have always carried an algorithm identifier and the way TLS negotiates a ciphersuite per connection. Concretely, for Nostr, that means an identity able to declare a **key set** rather than being one key: this npub, these algorithms, these public keys, signed and rotatable.
 
-There is live discussion in that direction, including work on declaring key sets and the impersonation problems a naive version introduces.<sup>[5]</sup> It is the right layer. It is also slow, because it touches signatures, and an ML-DSA-87 signature is 4,627 bytes on every event, which is a relay storage and bandwidth question that needs relay operators at the table rather than a client shipping unilaterally.
+There is live discussion in that direction, including work on declaring key sets and the impersonation problems a naive version introduces.<Citation id="5" /> It is the right layer. It is also slow, because it touches signatures, and an ML-DSA-87 signature is 4,627 bytes on every event, which is a relay storage and bandwidth question that needs relay operators at the table rather than a client shipping unilaterally.
 
 Our `kind:10203` attestation is a workaround for the absence of that. It carries algorithm identifiers, key material, seed strength and a proof of possession, which is what identity should have carried in the first place, published beside the identity because it cannot be published inside it.
 
@@ -109,7 +109,7 @@ Obelisk shows each conversation in one of three states rather than a binary, bec
 | **Safe** | Unreadable and nobody sees who you talk to, but a quantum computer could open it one day |
 | **Basic** | Unreadable, but the servers carrying it see who you talk to |
 
-[NIP-17](https://github.com/nostr-protocol/nips/blob/master/17.md) gift wrap already hides who is talking to whom, which is genuine protection working right now. Collapsing that into "quantum-safe or not" would erase it and turn the ordinary case into a permanent warning nobody reads.
+[NIP-17](https://github.com/nostr-protocol/nips/blob/master/17.md)<Citation id="3" /> gift wrap already hides who is talking to whom, which is genuine protection working right now. Collapsing that into "quantum-safe or not" would erase it and turn the ordinary case into a permanent warning nobody reads.
 
 ## The general lesson
 
@@ -132,13 +132,15 @@ None of them has a NIP number yet. Disagreement about the wire format is more us
 
 The identity half is covered in [post-quantum Nostr identities](/blog/post-quantum-nostr-identities), the implementation write-up is on [QuantaKrypto](https://quantakrypto.com/blog/obelisk-first-nostr-client-post-quantum-dms), and [Obelisk has a guide](https://obelisk.ar/guides/quantum-safe-dms) if you just want to switch it on.
 
+For background, see Nostr’s key derivation specification<Citation id="1" />, the NIP-44 discussion<Citation id="4" /> and the joint migration guidance from CISA, NSA and NIST<Citation id="8" />.
+
 <Bibliography>
-  <BibEntry id={1} authors="nostr-protocol" title="NIP-06: Basic key derivation from mnemonic seed phrase" source="GitHub" year="2026" url="https://github.com/nostr-protocol/nips/blob/master/06.md" />
-  <BibEntry id={2} authors="nostr-protocol" title="NIP-44: Versioned Encryption" source="GitHub" year="2026" url="https://github.com/nostr-protocol/nips/blob/master/44.md" />
-  <BibEntry id={3} authors="nostr-protocol" title="NIP-17: Private Direct Messages" source="GitHub" year="2026" url="https://github.com/nostr-protocol/nips/blob/master/17.md" />
-  <BibEntry id={4} authors="Paul Millr and contributors" title="NIP-44: post-quantum security (issue #1971)" source="nostr-protocol/nips" year="2025" url="https://github.com/nostr-protocol/nips/issues/1971" />
-  <BibEntry id={5} authors="Vitor Pamplona" title="NIP-A1: Key Set Declaration (PR #2424)" source="nostr-protocol/nips" year="2026" url="https://github.com/nostr-protocol/nips/pull/2424" />
-  <BibEntry id={6} authors="IETF" title="RFC 5280: Internet X.509 Public Key Infrastructure Certificate and CRL Profile" source="IETF" year="2008" url="https://datatracker.ietf.org/doc/html/rfc5280" />
-  <BibEntry id={7} authors="NIST" title="FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard" source="NIST" year="2024" url="https://csrc.nist.gov/pubs/fips/203/final" />
-  <BibEntry id={8} authors="CISA, NSA, NIST" title="Quantum-Readiness: Migration to Post-Quantum Cryptography" source="CISA" year="2023" url="https://www.cisa.gov/sites/default/files/2023-08/Quantum%20Readiness_Final_CLEAR_508c%20%283%29.pdf" />
+  <BibEntry id="1" authors="nostr-protocol" title="NIP-06: Basic key derivation from mnemonic seed phrase" source="GitHub" year="2026" url="https://github.com/nostr-protocol/nips/blob/master/06.md" />
+  <BibEntry id="2" authors="nostr-protocol" title="NIP-44: Versioned Encryption" source="GitHub" year="2026" url="https://github.com/nostr-protocol/nips/blob/master/44.md" />
+  <BibEntry id="3" authors="nostr-protocol" title="NIP-17: Private Direct Messages" source="GitHub" year="2026" url="https://github.com/nostr-protocol/nips/blob/master/17.md" />
+  <BibEntry id="4" authors="Paul Millr and contributors" title="NIP-44: post-quantum security (issue #1971)" source="nostr-protocol/nips" year="2025" url="https://github.com/nostr-protocol/nips/issues/1971" />
+  <BibEntry id="5" authors="Vitor Pamplona" title="NIP-A1: Key Set Declaration (PR #2424)" source="nostr-protocol/nips" year="2026" url="https://github.com/nostr-protocol/nips/pull/2424" />
+  <BibEntry id="6" authors="IETF" title="RFC 5280: Internet X.509 Public Key Infrastructure Certificate and CRL Profile" source="IETF" year="2008" url="https://datatracker.ietf.org/doc/html/rfc5280" />
+  <BibEntry id="7" authors="NIST" title="FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard" source="NIST" year="2024" url="https://csrc.nist.gov/pubs/fips/203/final" />
+  <BibEntry id="8" authors="CISA, NSA, NIST" title="Quantum-Readiness: Migration to Post-Quantum Cryptography" source="CISA" year="2023" url="https://www.cisa.gov/sites/default/files/2023-08/Quantum%20Readiness_Final_CLEAR_508c%20%283%29.pdf" />
 </Bibliography>

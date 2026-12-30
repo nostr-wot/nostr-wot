@@ -1,7 +1,7 @@
 ---
-title: "Playground da Web of Trust"
-description: "Explore seu grafo de confianca visualmente no Playground da extensao Nostr WoT. Filtre conexoes, teste configuracoes e entenda sua rede de confianca."
-excerpt: "Use o Playground para explorar, visualizar e testar seu grafo de confianca de forma interativa."
+title: "Como explorar a Web of Trust no Playground"
+description: "Explore conexões públicas no Playground do Nostr WoT. Abra um grafo com uma chave pública, expanda os contatos e compare os caminhos entre diferentes perfis."
+excerpt: "Explore conexões públicas no Playground do Nostr WoT. Abra um grafo com uma chave pública, expanda os contatos e compare os caminhos entre diferentes perfis."
 date: "2026-03-11"
 author:
   name: "Leon Acosta"
@@ -11,98 +11,37 @@ featuredImage: "/images/illustrations/wot-playground.webp"
 previewImage: "/images/illustrations/wot-playground.webp"
 tags:
   - "Playground"
-  - "Visualizacao"
-  - "Grafo de Confianca"
+  - "Visualização"
+  - "Grafo de Confiança"
 published: true
-seoTitle: "Playground da Web of Trust — Explore seu Grafo"
-seoDescription: "Explore seu grafo de confianca visualmente no Playground da extensao Nostr WoT. Filtre conexoes, teste configuracoes e entenda sua rede de confianca."
+seoTitle: "Explore as conexões do Nostr no Playground do Nostr WoT"
+seoDescription: "Explore conexões públicas no Playground do Nostr WoT. Abra um grafo com uma chave pública, expanda os contatos e compare os caminhos entre diferentes perfis."
 ogImage: "/images/illustrations/wot-playground.webp"
 translationKey: "wot-playground"
 difficulty: "intermediate"
 order: 9
 ---
 
-O Playground da Web of Trust e uma ferramenta interativa para visualizar e testar seu grafo de confianca. Voce pode ver as conexoes da sua rede de forma grafica e entender como mudancas nas configuracoes afetam quem e considerado confiavel.
+## Abrir um grafo
 
-## Acessando o Playground
+Abra o [Playground](/playground). Você pode conectar uma extensão compatível ou inserir uma chave pública no formato npub ou hexadecimal de 64 caracteres. Para explorar as conexões públicas de outra conta, basta usar a chave pública dela.
 
-1. Abra a extensao e clique no icone da extensao na barra de ferramentas.
-2. Navegue ate a aba **Playground** ou **WoT Playground**.
-3. O grafo comeca a carregar a partir dos seus contatos e se expande conforme as conexoes sao mapeadas.
+Selecione o perfil central para carregar as contas que ele segue. Cada ponto representa um perfil e cada linha indica que uma conta segue outra.
 
-{/* TODO: Captura de tela da tela inicial do Playground */}
+![Grafo com as contas que o perfil central segue.](/images/guides/wot-playground/playground-graph-expanded.jpg)
 
-## A Visualizacao do Grafo
+## Explorar as conexões
 
-O Playground mostra seu grafo de confianca como uma rede de nos conectados por linhas.
+Selecione outro perfil e expanda os contatos dele. Se você segue Ana e Ana segue Bruno, existe um caminho de dois saltos da sua conta até Bruno. Pode haver vários caminhos até a mesma pessoa.
 
-### Lendo o Grafo
+Use a busca para encontrar um nome ou uma chave pública entre os perfis carregados. Se uma conta estiver faltando, tente expandir outro ramo ou rever os filtros.
 
-- **Voce** aparece no centro do grafo.
-- **Nos proximos** (salto 1) sao exibidos mais perto de voce com cores mais intensas.
-- **Nos distantes** (salto 2, 3) ficam mais afastados com cores mais suaves.
-- **O tamanho do no** reflete a pontuacao de confianca.
-- **Linhas** mostram as relacoes de seguir.
+## Comparar perfis
 
-{/* TODO: Captura de tela do grafo com anotacoes explicativas */}
+Abra os filtros para reduzir a quantidade de saltos visíveis. Mude para a visualização em lista para comparar as distâncias, as pontuações e a quantidade de caminhos entre as contas.
 
-<Callout type="tip">
-Voce pode clicar em qualquer no para ver os detalhes daquela pessoa -- nome, npub, pontuacao de confianca, numero de saltos e quantos caminhos conectam voce a ela.
-</Callout>
+![Visualização em lista com a distância, a pontuação e os caminhos de cada perfil.](/images/guides/wot-playground/playground-list-view.jpg)
 
-## Interagindo com o Grafo
+Os resultados dependem dos dados disponíveis e do perfil inicial. Se o grafo foi criado no navegador, você pode reabri-lo na lista de grafos salvos nesse navegador. Os dados da extensão são gerenciados separadamente.
 
-O Playground oferece varias formas de interacao:
-
-### Navegacao
-
-- **Arrastar** -- Mova o grafo para explorar diferentes areas.
-- **Zoom** -- Use a roda do mouse ou gestos de pinca para aproximar ou afastar.
-- **Clicar em um no** -- Seleciona a pessoa e mostra seus detalhes no painel lateral.
-
-### Busca
-
-Digite o nome ou npub de uma pessoa na barra de busca para encontra-la no grafo. O grafo centraliza nela e destaca o caminho ate voce.
-
-{/* TODO: Captura de tela da funcao de busca no Playground */}
-
-## Filtrando o Grafo
-
-Os filtros permitem que voce foque em partes especificas da sua rede:
-
-### Por Salto
-
-Mostre apenas pessoas ate um determinado numero de saltos. Util para ver apenas contatos diretos ou expandir gradualmente.
-
-### Por Pontuacao de Confianca
-
-Defina uma pontuacao minima para exibir apenas pessoas com confianca acima de um limite.
-
-### Por Conexoes Mutuas
-
-Mostre apenas pessoas com um numero minimo de conexoes mutuas. Isso destaca quem e referendado por varios dos seus contatos.
-
-{/* TODO: Captura de tela dos controles de filtro */}
-
-## Testando Configuracoes de Confianca
-
-Voce pode testar alteracoes nas configuracoes de confianca sem aplica-las permanentemente.
-
-1. No painel lateral, ajuste os parametros -- decaimento por salto, numero maximo de saltos, peso de caminhos multiplos.
-2. O grafo se atualiza em tempo real.
-3. Compare como diferentes configuracoes afetam sua rede.
-4. Quando encontrar uma boa configuracao, aplique-a nas configuracoes reais da extensao.
-
-<Callout type="tip">
-Use o Playground antes de mudar suas configuracoes de confianca. Ver o impacto visual das alteracoes ajuda a tomar decisoes mais informadas do que ajustar numeros as cegas.
-</Callout>
-
-## Exportando Dados
-
-O Playground pode permitir que voce exporte dados do seu grafo para analise externa. Dependendo das opcoes disponiveis, voce pode exportar a lista de pessoas na sua rede com suas respectivas pontuacoes de confianca.
-
-{/* TODO: Video demonstrando a exploracao do Playground */}
-
-## O Que Vem a Seguir?
-
-Com o Playground, voce tem visibilidade total da sua rede de confianca. Se quiser ajustar sua formula, volte para [Personalizar Configuracoes de Confianca](/guides/personalizar-confianca). Para rever os fundamentos, consulte [Entendendo a Web of Trust](/guides/entendendo-web-of-trust).
+Veja [como interpretar a Web of Trust](/guides/understanding-wot), [como ajustar as pontuações](/guides/customizing-trust) ou [os primeiros passos com a extensão](/guides/getting-started).

@@ -29,34 +29,34 @@ Esta guía te dejará funcionando en Nostr en unos diez minutos. No necesitas co
 En Nostr, tu identidad es un **par de claves** — una clave pública y una clave privada. Piénsalo así:
 
 - **Clave pública (npub):** Tu dirección. Compártela libremente. La gente la usa para encontrarte y seguirte.
-- **Clave privada (nsec):** Tu contraseña maestra. Demuestra que eres el dueño de tu identidad. Nunca la compartas con nadie.
+- **Clave privada (nsec):** Esta clave firma tus publicaciones y los cambios de tu perfil. Mantenla en secreto.
 
 No hay registro con email. Ni número de teléfono. Ninguna empresa controla tu cuenta. Tú generas estas claves y son tuyas permanentemente.
 
 ## Paso 2: Crea tu identidad con la Extensión Nostr WoT
 
-La mejor forma de empezar en Nostr es creando tu identidad con la **Extensión Nostr WoT**. Funciona como tu gestor de claves y firmante — mantiene tu clave privada segura en el navegador y permite que cualquier cliente Nostr la use sin exponerla jamás.
+La **extensión Nostr WoT** puede firmar solicitudes de aplicaciones web compatibles. La aplicación recibe el evento firmado sin tener que acceder a tu clave privada.
 
 <Callout type="tip">
-Piensa en la extensión como tu billetera Nostr. Los clientes son solo ventanas a la red — tu identidad vive en la extensión, no en ninguna aplicación individual.
+Puedes usar tu identidad de Nostr sin conectar una billetera Lightning. La billetera sirve para los pagos.
 </Callout>
 
-1. Instala la extensión desde la [Chrome Web Store](https://chromewebstore.google.com/detail/nostr-wot-extension/nfhdbhnnbibgkfipjbmdgcbhhjdpajjl) o [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/nostr-wot-extension/).
+1. Instala la extensión para tu navegador desde la [página de descargas](/download).
 2. Haz clic en el ícono de la extensión y sigue el asistente de configuración.
-3. Elige **Crear Nuevas Claves** — la extensión genera una frase semilla de 24 palabras para ti.
+3. Elige crear una cuenta con una frase de recuperación. La primera vez, la extensión genera 24 palabras.
 4. Anota tus 24 palabras y guárdalas en un lugar seguro. Este es tu respaldo maestro.
 5. Establece una contraseña local para cifrar tus claves en el navegador.
 6. Completa tu perfil: nombre visible, biografía y avatar.
 
 <Callout type="warning">
-Tu frase semilla de 24 palabras es la única forma de recuperar tu cuenta. Si la pierdes, no hay opción de "olvidé mi contraseña". Guárdala offline — un papel en un lugar seguro o un gestor de contraseñas funciona bien.
+Guarda las palabras en orden y en privado. También puedes [recuperar esta cuenta](/guides/import-nostr-account) con su clave privada o una copia cifrada compatible y su contraseña. No hay un restablecimiento por correo que sustituya una clave perdida.
 </Callout>
 
 Para un recorrido detallado de la configuración de la extensión, consulta la guía de [Primeros Pasos](/guides/getting-started).
 
 ## Paso 3: Elige un cliente para explorar la red
 
-Con tu identidad creada en la extensión, estás listo para explorar Nostr. Un "cliente" es una aplicación que te permite leer publicaciones, seguir personas y publicar contenido. Tu identidad funciona en todos ellos — cambiar de cliente nunca significa perder tu cuenta.
+Un cliente de Nostr es una aplicación para leer notas, seguir personas y publicar. Elige uno compatible con tu método de inicio de sesión.
 
 Estas son buenas opciones:
 
@@ -69,7 +69,7 @@ Estas son buenas opciones:
 - [Amethyst](https://github.com/vitorpamplona/amethyst) — Solo Android. Completa en funciones.
 - [Primal](https://primal.net/downloads) — Disponible para iOS y Android.
 
-Cuando abras cualquiera de estos clientes, te pedirán tu identidad Nostr. Elige "Iniciar sesión con extensión" (NIP-07) — el cliente se conectará a la Extensión Nostr WoT automáticamente.
+En una aplicación web compatible, elige iniciar sesión con la extensión (NIP-07) y revisa la solicitud. En el teléfono, usa un método admitido por la aplicación. Una extensión del navegador de escritorio no se conecta automáticamente a una aplicación móvil nativa.
 
 ![Primal, Coracle, Damus y Amethyst — cuatro clientes sólidos de Nostr para empezar en web, iOS y Android](/images/guides/nostr-for-beginners/client-comparison.svg)
 

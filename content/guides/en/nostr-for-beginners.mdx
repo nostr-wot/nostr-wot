@@ -29,34 +29,34 @@ This guide will get you up and running on Nostr in about ten minutes. No technic
 On Nostr, your identity is a **key pair** — a public key and a private key. Think of it this way:
 
 - **Public key (npub):** Your address. Share it freely. People use it to find and follow you.
-- **Private key (nsec):** Your master password. It proves you own your identity. Never share it with anyone.
+- **Private key (nsec):** This key signs your posts and profile updates. Keep it private.
 
 There is no email registration. No phone number. No company holding your account. You generate these keys, and they are yours permanently.
 
 ## Step 2: Create Your Identity with the Nostr WoT Extension
 
-The best way to start on Nostr is by creating your identity with the **Nostr WoT Extension**. It acts as your key manager and signer — it keeps your private key safe in the browser and lets any Nostr client use it without ever exposing it.
+The **Nostr WoT extension** can sign requests from compatible web apps. The app receives the signed event and does not need your private key.
 
 <Callout type="tip">
-Think of the extension as your Nostr wallet. Clients are just windows into the network — your identity lives in the extension, not in any single app.
+You can use a Nostr identity without connecting a Lightning wallet. A wallet is only needed for payments.
 </Callout>
 
-1. Install the extension from the [Chrome Web Store](https://chromewebstore.google.com/detail/nostr-wot-extension/nfhdbhnnbibgkfipjbmdgcbhhjdpajjl) or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/nostr-wot-extension/).
+1. Install the extension for your browser from the [download page](/download).
 2. Click the extension icon and follow the setup wizard.
-3. Choose **Create New Keys** — the extension generates a 24-word seed phrase for you.
+3. Choose to create a new account with a recovery phrase. On first setup, the extension generates 24 words.
 4. Write down your 24 words and store them somewhere safe. This is your master backup.
 5. Set a local password to encrypt your keys in the browser.
 6. Fill in your profile: display name, bio, and avatar.
 
 <Callout type="warning">
-Your 24-word seed phrase is the only way to recover your account. If you lose it, there is no "forgot password" option. Store it offline — a piece of paper in a safe place or a password manager works fine.
+Keep the recovery words private and in order. You can also [restore this account](/guides/import-nostr-account) from its private key or a supported encrypted backup with its password. An email reset cannot replace a lost key.
 </Callout>
 
 For a detailed walkthrough of the extension setup, see the [Getting Started guide](/guides/getting-started).
 
 ## Step 3: Pick a Client to Explore the Network
 
-With your identity created in the extension, you're ready to explore Nostr. A "client" is an app that lets you read posts, follow people, and publish content. Your identity works across all of them — switching clients never means losing your account.
+A Nostr client is an app for reading posts, following people and publishing notes. Choose one that supports your preferred sign-in method.
 
 Here are solid options:
 
@@ -69,7 +69,7 @@ Here are solid options:
 - [Amethyst](https://github.com/vitorpamplona/amethyst) — Android only. Full-featured.
 - [Primal](https://primal.net/downloads) — Available for iOS and Android.
 
-When you open any of these clients, they will ask for your Nostr identity. Choose "Login with extension" (NIP-07) — the client will connect to the Nostr WoT Extension automatically.
+In a compatible web app, choose extension sign-in (NIP-07) and review the request. On mobile, use a sign-in method supported by that app. A desktop browser extension cannot automatically connect to a native phone app.
 
 ![Primal, Coracle, Damus, and Amethyst — four solid Nostr clients to start with across web, iOS, and Android](/images/guides/nostr-for-beginners/client-comparison.svg)
 
