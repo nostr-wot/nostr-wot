@@ -1,3 +1,4 @@
+import sdkCatalog from '@/data/docs/sdk-v4.json';
 import { serializeJsonLd } from '@/lib/serialize-jsonld';
 import { withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from "next";
@@ -262,15 +263,7 @@ export default async function AboutPage() {
           <ScrollReveal animation="fade-right" delay={100}>
             <CodeBlock
               language="typescript"
-              code={`// Check if someone is in your web of trust
-import { WoT } from "@nostr-wot/wot";
-
-const wot = new WoT({ rootPubkey: myPubkey, maxHops: 2 });
-const result = await wot.getDistance(pubkey);
-
-if (result && result.hops <= 2) {
-  console.log("Social distance: " + result.hops + " hops away");
-}`}
+              code={sdkCatalog.tasks.find(task => task.id === 'quickstart')!.code}
             />
           </ScrollReveal>
           <ScrollReveal animation="fade-left" delay={200}>
@@ -279,8 +272,8 @@ if (result && result.hops <= 2) {
                 "# Query social distance between two users",
                 'curl "https://wot-oracle.mappingbitcoin.com/distance?from=PUBKEY1&to=PUBKEY2"',
                 "",
-                "# Response",
-                '{ "distance": 2, "paths": 5, "mutual": false }',
+                "# Selected fields from a successful response",
+                '{ "hops": 2, "paths": 5 }',
               ]}
             />
           </ScrollReveal>

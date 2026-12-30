@@ -43,7 +43,8 @@ Ecosystem news at https://nostrwot.com/news, covering NIP changes, client releas
 Self-hostable Rust backend for social graph queries with <1ms cached latency and 10,000+ queries/second.
 
 ### JavaScript SDK
-TypeScript SDK (`nostr-wot-sdk`) for the Oracle API with React hooks, full type safety, and error handling.
+
+TypeScript SDK for Nostr profiles, feeds, follow distances, subscriptions and React. [Read the SDK task index](https://nostrwot.com/sdk/llms.txt).
 
 ## Trust Score Formula
 
@@ -78,35 +79,20 @@ await window.nostr.nip44.encrypt(pubkey, plaintext, { scheme: "pq", recipientKem
 await window.nostr.nip44.decrypt(pubkey, ciphertext)
 ```
 
-### Post-Quantum Library
+### Private messages
 
-```javascript
-import { derivePqKeys, buildAttestationTags, PQC_KIND,
-         createPqDirectMessage, openPqDirectMessage } from "@nostr-wot/pq";
+Use a signer with @nostr-wot/dm. Never request a raw secret key. Send each NIP-17 envelope only to the recipient’s kind 10050 inbox relays. Stop if no inbox is available. A relay acknowledgement does not prove delivery. See [NIP-17](https://github.com/nostr-protocol/nips/blob/master/17.md#publishing).
 
-// Derive ML-KEM-1024 + ML-DSA-87 keys from a NIP-06 seed (not from the private key)
-const { kem, dsa } = derivePqKeys(seed, 0);
+### JavaScript SDK v4
 
-// Send a gift-wrapped post-quantum DM (an ordinary kind:1059 to any relay)
-const wrap = createPqDirectMessage({
-  content: "hello",
-  senderSecretKey: mySecretKey,
-  recipientPubkey: theirPubkey,
-  recipientKemKey: attestation.kem,
-});
-```
+Check the installed major with `npm ls nostr-wot-sdk`. For v4 use `createClient` from `nostr-wot-sdk`. Choose an explicit local graph or Oracle. An Oracle sees the public keys you ask about. Handle found, unreached and unavailable separately. Close the client after use.
 
-### JavaScript SDK
-
-```javascript
-import { WoTClient } from "nostr-wot-sdk";
-
-const client = new WoTClient({
-  baseUrl: "https://wot-oracle.mappingbitcoin.com",
-  timeout: 5000,
-  retries: 3,
-});
-```
+- [Run the offline two-hop example](https://nostrwot.com/sdk/quickstart.md)
+- [Find a recipe by task](https://nostrwot.com/sdk/llms.txt)
+- [Configure the CLI and read-only MCP server](https://nostrwot.com/sdk/agents.md)
+- [Check runtime exports by package](https://nostrwot.com/sdk/exports.json)
+- [Read the versioned JSON catalog](https://nostrwot.com/sdk/sdk.json)
+- [Migrate existing imports](https://github.com/nostr-wot/nostr-wot-sdk/blob/main/docs/package-migration.md)
 
 ### Oracle REST API
 
@@ -156,7 +142,7 @@ Public instance: `https://wot-oracle.mappingbitcoin.com`
 
 ## SDK package layout
 
-Eight maintained packages: nostr-wot-sdk (data, relay, signer clients, uploads, storage), @nostr-wot/identity (accounts, vault, permissions, signing, bunker), @nostr-wot/wot (Oracle and local graph), @nostr-wot/dm, @nostr-wot/wallet, @nostr-wot/auth, @nostr-wot/ui and @nostr-wot/pq. Old scoped module packages remain compatibility wrappers. Install the owning package and import its documented subpath.
+Eight maintained packages: nostr-wot-sdk (data, relay, signer clients, uploads, storage), @nostr-wot/identity (accounts, vault, permissions, signing, bunker), @nostr-wot/wot (Oracle and local graph), @nostr-wot/dm, @nostr-wot/wallet, @nostr-wot/auth, @nostr-wot/ui and @nostr-wot/pq. Previously published compatibility packages are retired. Install the owning package and import its documented subpath.
 
 - [Package chooser and migration](https://nostrwot.com/docs/sdk)
 - [Core application modules](https://nostrwot.com/docs/sdk/core)

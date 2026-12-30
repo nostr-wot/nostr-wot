@@ -92,9 +92,8 @@ if (window.nostr) {
   const relays = await window.nostr.getRelays();
 }
 
-// Web of Trust lives in the SDK / Oracle, not the extension:
-//   import { getTrustScore } from "nostr-wot-sdk";
-//   const score = await getTrustScore(pubkey);`;
+// For follow distance, choose a local graph or an explicit Oracle.
+// Run the offline SDK example at https://nostrwot.com/docs/sdk#quickstart`;
 
 // Data arrays
 const COMPATIBLE_APPS = ["Primal", "Coracle", "Snort", "Habla", "Yakihonne"];
