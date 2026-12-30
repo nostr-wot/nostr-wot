@@ -78,34 +78,21 @@ await window.nostr.nip44.encrypt(pubkey, plaintext, { scheme: "pq", recipientKem
 await window.nostr.nip44.decrypt(pubkey, ciphertext)
 ```
 
-### Post-Quantum Library
+### Private messages
 
-```javascript
-import { derivePqKeys, buildAttestationTags, PQC_KIND,
-         createPqDirectMessage, openPqDirectMessage } from "@nostr-wot/pq";
-
-// Derive ML-KEM-1024 + ML-DSA-87 keys from a NIP-06 seed (not from the private key)
-const { kem, dsa } = derivePqKeys(seed, 0);
-
-// Send a gift-wrapped post-quantum DM (an ordinary kind:1059 to any relay)
-const wrap = createPqDirectMessage({
-  content: "hello",
-  senderSecretKey: mySecretKey,
-  recipientPubkey: theirPubkey,
-  recipientKemKey: attestation.kem,
-});
-```
+Use a signer with @nostr-wot/dm. Never request a raw secret key. Send each NIP-17 envelope only to the recipient’s kind 10050 inbox relays. Stop if no inbox is available. A relay acknowledgement does not prove delivery. See [NIP-17](https://github.com/nostr-protocol/nips/blob/master/17.md#publishing).
 
 ### JavaScript SDK
 
-```javascript
-import { WoTClient } from "nostr-wot-sdk";
+Install `@nostr-wot/wot` and `nostr-tools` for the v3 Oracle client. The configured Oracle sees both public keys. A null result means unreached within the search depth.
 
-const client = new WoTClient({
-  baseUrl: "https://wot-oracle.mappingbitcoin.com",
-  timeout: 5000,
-  retries: 3,
-});
+```javascript
+import { WoT } from "@nostr-wot/wot";
+
+export function distance(myPubkey, target) {
+  const wot = new WoT({ myPubkey, oracle: "https://wot-oracle.mappingbitcoin.com" });
+  return wot.getDistance(target);
+}
 ```
 
 ### Oracle REST API
