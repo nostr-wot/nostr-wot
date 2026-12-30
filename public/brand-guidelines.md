@@ -106,7 +106,7 @@ Import shared controls from `@/components/ui` and icons from `@/components/icons
 | Action | `Button`, `variant="primary\|secondary\|outline\|ghost\|white\|white-outline"`, `size="sm\|md\|lg"` | Use `type="button"` for non-submit actions. No built-in `loading` prop. |
 | Internal CTA | `LinkButton`, `href` | Locale-aware. Also supports `white` and `white-outline`. |
 | External CTA | `ExternalLinkButton`, `href` | Opens a new tab with `noopener noreferrer`; also has white variants. |
-| Page introduction | `PageHero`, `title`, `subtitle`, `variant="standard\|compact\|showcase\|chapter\|inset"`, `align="left\|center"`, optional `artwork` | Pass an optional action or credit as children. |
+| Page introduction | `PageHero`, `title`, `subtitle`, `variant="standard\|compact\|showcase\|chapter\|directory\|inset"`, `align="left\|center"`, optional `artwork` | Pass an optional action or credit as children. |
 | General surface | `Card`, `variant="default\|interactive\|gradient"`, `padding`, `gradient` | Interactive appearance does not create link/button semantics. |
 | Feature summary | `FeatureCard`, `icon`, `title`, `description`, optional `iconBg` | Larger rounded surface used in the media kit. |
 | Status | `Badge`, `variant="primary\|success\|warning\|error\|neutral"`, `size` | Include text; check contrast. |
@@ -199,9 +199,9 @@ import { Input } from '@/components/ui';
 
 ### Page-specific patterns
 
-- Use `components/layout/ArticleCard` through the blog, guide and news adapters. Choose `standard` or `featured` and supply the collection’s dates, tags and byline. On reading pages, use `ArticleHeading` with `ArticleByline` or the publication details from `NewsMeta`. `ArticleIndex` handles blog and guide filtering and empty states. News retains its archive and pagination.
+- Use `components/layout/ArticleCard` through the blog, guide and news adapters. Choose `standard` or `featured` and supply the collection’s dates, tags and byline. On reading pages, use `ArticleHeading` with `ArticleByline` or the publication details from `NewsMeta`. `ArticleIndex` handles blog and guide filtering and empty states. Use `GuideDirectory` with `ArticleRow` for grouped guide results. Assign each new guide a topic by translation key in `lib/guide-sections.ts`. News retains its archive and pagination.
 - Use `PolicyLayout` for the localized policy heading, contents navigation and structured data. Keep each policy’s sections in its page.
-- Use `DocLinkCard`, `Endpoint` and `ConfigurationTable` in the docs. Use `CodeBlock` for code and `TerminalBlock` for commands. The common header handles localized clipboard feedback.
+- Use `DocLinkCard` with the `action` variant for common tasks and `row` for tool descriptions. Share the same destinations with navigation search via `components/docs/tasks.ts`. Use `Endpoint` and `ConfigurationTable` in the docs. Use `CodeBlock` for code and `TerminalBlock` for commands. The common header handles localized clipboard feedback.
 - The graph canvases share `GraphOverlay`. Use `NodeMetrics` with `badges` for detail views or `inline` for a tooltip.
 
 ## Icons, illustrations and photography
@@ -220,7 +220,9 @@ The approved illustrated-page direction is **tactile indigo enamel objects, pale
 
 `SiteFrame` loads one decorative `PeopleNetwork` across the home, features, guides, developer, news, about, oracle and download pages. Reuse `NetworkHub` for an illustrated introduction on these routes. `data-network` anchors locate the web within the page. Give it clear space around localized text, reserve the gutters for wide download layouts and keep reading pages free of continuous motion. Respect the pause preference and reduced motion. Keep content and navigation available without the canvas or JavaScript.
 
-Use `PageHero variant="chapter"` for Features, Guides and News. The developer introduction uses `variant="inset"` inside the docs layout. Compose the artwork from `components/illustrations/chapters` with the shared 480 × 260 viewBox. The signing request, trail, code preview and broadcast each tell a different story. Restrict looping animation to `prefers-reduced-motion: no-preference` and preserve a fully readable static drawing. The frame controls playback of every scene with `data-motion`.
+Generate News covers with `node scripts/generate-news-illustration.mjs <english-slug>`. The text-free scenes in `components/illustrations/news` reuse the network portraits. Keep the main subject in the central 4:3 crop for thumbnails and place the localized headline in HTML. Check both sizes when adding a scene.
+
+Use `PageHero variant="chapter"` for Features and News. Use `variant="directory"` on Guides to keep the artwork beside the heading on small screens. The developer introduction uses `variant="inset"` inside the docs layout. Compose the artwork from `components/illustrations/chapters` with the shared 480 × 260 viewBox. The signing request, trail, code preview and broadcast each tell a different story. Restrict looping animation to `prefers-reduced-motion: no-preference` and preserve a fully readable static drawing. The frame controls playback of every scene with `data-motion`.
 
 Keep the desktop navigation in reading order with Download followed by the language code and theme control. The language selector uses a labelled native select. On small screens keep preferences in the menu and Download directly accessible.
 

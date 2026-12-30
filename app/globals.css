@@ -783,6 +783,10 @@ a[href],
 
 /* Shared documentation rhythm, including content nested in reveal wrappers. */
 .docs-content { overflow-wrap: anywhere; }
+@media (max-width: 63.999rem) {
+  /* Keep targets below the site header and the sticky documentation menu. */
+  .docs-content [id] { scroll-margin-top: 8rem; }
+}
 .docs-content :where(h1, h2, h3, h4) { font-weight: 700; line-height: 1.25; scroll-margin-top: 6rem; }
 .docs-content :where(h1) { font-size: clamp(2rem, 4vw, 2.5rem); margin-bottom: 1.5rem; }
 .docs-content :where(h2):not(.not-prose *) { font-size: 1.75rem; margin-top: 3rem; margin-bottom: 1rem; }
@@ -897,8 +901,3 @@ a[href],
 .isolate:not([data-motion="playing"]) .chapter-art * { animation-play-state: paused !important; }
 .docs-content .chapter-art { max-width: 22rem; }
 .docs-content .not-prose h1 { margin-bottom: 0; line-height: 1.08; }
-
-/* The documentation drawer already occupies the bottom right corner. */
-@media (max-width: 63.999rem) {
-  .isolate:has(.docs-content) > button { right: auto; left: 1rem; }
-}
