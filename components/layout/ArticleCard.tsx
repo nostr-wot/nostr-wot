@@ -14,7 +14,7 @@ interface ArticleCardProps {
   href: string;
   /** News uses its first publication date. Blog posts and guides use their article date. */
   date: string;
-  variant: 'standard' | 'featured' | 'row';
+  variant: 'standard' | 'featured';
   tags: { label: string; className?: string }[];
   imageBadge?: ReactNode;
   byline?: ReactNode;
@@ -31,22 +31,6 @@ export function ArticleDate({ date, month = 'long' }: { date: string; month?: 'l
 
 /** Shared reading cards. Collection-specific labels and links stay in their adapters. */
 export function ArticleCard({ post, href, date, variant, tags, imageBadge, byline }: ArticleCardProps) {
-  if (variant === 'row') {
-    return (
-      <Link href={href} className={`group flex h-full items-center gap-4 border-b border-gray-200 py-5 dark:border-gray-800 ${focusRing}`}>
-        <div className="min-w-0 flex-1">
-          <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-gray-600 dark:text-gray-400">
-            {tags.map(({ label, className }) => <span key={label} className={`rounded-md px-2 py-1 ${className ?? ""}`}>{label}</span>)}
-            <ReadingTime value={post.readingTime} />
-          </div>
-          <h3 className="text-lg font-semibold leading-snug text-pretty wrap-anywhere group-hover:text-primary-dark dark:group-hover:text-indigo-300">{post.title}</h3>
-        </div>
-        <span aria-hidden="true" className="shrink-0 text-gray-500 motion-safe:transition-transform motion-safe:group-hover:translate-x-1 group-hover:text-primary-dark dark:text-gray-400 dark:group-hover:text-indigo-300">
-          <ChevronRightIcon className="size-4" />
-        </span>
-      </Link>
-    );
-  }
   const featured = variant === 'featured';
   const Heading = featured ? 'h2' : 'h3';
 
@@ -86,6 +70,29 @@ export function ArticleCard({ post, href, date, variant, tags, imageBadge, bylin
           </div>
         </div>
       </article>
+    </Link>
+  );
+}
+
+/** Title-first links for grouped reading lists with no cover or excerpt. */
+export function ArticleRow({ href, title, readingTime, label }: {
+  href: string;
+  title: string;
+  readingTime: string;
+  label?: string;
+}) {
+  return (
+    <Link href={href} className={`group -mx-2 flex items-center gap-3 rounded-lg px-2 py-4 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/50 ${focusRing}`}>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-5">
+        <h3 className="flex-1 font-medium leading-snug text-pretty wrap-anywhere group-hover:text-primary-dark dark:group-hover:text-indigo-300">{title}</h3>
+        <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+          {label && <><span>{label}</span><span aria-hidden="true">·</span></>}
+          <ReadingTime value={readingTime} />
+        </div>
+      </div>
+      <span aria-hidden="true" className="shrink-0 text-gray-500 motion-safe:transition-transform motion-safe:group-hover:translate-x-1 group-hover:text-primary-dark dark:text-gray-400 dark:group-hover:text-indigo-300">
+        <ChevronRightIcon className="size-4" />
+      </span>
     </Link>
   );
 }

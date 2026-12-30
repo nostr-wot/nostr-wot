@@ -7,7 +7,7 @@ export type { GuidePostMeta };
 
 interface GuideCardProps {
   guide: GuidePostMeta;
-  variant?: 'standard' | 'featured' | 'row';
+  variant?: 'standard' | 'featured';
 }
 
 const difficultyColors = {
@@ -49,7 +49,7 @@ export function GuideCard({ guide, variant = 'standard' }: GuideCardProps) {
   const t = useTranslations('guides.difficulty');
   const difficultyLabel = guide.difficulty && t(guide.difficulty);
   const tags = guideTopics(guide, difficultyLabel)
-    .slice(0, variant === 'row' ? 1 : 2)
+    .slice(0, 2)
     .map(label => ({ label, className: tagColors[label] }));
 
   if (guide.difficulty && difficultyLabel) {

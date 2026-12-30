@@ -5,11 +5,11 @@ import { getAllGuides, getAllGuideTags } from '@/lib/guides';
 import { generateAlternates, generateOpenGraph, generateTwitter } from '@/lib/metadata';
 import { type Locale } from '@/i18n/config';
 import { ArticleIndex } from '@/components/layout/ArticleIndex';
-import type { ArticleSearchParams } from '@/lib/blog-filters';
+import type { GuideParams } from '@/lib/guide-sections';
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<ArticleSearchParams>;
+  searchParams: Promise<GuideParams>;
 };
 
 async function pageMetadata({ params }: Props): Promise<Metadata> {
