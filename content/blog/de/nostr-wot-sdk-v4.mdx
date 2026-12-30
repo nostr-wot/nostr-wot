@@ -1,0 +1,78 @@
+---
+title: "Nostr WoT SDK v4: Wie viele Hops bis zu Carols Antwort?"
+description: "Filtern Sie Ihren Nostr-Feed in TypeScript auf zwei Hops. Testen Sie fehlende Daten am lokalen Graphen und verbinden Sie einen Agenten mit dem MCP-Server."
+excerpt: "Alice folgt Bob. Bob folgt Carol. Soll Alice Carols Antwort sehen, wenn der Graph ausfällt? Probieren Sie alle drei Ergebnisse mit dem neuen TypeScript-Client aus."
+date: "2026-12-30"
+author:
+  name: "Leon Acosta"
+  avatar: "/authors/leon-profile.jpg"
+  npub: "npub1gxdhmu9swqduwhr6zptjy4ya693zp3ql28nemy4hd97kuufyrqdqwe5zfk"
+  socials:
+    linkedin: "leonacosta"
+    instagram: "leonacosta.now"
+    twitter: "leonacosta_"
+    github: "leonacostaok"
+featuredImage: "/images/blog/nostr-wot-sdk-v4/featured.svg"
+previewImage: "/images/blog/nostr-wot-sdk-v4/preview.svg"
+tags:
+  - "Nostr"
+  - "Web of Trust"
+  - "TypeScript"
+  - "SDK"
+  - "MCP"
+published: true
+seoTitle: "Nostr WoT SDK v4: Web of Trust mit TypeScript und MCP"
+seoDescription: "Testen Sie zwei Hops im lokalen Nostr-Graphen. Bauen Sie einen TypeScript-Filter, behandeln Sie Ausfälle und starten Sie den MCP-Server im Lesemodus."
+ogImage: "/images/blog/nostr-wot-sdk-v4/og.jpg"
+translationKey: "nostr-wot-sdk-v4"
+---
+
+Alice folgt Bob. Bob folgt Carol. Carol antwortet auf einen Beitrag in Alices Feed. Alice möchte Antworten von Personen sehen, die höchstens zwei Hops von ihr entfernt sind. Wie soll sich die App verhalten, wenn sie den Graphen der Folgebeziehungen nicht mehr abrufen kann?
+
+Blendet die App die Antwort bei einer fehlgeschlagenen Abfrage aus, hat ein Netzwerkfehler über die Moderation entschieden. Der Client von [Nostr WoT SDK v4](/de/docs/sdk) meldet, ob er einen Pfad gefunden, die Suchgrenze erreicht oder die Abfrage nicht abgeschlossen hat. Ihre App entscheidet, was sie anzeigt.
+
+## Eine Suche über zwei Hops ausprobieren
+
+Führen Sie diesen Befehl mit Node.js 24 im Terminal aus. Nach der Installation nutzt die Demo einen lokalen Graphen. Sie brauchen weder einen Schlüssel noch ein Relay.
+
+```sh
+npx -y nostr-wot-sdk@4 demo --json
+```
+
+In der Ausgabe sollten Sie `found` und einen Abstand von zwei Hops sehen. Um die Grenze selbst zu ändern, führen Sie in einem leeren Verzeichnis `npm install nostr-wot-sdk@4` aus und speichern Sie den folgenden Code als `quickstart.mts`.
+
+```ts
+import { createClient } from 'nostr-wot-sdk';
+import { demoGraph } from 'nostr-wot-sdk/testing';
+
+const { source, alice, carol } = demoGraph();
+const client = createClient({ trust: source });
+try {
+  const result = await client.trust.distance({ from: alice, to: carol, maxHops: 2 });
+  console.log(result.status === 'found' ? `${result.hops} hops` : result.status);
+} finally {
+  client.close();
+}
+```
+
+Führen Sie `node quickstart.mts` aus. Die Ausgabe lautet `2 hops`. Setzen Sie nun `maxHops` auf `1` und führen Sie das Skript erneut aus. Das Ergebnis wechselt zu `unreached`, obwohl Carol weiterhin im Graphen vorkommt.
+
+## Was soll Alice sehen?
+
+- **`found`** bedeutet, dass ein Pfad innerhalb der Grenze liegt. Zeigen Sie Carols Antwort zusammen mit dem Abstand an. Wer wem folgt, sagt allein nichts darüber aus, ob Carols Beitrag stimmt.
+- **`unreached`** bedeutet, dass die Suche innerhalb der Grenze keinen Pfad gefunden hat. Wenn Alice einen Filter gewählt hat, sollte sie den Thread aufklappen können, um die übrigen Antworten zu sehen.
+- **`unavailable`** bedeutet, dass die Abfrage fehlgeschlagen ist. Lassen Sie die Antwort sichtbar und bieten Sie einen erneuten Versuch an. [Simulieren Sie einen Ausfall](/sdk/outage.md), um diesen Fall zu testen.
+
+Für einen ganzen Thread können Sie [mehrere Autoren mit einer Abfrage prüfen](/sdk/batch.md). Die Ergebnisse folgen der Reihenfolge der Eingabe, auch wenn ein Autor mehrfach vorkommt. Wählen Sie die Datenquelle bewusst aus. Ein entfernter Oracle-Dienst kann beide Endpunkte einer Abstandsabfrage sehen. Ein Relay kann sehen, welche Profile Sie anfordern.
+
+## Dasselbe Beispiel mit einem Agenten testen
+
+Das SDK enthält einen MCP-Server mit reinem Lesezugriff. Starten Sie ihn über die [Client-Konfiguration](/sdk/agents.md) mit `mcp --demo`. Bitten Sie Ihren Agenten, den Abstand von Alice zu Carol bei einer Suchgrenze von einem und von zwei Hops zu vergleichen. Im Beispiel besteht der öffentliche Schlüssel von Alice aus 64 Wiederholungen von `a`, der von Carol aus 64 Wiederholungen von `c`.
+
+Der Agent kann Beispiele durchsuchen, ein Profil abrufen und einen oder mehrere Abstände prüfen. Der Host legt fest, welches Relay oder welcher Oracle-Dienst für Live-Abfragen zum Einsatz kommt. Die Werkzeuge können weder signieren noch veröffentlichen oder Zahlungen auslösen.
+
+## Eine bestehende App auf v4 umstellen
+
+Führen Sie zuerst `npm ls nostr-wot-sdk` aus. Wenn Ihre App die Klasse `WoT` aus dem Hauptmodul des Pakets importiert, importieren Sie sie künftig aus `@nostr-wot/wot` und fügen Sie das Paket als direkte Abhängigkeit hinzu. Verwenden Sie für neue Integrationen `createClient` aus `nostr-wot-sdk` und importieren Sie React-Hooks aus `nostr-wot-sdk/react`.
+
+Weitere Änderungen an den Importen finden Sie im [Migrationsleitfaden](https://github.com/nostr-wot/nostr-wot-sdk/blob/main/docs/package-migration.md). Sie können auch den [interaktiven Feed ausprobieren](/sdk/playground/index.html), bevor Sie Ihre App ändern.

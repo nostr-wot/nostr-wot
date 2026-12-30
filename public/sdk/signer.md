@@ -3,7 +3,7 @@
 An application can ask an external signer for approval. This mock signer always declines. A signer host manages keys, caller permissions and approval through the separate @nostr-wot/identity package.
 
 ```sh
-npm install nostr-wot-sdk@4.0.1
+npm install nostr-wot-sdk@4.0.2
 ```
 
 Save as `signer.mts`.

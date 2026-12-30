@@ -3,7 +3,7 @@
 Create a kind 1 draft for review. Signing and publishing are separate operations that each require an explicit decision.
 
 ```sh
-npm install nostr-wot-sdk@4.0.1
+npm install nostr-wot-sdk@4.0.2
 ```
 
 Save as `prepare.mts`.

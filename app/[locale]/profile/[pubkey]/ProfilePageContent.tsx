@@ -1,34 +1,24 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef, useMemo } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import { useRouter } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
-import { useWoTContext } from "nostr-wot-sdk/react";
+import { TrustConnection, useLocalTrust } from "@/components/playground/profile/LocalTrust";
 import { formatPubkey, npubToHex } from "@/lib/graph/transformers";
-import { calculateTrustScore } from "@/lib/graph/colors";
+import type { GraphMetric } from "@/lib/graph/sources";
 import NoteCard from "@/components/playground/profile/NoteCard";
 import { Button } from "@/components/ui";
-import {
-  TrustData,
-  getCachedTrust,
-  getCachedTrustBatch,
-  cacheTrust,
-  cacheTrustBatch,
-} from "@/lib/cache/profileCache";
 import type { ServerProfileMetadata } from "@/lib/server/fetchNostrMetadata";
 import {
-  useProfile,
+  useCachedProfile,
+  useProfileHeader,
   useFollows,
   useAuthorNotes,
   useEngagementBatch,
   useNote,
-} from "nostr-wot-sdk/react";
-import { _profileStore } from "nostr-wot-sdk/data/cache";
+} from "@/hooks/useNostrData";
+import { _noteStore, _profileStore } from "nostr-wot-sdk/data/cache";
 import { fetchReplyParents, type ParentRef } from "@/lib/client/noteEnrichments";
-
-interface TrustInfo extends TrustData {
-  isLoading?: boolean;
-}
 
 interface ProfilePageContentProps {
   pubkey: string;
@@ -43,49 +33,19 @@ export default function ProfilePageContent({ pubkey, initialProfile }: ProfilePa
 function ProfilePage({ pubkey, initialProfile }: ProfilePageContentProps) {
   const t = useTranslations("profile");
   const router = useRouter();
-  const { wot, isReady: isWotReady } = useWoTContext();
-
-  // SWR-style cached fetches (profile, follows, paged notes) — populate
-  // from localStorage if present, then refresh in the background as relays
-  // respond. Components subscribe via useSyncExternalStore so each piece
-  // updates independently as data arrives.
-  const profileEntry = useProfile(pubkey);
-  const followsEntry = useFollows(pubkey);
-  const { entry: notesEntry, loadMore: loadMoreNotes, isLoading: isLoadingNotes } =
+  const { profile, loading: loadingProfile } = useProfileHeader(pubkey);
+  const followsSlot = useFollows(pubkey);
+  const follows = useMemo(() => [...new Set(followsSlot?.value?.follows)], [followsSlot]);
+  const loadingFollows = !followsSlot?.value && followsSlot?.status !== "error";
+  const { entry, loadMore: fetchMoreNotes, isLoading: isLoadingNotes, hasMore: hasMoreNotes } =
     useAuthorNotes(pubkey);
-
-  const profile = useMemo(
-    () =>
-      profileEntry
-        ? {
-            pubkey: profileEntry.pubkey,
-            name: profileEntry.name ?? undefined,
-            displayName: profileEntry.displayName ?? undefined,
-            picture: profileEntry.picture ?? undefined,
-            about: profileEntry.about ?? undefined,
-            nip05: profileEntry.nip05 ?? undefined,
-          }
-        : null,
-    [profileEntry],
-  );
-  const follows = useMemo(() => followsEntry?.follows ?? [], [followsEntry]);
-  const noteIds = useMemo(() => notesEntry?.noteIds ?? [], [notesEntry]);
-  const isLoading = !profile && !profileEntry;
-  const error: string | null = null;
-  const hasMoreNotes = noteIds.length > 0;
-  const fetchMoreNotes = loadMoreNotes;
-  const fetchUserData = (_pk: string) => Promise.resolve();
+  const noteIds = useMemo(() => entry?.noteIds ?? [], [entry]);
   // Kick batch engagement (reactions/reposts/zaps) for visible note ids
   useEngagementBatch(noteIds);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [copied, setCopied] = useState(false);
 
-  // Trust data from WoT extension (SDK now provides scores directly)
-  const [profileTrust, setProfileTrust] = useState<TrustInfo | null>(null);
-  const [isLoadingTrust, setIsLoadingTrust] = useState(false);
-  const [followersTrust, setFollowersTrust] = useState<Map<string, TrustInfo>>(new Map());
-  const [reactionsByNote, setReactionsByNote] = useState<Record<string, number>>({});
   const [parentByNote, setParentByNote] = useState<Record<string, ParentRef>>({});
   const noteSentinelRef = useRef<HTMLDivElement | null>(null);
   const enrichedIdsRef = useRef<Set<string>>(new Set());
@@ -93,144 +53,6 @@ function ProfilePage({ pubkey, initialProfile }: ProfilePageContentProps) {
   // Pagination state for followers
   const PAGE_SIZE = 20;
   const [visibleFollowersCount, setVisibleFollowersCount] = useState(PAGE_SIZE);
-  const [isLoadingMoreFollowers, setIsLoadingMoreFollowers] = useState(false);
-
-  const wotRef = useRef(wot);
-  useEffect(() => {
-    wotRef.current = wot;
-  }, [wot]);
-
-  // Fetch trust data for profile when WoT is ready
-  useEffect(() => {
-    const fetchProfileTrust = async () => {
-      if (!wotRef.current || !pubkey) return;
-
-      // Check cache first - getCachedTrust returns null if cache is invalid/old format
-      const cached = getCachedTrust(pubkey);
-      if (cached) {
-        setProfileTrust(cached);
-        return;
-      }
-
-      setIsLoadingTrust(true);
-      try {
-        const results = await wotRef.current.getDistanceBatch([pubkey], { includePaths: true });
-        const result = results[pubkey];
-
-        const trustData: TrustData = result
-          ? { distance: result.hops, paths: result.paths, score: calculateTrustScore(result.hops, result.paths) }
-          : { distance: null, paths: null, score: null };
-
-        // Cache the result
-        cacheTrust(pubkey, trustData);
-        setProfileTrust(trustData);
-      } catch (err) {
-        console.warn("[ProfilePageContent] Failed to get trust:", err);
-      } finally {
-        setIsLoadingTrust(false);
-      }
-    };
-
-    if (isWotReady && pubkey) {
-      fetchProfileTrust();
-    }
-  }, [isWotReady, pubkey]);
-
-  // Fetch trust data for a batch of followers
-  const fetchFollowersTrustBatch = useCallback(async (pubkeys: string[]) => {
-    if (!wotRef.current || pubkeys.length === 0) return;
-
-    // Get cached data first
-    const cachedTrust = getCachedTrustBatch(pubkeys);
-    const pubkeysNeedingFetch = pubkeys.filter(pk => !cachedTrust.has(pk));
-
-    // Set cached data immediately
-    if (cachedTrust.size > 0) {
-      setFollowersTrust((prev) => {
-        const updated = new Map(prev);
-        cachedTrust.forEach((trust, pk) => {
-          updated.set(pk, { ...trust, isLoading: false });
-        });
-        return updated;
-      });
-    }
-
-    // Mark uncached as loading
-    if (pubkeysNeedingFetch.length > 0) {
-      setFollowersTrust((prev) => {
-        const updated = new Map(prev);
-        for (const pk of pubkeysNeedingFetch) {
-          if (!updated.has(pk)) {
-            updated.set(pk, {
-              distance: null,
-              paths: null,
-              score: null,
-              isLoading: true,
-            });
-          }
-        }
-        return updated;
-      });
-    }
-
-    if (pubkeysNeedingFetch.length === 0) return;
-
-    const BATCH_SIZE = 50;
-    const newTrustData = new Map<string, TrustData>();
-
-    for (let i = 0; i < pubkeysNeedingFetch.length; i += BATCH_SIZE) {
-      const batch = pubkeysNeedingFetch.slice(i, i + BATCH_SIZE);
-
-      try {
-        const results = await wotRef.current.getDistanceBatch(batch, { includePaths: true });
-
-        const batchTrust = new Map<string, TrustInfo>();
-        for (const pk of batch) {
-          const result = results[pk];
-          const distance = result?.hops ?? null;
-          const paths = result?.paths ?? null;
-          const score = result ? calculateTrustScore(result.hops, result.paths) : null;
-
-          const trust: TrustInfo = {
-            distance,
-            paths,
-            score,
-            isLoading: false,
-          };
-          batchTrust.set(pk, trust);
-          newTrustData.set(pk, { distance, paths, score });
-        }
-
-        setFollowersTrust((prev) => {
-          const updated = new Map(prev);
-          batchTrust.forEach((trust, pk) => {
-            updated.set(pk, trust);
-          });
-          return updated;
-        });
-      } catch (err) {
-        console.warn(`[ProfilePageContent] Batch ${i / BATCH_SIZE} failed:`, err);
-        setFollowersTrust((prev) => {
-          const updated = new Map(prev);
-          for (const pk of batch) {
-            const existing = updated.get(pk);
-            if (existing?.isLoading) {
-              updated.set(pk, { ...existing, isLoading: false });
-            }
-          }
-          return updated;
-        });
-      }
-
-      if (i + BATCH_SIZE < pubkeysNeedingFetch.length) {
-        await new Promise((resolve) => setTimeout(resolve, 100));
-      }
-    }
-
-    if (newTrustData.size > 0) {
-      cacheTrustBatch(newTrustData);
-    }
-  }, []);
 
   // Engagement (reactions/reposts/zaps) is fetched via useEngagementBatch
   // above. Reply parents are still enriched here in batch — the per-id
@@ -241,21 +63,19 @@ function ProfilePage({ pubkey, initialProfile }: ProfilePageContentProps) {
     if (noteIds.length === 0) return;
     // Read tag arrays from the note cache (populated by useAuthorNotes as
     // events arrive). If a note hasn't landed yet we'll re-enrich next render.
-    import("nostr-wot-sdk/data/cache").then(({ _noteStore }) => {
-      const store = _noteStore();
-      const fresh: { id: string; tags: string[][] }[] = [];
-      for (const id of noteIds) {
-        if (enrichedIdsRef.current.has(id)) continue;
-        const e = store.get(id).value;
-        if (!e) continue;
-        enrichedIdsRef.current.add(id);
-        fresh.push({ id, tags: e.tags });
-      }
-      if (fresh.length === 0) return;
-      fetchReplyParents(fresh)
-        .then((parents) => setParentByNote((prev) => ({ ...prev, ...parents })))
-        .catch(() => undefined);
-    });
+    const store = _noteStore();
+    const fresh: { id: string; tags: string[][] }[] = [];
+    for (const id of noteIds) {
+      if (enrichedIdsRef.current.has(id)) continue;
+      const e = store.get(id).value;
+      if (!e) continue;
+      enrichedIdsRef.current.add(id);
+      fresh.push({ id, tags: e.tags });
+    }
+    if (fresh.length === 0) return;
+    fetchReplyParents(fresh)
+      .then((parents) => setParentByNote((prev) => ({ ...prev, ...parents })))
+      .catch(() => undefined);
   }, [noteIds]);
 
   // Auto-load more notes when sentinel scrolls into view
@@ -272,26 +92,6 @@ function ProfilePage({ pubkey, initialProfile }: ProfilePageContentProps) {
     observer.observe(node);
     return () => observer.disconnect();
   }, [hasMoreNotes, isLoadingNotes, fetchMoreNotes]);
-
-  // Load more followers handler
-  const handleLoadMoreFollowers = useCallback(async () => {
-    if (isLoadingMoreFollowers) return;
-
-    setIsLoadingMoreFollowers(true);
-    const nextCount = visibleFollowersCount + PAGE_SIZE;
-    const newFollowers = follows.slice(visibleFollowersCount, nextCount);
-
-    await fetchFollowersTrustBatch(newFollowers);
-    setVisibleFollowersCount(nextCount);
-    setIsLoadingMoreFollowers(false);
-  }, [follows, visibleFollowersCount, fetchFollowersTrustBatch, isLoadingMoreFollowers]);
-
-  // Fetch user data on mount or pubkey change
-  useEffect(() => {
-    if (pubkey) {
-      fetchUserData(pubkey);
-    }
-  }, [pubkey, fetchUserData]);
 
   const handleCopyPubkey = async () => {
     try {
@@ -325,20 +125,7 @@ function ProfilePage({ pubkey, initialProfile }: ProfilePageContentProps) {
     router.push(`/profile/${followPubkey}`);
   };
 
-  const fallbackFromInitial = useMemo(
-    () =>
-      initialProfile
-        ? {
-            displayName: initialProfile.displayName ?? undefined,
-            name: initialProfile.name ?? undefined,
-            picture: initialProfile.picture ?? undefined,
-            nip05: initialProfile.nip05 ?? undefined,
-            about: initialProfile.about ?? undefined,
-          }
-        : null,
-    [initialProfile],
-  );
-  const effectiveProfile = profile ?? fallbackFromInitial;
+  const effectiveProfile = profile ?? initialProfile;
   const displayName =
     effectiveProfile?.displayName ||
     effectiveProfile?.name ||
@@ -349,10 +136,9 @@ function ProfilePage({ pubkey, initialProfile }: ProfilePageContentProps) {
   // Search reads display-name / nip-05 from the SDK's profile cache
   // synchronously — each FollowRow has already populated it on mount.
   const filteredFollows = useMemo(() => {
-    const dedup = [...new Set(follows)];
-    if (!followSearch) return dedup;
+    if (!followSearch) return follows;
     const q = followSearch.toLowerCase();
-    return dedup.filter((pk) => {
+    return follows.filter((pk) => {
       if (pk.toLowerCase().includes(q)) return true;
       const p = _profileStore().get(pk).value;
       if (!p) return false;
@@ -364,64 +150,12 @@ function ProfilePage({ pubkey, initialProfile }: ProfilePageContentProps) {
     });
   }, [follows, followSearch]);
 
-  // Fetch trust data for visible followers that don't have it yet
-  // This handles the case when searching shows followers outside the initial batch
-  useEffect(() => {
-    if (!isWotReady || filteredFollows.length === 0) return;
-
-    // Get currently visible followers
-    const visibleFollowers = followSearch
-      ? filteredFollows
-      : filteredFollows.slice(0, visibleFollowersCount);
-
-    // Find followers without trust data (not in state)
-    const missingTrust = visibleFollowers.filter(
-      (pk) => !followersTrust.has(pk)
-    );
-
-    if (missingTrust.length > 0) {
-      const frame = window.requestAnimationFrame(() => {
-        void fetchFollowersTrustBatch(missingTrust);
-      });
-      return () => window.cancelAnimationFrame(frame);
-    }
-  }, [
-    isWotReady,
-    filteredFollows,
-    followSearch,
-    visibleFollowersCount,
-    followersTrust,
-    fetchFollowersTrustBatch,
-  ]);
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-        <div className="text-center p-8">
-          <svg
-            className="w-16 h-16 text-trust-red mx-auto mb-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-            />
-          </svg>
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-            {t("error")}
-          </h2>
-          <p className="text-gray-600 dark:text-gray-400">{error}</p>
-          <Button variant="secondary" className="mt-4" onClick={() => router.back()}>
-            {t("goBack")}
-          </Button>
-        </div>
-      </div>
-    );
-  }
+  const visibleFollows = useMemo(() => followSearch
+    ? filteredFollows
+    : filteredFollows.slice(0, visibleFollowersCount), [filteredFollows, followSearch, visibleFollowersCount]);
+  const targets = useMemo(() => [...new Set([pubkey, ...visibleFollows])], [pubkey, visibleFollows]);
+  const trust = useLocalTrust(targets);
+  const profileTrust = trust.metrics?.get(pubkey);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -485,15 +219,15 @@ function ProfilePage({ pubkey, initialProfile }: ProfilePageContentProps) {
           <div className="flex-1 min-w-0">
             {/* Profile header */}
             <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-              {isLoading && !effectiveProfile ? (
+              {loadingProfile && !effectiveProfile ? (
                 <ProfileHeaderSkeleton />
               ) : (
                 <>
                   {/* Banner */}
-                  {initialProfile?.banner ? (
+                  {effectiveProfile?.banner ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={initialProfile.banner}
+                      src={effectiveProfile.banner}
                       alt=""
                       className="h-32 w-full object-cover"
                       onError={(e) => {
@@ -605,19 +339,16 @@ function ProfilePage({ pubkey, initialProfile }: ProfilePageContentProps) {
                     </div>
 
                     {/* Trust info from WoT extension */}
-                    {isWotReady && (
+                    {trust.available && !trust.metrics && (
+                      <div className="mt-4"><TrustConnection trust={trust} /></div>
+                    )}
+                    {profileTrust && (
                       <div className="mt-4 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
                         <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
                           {t("trustInfo")}
                         </h3>
-                        {isLoadingTrust ? (
-                          <div className="flex items-center gap-2 text-sm text-gray-500">
-                            <div className="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin" />
-                            {t("loadingTrust")}
-                          </div>
-                        ) : profileTrust ? (() => {
-                          // Use SDK-provided score directly
-                          const score = profileTrust.score;
+                        {profileTrust.hops !== null ? (() => {
+                          const score = profileTrust.score ?? null;
                           return (
                           <div className="flex flex-wrap gap-4">
                             {/* Distance (hops) */}
@@ -630,7 +361,7 @@ function ProfilePage({ pubkey, initialProfile }: ProfilePageContentProps) {
                               <div>
                                 <p className="text-xs text-gray-500 dark:text-gray-400">{t("hops")}</p>
                                 <p className="font-semibold text-gray-900 dark:text-white">
-                                  {profileTrust.distance !== null ? profileTrust.distance : "—"}
+                                  {profileTrust.hops}
                                 </p>
                               </div>
                             </div>
@@ -645,7 +376,7 @@ function ProfilePage({ pubkey, initialProfile }: ProfilePageContentProps) {
                               <div>
                                 <p className="text-xs text-gray-500 dark:text-gray-400">{t("paths")}</p>
                                 <p className="font-semibold text-gray-900 dark:text-white">
-                                  {profileTrust.paths !== null ? profileTrust.paths : "—"}
+                                  {profileTrust.pathCount}
                                 </p>
                               </div>
                             </div>
@@ -707,7 +438,7 @@ function ProfilePage({ pubkey, initialProfile }: ProfilePageContentProps) {
                 {t("recentNotes")}
               </h2>
 
-              {isLoading ? (
+              {isLoadingNotes && !noteIds.length ? (
                 <NotesSkeleton />
               ) : noteIds.length === 0 ? (
                 <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-8 text-center">
@@ -787,7 +518,7 @@ function ProfilePage({ pubkey, initialProfile }: ProfilePageContentProps) {
                 </div>
 
                 <div className="max-h-[60vh] overflow-y-auto">
-                  {isLoading ? (
+                  {loadingFollows ? (
                     <FollowsSkeleton />
                   ) : filteredFollows.length === 0 ? (
                     <p className="p-4 text-sm text-gray-500 text-center">
@@ -796,31 +527,21 @@ function ProfilePage({ pubkey, initialProfile }: ProfilePageContentProps) {
                   ) : (
                     <div className="divide-y divide-gray-100 dark:divide-gray-700">
                       {/* When searching, show all matching results from loaded data; otherwise paginate */}
-                      {(followSearch ? filteredFollows : filteredFollows.slice(0, visibleFollowersCount)).map((followPubkey) => (
+                      {visibleFollows.map((followPubkey) => (
                         <FollowRow
                           key={followPubkey}
                           pubkey={followPubkey}
-                          trust={followersTrust.get(followPubkey)}
+                          trust={trust.metrics?.get(followPubkey)}
                           onClick={() => handleFollowClick(followPubkey)}
                         />
                       ))}
                       {/* Load more button - only show when not searching and there are more to load */}
                       {!followSearch && follows.length > visibleFollowersCount && (
                         <button
-                          onClick={handleLoadMoreFollowers}
-                          disabled={isLoadingMoreFollowers}
+                          onClick={() => setVisibleFollowersCount((count) => count + PAGE_SIZE)}
                           className="w-full p-3 text-sm text-primary hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                          {isLoadingMoreFollowers ? (
-                            <>
-                              <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                              {t("loading")}
-                            </>
-                          ) : (
-                            <>
-                              {t("loadMore")} ({follows.length - visibleFollowersCount} {t("more")})
-                            </>
-                          )}
+                          {t("loadMore")} ({follows.length - visibleFollowersCount} {t("more")})
                         </button>
                       )}
                     </div>
@@ -844,10 +565,10 @@ function FollowRow({
   onClick,
 }: {
   pubkey: string;
-  trust: TrustInfo | undefined;
+  trust: GraphMetric | undefined;
   onClick: () => void;
 }) {
-  const profile = useProfile(pubkey);
+  const profile = useCachedProfile(pubkey);
   const displayName =
     profile?.displayName?.trim() ||
     profile?.name?.trim() ||
@@ -885,9 +606,7 @@ function FollowRow({
           <p className="text-xs text-gray-500 truncate">{profile.nip05}</p>
         )}
       </div>
-      {trust?.isLoading ? (
-        <div className="w-4 h-4 border-2 border-gray-300 border-t-transparent rounded-full animate-spin" />
-      ) : trust && trust.distance !== null ? (
+      {trust && trust.hops !== null ? (
         <div
           className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs ${
             score !== null && score >= 0.7
@@ -897,17 +616,15 @@ function FollowRow({
               : "bg-gray-100 dark:bg-gray-600 text-gray-600 dark:text-gray-400"
           }`}
         >
-          <span>{trust.distance}h</span>
-          {trust.paths !== null && <span>·{trust.paths}p</span>}
+          <span>{trust.hops}h</span>
+          {trust.pathCount !== null && <span>·{trust.pathCount}p</span>}
           {score !== null && <span>·{Math.round(score * 100)}%</span>}
         </div>
-      ) : trust && trust.distance === null ? (
+      ) : trust && trust.hops === null ? (
         <div className="px-2 py-0.5 rounded-full text-xs bg-gray-100 dark:bg-gray-600 text-gray-500 dark:text-gray-400">
           —
         </div>
-      ) : (
-        <div className="w-4 h-4 border-2 border-gray-300 border-t-transparent rounded-full animate-spin" />
-      )}
+      ) : null}
     </button>
   );
 }

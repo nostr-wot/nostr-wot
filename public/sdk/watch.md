@@ -3,7 +3,7 @@
 Handle one synthetic profile update, then release the subscription. For live data, select your own relays and call stop when the view closes.
 
 ```sh
-npm install nostr-wot-sdk@4.0.1
+npm install nostr-wot-sdk@4.0.2
 ```
 
 Save as `watch.mts`.
