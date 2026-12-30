@@ -20,3 +20,21 @@ test('forms accept the new canonical origin and reject lookalike domains', () =>
   assert.equal(validateOrigin(request('https://nostrwot.com')), true);
   assert.equal(validateOrigin(request('https://nostrwot.com.evil.example')), false);
 });
+
+test('the HTTP preview exception is confined to localhost and keeps the other page policies', async () => {
+  const headers = await nextConfig.headers!();
+  const policy = 'Content-Security-Policy';
+  const pages = headers.filter(rule => rule.headers.some(header => header.key === policy));
+  assert.equal(pages.length, 2);
+  const local = pages.find(rule => rule.has);
+  const deployed = pages.find(rule => rule.missing);
+  assert.ok(local && deployed);
+  assert.equal(local.source, deployed.source);
+  assert.deepEqual(local.has, [{ type: 'host', value: 'localhost' }]);
+  assert.deepEqual(deployed.missing, local.has);
+  const preview = local.headers.find(header => header.key === policy)!;
+  assert.doesNotMatch(preview.value, /upgrade-insecure-requests/);
+  assert.deepEqual(deployed.headers, local.headers.map(header => header === preview
+    ? { ...header, value: header.value + '; upgrade-insecure-requests' }
+    : header));
+});
