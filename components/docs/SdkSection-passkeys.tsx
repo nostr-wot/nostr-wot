@@ -1,8 +1,9 @@
+import {sdkInstall} from "@/lib/sdk-docs.mjs";
 import {getTranslations} from "next-intl/server";
 import {CodeBlock, TerminalBlock} from "@/components/ui";
 export default async function Content(){ const t=await getTranslations("docs.sdk"); return (<section id="passkeys" className="scroll-mt-24">
         <p>{t("passkeys.description")}</p>
-        <TerminalBlock commands={["npm install @nostr-wot/identity@1.0.0 nostr-tools"]} />
+        <TerminalBlock commands={[sdkInstall('@nostr-wot/identity', 'nostr-tools')]} />
         <p>{t("passkeys.host")}</p>
         <CodeBlock language="typescript" code={`import {
   createPasskeyRecord, openPasskeyRecord, parsePasskeyBackup,
@@ -28,5 +29,5 @@ export async function readRecoveryFile(file: string, proof: PasskeyProof) {
         <p>{t("passkeys.example")}</p>
         <h2>{t("passkeys.adaptersTitle")}</h2>
         <p>{t("passkeys.adapters")}</p>
-        <p><a href="https://github.com/nostr-wot/nostr-wot-sdk/tree/main/packages/vault#passkey-record-primitives">{t("passkeys.packageLink")}</a></p>
+        <p><a href="https://github.com/nostr-wot/nostr-wot-sdk/blob/main/docs/modules/vault.md#passkey-record-primitives">{t("passkeys.packageLink")}</a></p>
       </section>); }

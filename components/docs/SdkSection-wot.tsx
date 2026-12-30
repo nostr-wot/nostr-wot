@@ -1,42 +1,43 @@
-import {getTranslations} from "next-intl/server";
-import {CodeBlock, TerminalBlock} from "@/components/ui";
-export default async function Content(){ const t=await getTranslations("docs.sdk"); return (<section id="wot" className="scroll-mt-24">
-        <p>{t("wotDescription")}</p>
-        <h2>{t("migrationTitle")}</h2>
-        <p>{t("migrationDescription")}</p>
-        <h2>{t("localTitle")}</h2>
-        <p>{t("localDescription")}</p>
-        <TerminalBlock commands={["npm install @nostr-wot/wot@3.0.0 nostr-wot-sdk@3.0.0 nostr-tools"]} />
-        <CodeBlock language="typescript" code={`import { WotGraph } from "@nostr-wot/wot/graph";
-import { WoT } from "@nostr-wot/wot";
+import {getTranslations} from 'next-intl/server';
+import {CodeBlock, TerminalBlock} from '@/components/ui';
+import {Link} from '@/i18n/routing';
+import {sdkInstall} from '@/lib/sdk-docs.mjs';
 
-async function prepareGraph(myPubkey: string, targetPubkey: string) {
+export default async function Content() {
+  const t = await getTranslations('docs.sdk');
+  return <section id="wot" className="scroll-mt-24">
+    <p>{t('wotDescription')}</p>
+    <h2>{t('localTitle')}</h2>
+    <p>{t('localDescription')}</p>
+    <TerminalBlock commands={[sdkInstall('@nostr-wot/wot', 'nostr-wot-sdk')]} />
+    <CodeBlock language="typescript" code={`import { WotGraph } from '@nostr-wot/wot/graph';
+import { createClient } from 'nostr-wot-sdk';
+
+export async function distance(myPubkey: string, targetPubkey: string) {
   const graph = new WotGraph({
-    namespace: "my-app",
-    relays: ["wss://relay.damus.io", "wss://nos.lol"],
+    namespace: myPubkey,
+    relays: ['wss://relay.damus.io', 'wss://nos.lol'],
   });
-  await graph.load();
-  await graph.crawl(myPubkey, { maxDepth: 2 });
-  const wot = new WoT({ source: graph.asWoTSource(), maxHops: 2 });
-  const distance = await wot.getDistance(targetPubkey);
-  const inWoT = await wot.isInMyWoT(targetPubkey);
-  return { graph, distance, inWoT };
-}`} />
-        <CodeBlock language="tsx" code={`"use client";
-import type { WotGraph } from "@nostr-wot/wot/graph";
-import { NostrSdkProvider, useIsInWoT } from "nostr-wot-sdk/react";
+  try {
+    await graph.load();
+    const crawl = await graph.crawl(myPubkey, { maxHops: 2 });
+    if (crawl.stoppedEarly) throw new Error('Incomplete graph');
 
-function FollowBadge({ pubkey }: { pubkey: string }) {
-  const { inWoT, loading, error } = useIsInWoT(pubkey, { maxHops: 2 });
-  if (loading || error || !inWoT) return null;
-  return <span>{pubkey}</span>;
+    const client = createClient({
+      trust: { local: graph.asWoTSource(), root: myPubkey },
+    });
+    try {
+      return await client.trust.distance({
+        from: myPubkey, to: targetPubkey, maxHops: 2,
+      });
+    } finally {
+      client.close();
+    }
+  } finally {
+    graph.destroy();
+  }
+}`} />
+    <p>{t.rich('trustResult', {code: text => <code>{text}</code>})}</p>
+    <p><Link href="/docs/sdk/core/setup">{t('setupTitle')}</Link></p>
+  </section>;
 }
-
-function LocalTrust({ graph, pubkey }: { graph: WotGraph; pubkey: string }) {
-  return (
-    <NostrSdkProvider wot={{ enabled: true, options: { source: graph.asWoTSource() } }}>
-      <FollowBadge pubkey={pubkey} />
-    </NostrSdkProvider>
-  );
-}`} />
-      </section>); }

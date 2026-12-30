@@ -1,0 +1,212 @@
+{
+  "version": "4.0.0",
+  "package": "nostr-wot-sdk",
+  "tasks": [
+    {
+      "runtime": "Node.js 24 in an ES module",
+      "run": "node quickstart.mts",
+      "effects": "Reads local fixtures or creates an in-memory value. Writes only to the console.",
+      "cleanup": "Close the client in a finally block.",
+      "id": "quickstart",
+      "title": "Measure Nostr follow distance in TypeScript",
+      "description": "Alice follows Bob, who follows Carol. Find the two-hop path on a local graph. Change maxHops to 1 to see an unreached result.",
+      "expected": "2 hops",
+      "errors": [
+        "INVALID_PUBLIC_KEY",
+        "TRUST_ROOT_MISMATCH",
+        "INVALID_MAX_HOPS"
+      ],
+      "filename": "quickstart.mts",
+      "imports": [
+        "nostr-wot-sdk",
+        "nostr-wot-sdk/testing"
+      ],
+      "code": "import { createClient } from 'nostr-wot-sdk';\nimport { demoGraph } from 'nostr-wot-sdk/testing';\n\nconst { source, alice, carol } = demoGraph();\nconst client = createClient({ trust: source });\ntry {\n  const result = await client.trust.distance({ from: alice, to: carol, maxHops: 2 });\n  console.log(result.status === 'found' ? `${result.hops} hops` : result.status);\n} finally {\n  client.close();\n}",
+      "destinations": [],
+      "permissions": [],
+      "install": "npm install nostr-wot-sdk@4.0.0",
+      "url": "https://nostrwot.com/sdk/quickstart.md",
+      "source": "https://github.com/nostr-wot/nostr-wot-sdk/blob/main/examples/recipes/quickstart.mts"
+    },
+    {
+      "runtime": "Node.js 24 in an ES module",
+      "run": "node profile.mts",
+      "effects": "Reads local fixtures or creates an in-memory value. Writes only to the console.",
+      "cleanup": "Close the client in a finally block.",
+      "id": "profile",
+      "title": "Read a Nostr profile by npub",
+      "description": "Look up a synthetic profile through an in-memory transport. For live data, remove the transport and supply your own relay URLs. Those relays will see the requested public key.",
+      "expected": "Bob",
+      "errors": [
+        "INVALID_PUBLIC_KEY",
+        "RELAYS_REQUIRED",
+        "RELAYS_UNAVAILABLE"
+      ],
+      "filename": "profile.mts",
+      "imports": [
+        "nostr-wot-sdk",
+        "nostr-wot-sdk/testing"
+      ],
+      "code": "import { createClient } from 'nostr-wot-sdk';\nimport { demoTransport } from 'nostr-wot-sdk/testing';\n\nconst client = createClient({\n  relays: ['wss://demo.invalid'],\n  transport: demoTransport(),\n});\ntry {\n  const npub = 'npub1hwamhwamhwamhwamhwamhwamhwamhwamhwamhwamhwamhwamhwasxw04hu';\n  const profile = await client.profiles.get(npub);\n  console.log(profile?.name ?? 'Profile missing');\n} finally {\n  client.close();\n}",
+      "destinations": [],
+      "permissions": [],
+      "install": "npm install nostr-wot-sdk@4.0.0",
+      "url": "https://nostrwot.com/sdk/profile.md",
+      "source": "https://github.com/nostr-wot/nostr-wot-sdk/blob/main/examples/recipes/profile.mts"
+    },
+    {
+      "runtime": "React 18 or later with React DOM in a browser",
+      "run": "Use this file as the main.tsx entry of your React app.",
+      "effects": "Renders a badge in the local DOM.",
+      "cleanup": "The hook cancels its request on unmount. The application unmounts the root and closes the client on pagehide.",
+      "id": "react",
+      "title": "Render trust distance with React",
+      "description": "Mount a client once and use its trust source from a child component. Start with a React TypeScript app whose HTML contains a div with the id \"root\".",
+      "expected": "2 hops",
+      "errors": [
+        "INVALID_PUBLIC_KEY",
+        "TRUST_NOT_CONFIGURED",
+        "LOCAL_UNAVAILABLE"
+      ],
+      "filename": "react.tsx",
+      "imports": [
+        "react-dom/client",
+        "nostr-wot-sdk",
+        "nostr-wot-sdk/testing",
+        "nostr-wot-sdk/react"
+      ],
+      "code": "'use client';\n\nimport { createRoot } from 'react-dom/client';\nimport { createClient } from 'nostr-wot-sdk';\nimport { demoGraph } from 'nostr-wot-sdk/testing';\nimport { NostrProvider, useTrustDistance } from 'nostr-wot-sdk/react';\n\nconst { source, alice, carol } = demoGraph();\n\nfunction Distance() {\n  const state = useTrustDistance({ from: alice, to: carol, maxHops: 2 });\n  if (state.status === 'error') return <p>{state.error.message}</p>;\n  if (state.status === 'unavailable') return <p>Graph unavailable</p>;\n  if (state.status !== 'ready') return <p>Loading…</p>;\n  return <p>{state.data.status === 'found' ? `${state.data.hops} hops` : 'Out of range'}</p>;\n}\n\nconst client = createClient({ trust: source });\nconst root = createRoot(document.getElementById('root')!);\nroot.render(<NostrProvider client={client}><Distance /></NostrProvider>);\n\nwindow.addEventListener('pagehide', () => {\n  root.unmount();\n  client.close();\n}, { once: true });",
+      "destinations": [],
+      "permissions": [],
+      "install": "npm install nostr-wot-sdk@4.0.0 react react-dom @types/react @types/react-dom",
+      "url": "https://nostrwot.com/sdk/react.md",
+      "source": "https://github.com/nostr-wot/nostr-wot-sdk/blob/main/examples/recipes/react.tsx"
+    },
+    {
+      "runtime": "Node.js 24 in an ES module",
+      "run": "node batch.mts",
+      "effects": "Reads local fixtures or creates an in-memory value. Writes only to the console.",
+      "cleanup": "Close the client in a finally block.",
+      "id": "batch",
+      "title": "Check several authors in input order",
+      "description": "Check Bob, Carol and Bob again at one hop. An unreached author may still have a path beyond the selected depth. Repeated inputs keep their positions.",
+      "expected": "found, unreached, found",
+      "errors": [
+        "INVALID_TARGETS",
+        "INVALID_PUBLIC_KEY",
+        "INVALID_MAX_HOPS"
+      ],
+      "filename": "batch.mts",
+      "imports": [
+        "nostr-wot-sdk",
+        "nostr-wot-sdk/testing"
+      ],
+      "code": "import { createClient } from 'nostr-wot-sdk';\nimport { demoGraph } from 'nostr-wot-sdk/testing';\n\nconst { source, alice, bob, carol } = demoGraph();\nconst client = createClient({ trust: source });\ntry {\n  const rows = await client.trust.batch({\n    from: alice, targets: [bob, carol, bob], maxHops: 1,\n  });\n  console.log(rows.map(row => row.status).join(', '));\n} finally {\n  client.close();\n}",
+      "destinations": [],
+      "permissions": [],
+      "install": "npm install nostr-wot-sdk@4.0.0",
+      "url": "https://nostrwot.com/sdk/batch.md",
+      "source": "https://github.com/nostr-wot/nostr-wot-sdk/blob/main/examples/recipes/batch.mts"
+    },
+    {
+      "runtime": "Node.js 24 in an ES module",
+      "run": "node outage.mts",
+      "effects": "Reads local fixtures or creates an in-memory value. Writes only to the console.",
+      "cleanup": "Close the client in a finally block.",
+      "id": "outage",
+      "title": "Handle an unavailable trust graph",
+      "description": "Simulate a failed local lookup. An unavailable result means the search failed. Keep the author visible until the application can make an informed decision.",
+      "expected": "LOCAL_UNAVAILABLE",
+      "errors": [
+        "LOCAL_UNAVAILABLE",
+        "ORACLE_UNAVAILABLE",
+        "ORACLE_TIMEOUT"
+      ],
+      "filename": "outage.mts",
+      "imports": [
+        "nostr-wot-sdk",
+        "nostr-wot-sdk/testing"
+      ],
+      "code": "import { createClient } from 'nostr-wot-sdk';\nimport { demoGraph } from 'nostr-wot-sdk/testing';\n\nconst { source, alice, bob } = demoGraph();\nconst client = createClient({\n  trust: {\n    root: alice,\n    local: { ...source.local, getDetails() { throw new Error('Offline'); } },\n  },\n});\ntry {\n  const result = await client.trust.distance({ from: alice, to: bob });\n  if (result.status === 'unavailable') {\n    console.log(result.error.code);\n  }\n} finally {\n  client.close();\n}",
+      "destinations": [],
+      "permissions": [],
+      "install": "npm install nostr-wot-sdk@4.0.0",
+      "url": "https://nostrwot.com/sdk/outage.md",
+      "source": "https://github.com/nostr-wot/nostr-wot-sdk/blob/main/examples/recipes/outage.mts"
+    },
+    {
+      "runtime": "Node.js 24 in an ES module",
+      "run": "node watch.mts",
+      "effects": "Reads local fixtures or creates an in-memory value. Writes only to the console.",
+      "cleanup": "Call the returned stop function to unsubscribe. Close the client when its owner is finished.",
+      "id": "watch",
+      "title": "Subscribe to a profile and cancel",
+      "description": "Handle one synthetic profile update, then release the subscription. For live data, select your own relays and call stop when the view closes.",
+      "expected": "Bob",
+      "errors": [
+        "INVALID_PUBLIC_KEY",
+        "RELAYS_REQUIRED",
+        "CLIENT_CLOSED"
+      ],
+      "filename": "watch.mts",
+      "imports": [
+        "nostr-wot-sdk",
+        "nostr-wot-sdk/testing"
+      ],
+      "code": "import { createClient } from 'nostr-wot-sdk';\nimport { demoTransport } from 'nostr-wot-sdk/testing';\n\nconst client = createClient({\n  relays: ['wss://demo.invalid'],\n  transport: demoTransport(),\n});\ntry {\n  const bob = 'b'.repeat(64);\n  const stop = client.profiles.watch(bob, profile => console.log(profile.name));\n  // The demo delivers its first update in a microtask.\n  await Promise.resolve();\n  stop();\n} finally {\n  client.close();\n}",
+      "destinations": [],
+      "permissions": [],
+      "install": "npm install nostr-wot-sdk@4.0.0",
+      "url": "https://nostrwot.com/sdk/watch.md",
+      "source": "https://github.com/nostr-wot/nostr-wot-sdk/blob/main/examples/recipes/watch.mts"
+    },
+    {
+      "runtime": "Node.js 24 in an ES module",
+      "run": "node prepare.mts",
+      "effects": "Reads local fixtures or creates an in-memory value. Writes only to the console.",
+      "cleanup": "Close the client in a finally block.",
+      "id": "prepare",
+      "title": "Prepare an unsigned Nostr note",
+      "description": "Create a kind 1 draft for review. Signing and publishing are separate operations that each require an explicit decision.",
+      "expected": "1 Hello from Nostr",
+      "errors": [
+        "CLIENT_CLOSED"
+      ],
+      "filename": "prepare.mts",
+      "imports": [
+        "nostr-wot-sdk"
+      ],
+      "code": "import { createClient } from 'nostr-wot-sdk';\n\nconst client = createClient();\ntry {\n  const draft = client.notes.prepare('Hello from Nostr');\n  console.log(draft.kind, draft.content);\n} finally {\n  client.close();\n}",
+      "destinations": [],
+      "permissions": [],
+      "install": "npm install nostr-wot-sdk@4.0.0",
+      "url": "https://nostrwot.com/sdk/prepare.md",
+      "source": "https://github.com/nostr-wot/nostr-wot-sdk/blob/main/examples/recipes/prepare.mts"
+    },
+    {
+      "runtime": "Node.js 24 in an ES module",
+      "run": "node signer.mts",
+      "effects": "Reads local fixtures or creates an in-memory value. Writes only to the console.",
+      "cleanup": "Close the client in a finally block.",
+      "id": "signer",
+      "title": "Handle a declined signing request",
+      "description": "An application can ask an external signer for approval. This mock signer always declines. A signer host manages keys, caller permissions and approval through the separate @nostr-wot/identity package.",
+      "expected": "Request declined",
+      "errors": [
+        "SIGNER_REQUIRED",
+        "SIGNATURE_MISMATCH",
+        "Signer rejection"
+      ],
+      "filename": "signer.mts",
+      "imports": [
+        "nostr-wot-sdk"
+      ],
+      "code": "import { createClient, type NostrSigner } from 'nostr-wot-sdk';\n\n// An application can ask a signer for approval without handling its keys.\nconst signer: NostrSigner = {\n  async getPublicKey() { return 'b'.repeat(64); },\n  async signEvent() { throw new Error('Request declined'); },\n};\n\nconst client = createClient({ signer });\ntry {\n  const draft = client.notes.prepare('A draft for review');\n  await client.events.sign(draft);\n} catch (error) {\n  if (!(error instanceof Error)) throw error;\n  console.log(error.message);\n} finally {\n  client.close();\n}",
+      "destinations": [],
+      "permissions": [],
+      "install": "npm install nostr-wot-sdk@4.0.0",
+      "url": "https://nostrwot.com/sdk/signer.md",
+      "source": "https://github.com/nostr-wot/nostr-wot-sdk/blob/main/examples/recipes/signer.mts"
+    }
+  ]
+}
