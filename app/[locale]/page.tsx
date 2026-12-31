@@ -106,13 +106,7 @@ export default async function Home({ params }: Props) {
         </PageHero>
 
         <Section id="try" className="scroll-mt-12" padding="md">
-          <SignerDemo>
-            <h2 className={titleStyle}>{t("demo.title")}</h2>
-            <p className={`${copyStyle} md:text-lg`}>{t("demo.description")}</p>
-            <Link href={guideHref("site-permissions", locale)} className={`mt-5 ${textLink}`}>
-              {t("demo.guide")} <ArrowRightIcon className="size-4 shrink-0" />
-            </Link>
-          </SignerDemo>
+          <SignerDemo />
         </Section>
 
         <Section className="border-y border-indigo-100/70 bg-white/15 dark:border-gray-800 dark:bg-gray-950/10" padding="md">

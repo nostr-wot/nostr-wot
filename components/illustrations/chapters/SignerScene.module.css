@@ -1,17 +1,17 @@
-.scene, .exchange {
+.scene, .walkthrough {
   --paper: #fffef9;
   --bar: #dcd7ff;
   --line: #9188d9;
   --indigo: #4f46e5;
   --shadow: #7671b82b;
-  --cycle: 6s;
+  --cycle: var(--signing-cycle, 6s);
   color: #322953;
   display: block;
   width: 100%;
   height: auto;
 }
 
-:global(.dark) :is(.scene, .exchange) {
+:global(.dark) :is(.scene, .walkthrough) {
   --paper: #23243e;
   --bar: #4f4d82;
   --line: #aca5f7;
@@ -31,10 +31,18 @@
   .rays { animation: glint var(--cycle) ease-out infinite; }
   .reply { animation: respond var(--cycle) linear infinite; }
 
-  .check, .scene .signature { stroke-dasharray: 1; }
+  .check, .signature { stroke-dasharray: 1; }
   .check { animation: confirm var(--cycle) ease-out infinite; }
   .scene .signature { animation: draw var(--cycle) ease-out infinite; }
 
+  /* The homepage starts unsigned and follows the three lines of copy. */
+  .post { animation: sendPost var(--cycle) linear infinite; }
+  .walkthrough .pending { animation-name: review; }
+  .walkthrough .check { animation-name: consent; }
+  .walkthrough .seal { animation-name: stamp; }
+  .walkthrough .rays { animation-name: shine; }
+  .receipt { animation: returnSignature var(--cycle) linear infinite; }
+  .walkthrough .signature { animation: signPost var(--cycle) ease-out infinite; }
 }
 
 @keyframes request {
@@ -84,88 +92,49 @@
   77% { opacity: 1; stroke-dashoffset: 1; }
   92%, 100% { opacity: 1; stroke-dashoffset: 0; }
 }
-
-.exchange {
-  display: grid;
-  grid-template-columns: 32% 1fr 22.5%;
-  align-items: center;
-  gap: 3%;
-  max-width: 26rem;
-  margin-top: 1.5rem;
+@keyframes sendPost {
+  0%, 33%, 100% { opacity: 0; }
+  0% { transform: translate(-109px, 57px) rotate(-20deg) scale(.55); }
+  7% { opacity: 1; transform: translate(-74px, 25px) rotate(-16deg); }
+  16% { transform: none; }
+  25% { opacity: 1; transform: translate(71px, 23px) rotate(12deg); }
+  33%, 100% { transform: translate(112px, 57px) rotate(20deg) scale(.55); }
 }
 
-.exchange svg { width: 100%; }
-
-.routes {
-  display: grid;
-  container-type: inline-size;
-  gap: 1.5rem;
-  font-size: .875rem;
-  font-weight: 600;
-  text-align: center;
-  line-height: 1.25;
-  color: var(--indigo);
+@keyframes review {
+  0%, 43% { opacity: 1; }
+  47%, 100% { opacity: 0; }
 }
 
-.arrow {
-  position: relative;
-  margin-block: .5rem;
-  border-top: 2px dashed currentColor;
+@keyframes consent {
+  0%, 46% { stroke-dashoffset: 1; }
+  55%, 97% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 1; }
 }
 
-.arrow::before {
-  content: "";
-  position: absolute;
-  right: 0;
-  top: -5px;
-  width: 8px;
-  height: 8px;
-  border-top: 2px solid;
-  border-right: 2px solid;
-  transform: rotate(45deg);
+@keyframes stamp {
+  43%, 60% { transform: none; }
+  48% { transform: scale(.88); }
+  54% { transform: scale(1.12); }
 }
 
-.returnPath .arrow { transform: rotate(180deg); }
-.exchange[data-result="pending"] .returnPath { color: var(--color-gray-500); }
-:global(.dark) .exchange[data-result="pending"] .returnPath { color: var(--color-gray-400); }
-.exchange[data-result="approved"] .returnPath { color: var(--color-teal-700); }
-.exchange[data-result="denied"] .returnPath { color: var(--color-rose-700); }
-:global(.dark) .exchange[data-result="approved"] .returnPath { color: var(--color-teal-300); }
-:global(.dark) .exchange[data-result="denied"] .returnPath { color: var(--color-rose-300); }
-.exchange:not([data-result="approved"]) .signature { visibility: hidden; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .exchange[data-result="pending"] .routes > :first-child .arrow::after,
-  .exchange:not([data-result="pending"]) .returnPath .arrow::after {
-    content: "";
-    position: absolute;
-    top: -6px;
-    left: 0;
-    width: 10px;
-    height: 10px;
-    background: currentColor;
-    border-radius: 100%;
-    opacity: 0;
-    animation: deliver 600ms ease-in-out;
-  }
-
-  .exchange[data-result="pending"] .routes > :first-child .arrow::after {
-    animation: deliver 2.8s ease-in-out infinite;
-  }
-
-  .exchange[data-result="approved"] .signature {
-    stroke-dasharray: 1;
-    animation: sign 480ms 480ms ease-out backwards;
-  }
+@keyframes shine {
+  0%, 47%, 66%, 100% { opacity: 0; transform: scale(.85); }
+  53%, 59% { opacity: 1; transform: scale(1); }
 }
 
-@keyframes deliver {
-  0%, 100% { opacity: 0; }
-  18%, 80% { opacity: 1; }
-  to { transform: translateX(calc(100cqi - 10px)); }
+@keyframes returnSignature {
+  0%, 63%, 89%, 100% { opacity: 0; }
+  0%, 63% { transform: translate(120px, -73px) rotate(-28deg) scale(.55); }
+  70% { opacity: 1; transform: translate(65px, -20px) rotate(-16deg); }
+  76% { transform: none; }
+  83% { opacity: 1; transform: translate(-66px, -16px) rotate(14deg); }
+  89%, 100% { transform: translate(-120px, -60px) rotate(20deg) scale(.55); }
 }
 
-@keyframes sign {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
+@keyframes signPost {
+  0%, 85% { stroke-dashoffset: 1; }
+  94%, 100% { stroke-dashoffset: 0; }
+  0%, 85%, 100% { opacity: 0; }
+  86%, 98% { opacity: 1; }
 }
