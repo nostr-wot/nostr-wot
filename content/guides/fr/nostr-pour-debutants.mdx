@@ -29,34 +29,34 @@ Ce guide vous permettra d'être opérationnel sur Nostr en une dizaine de minute
 Sur Nostr, votre identité est une **paire de clés** — une clé publique et une clé privée. Voyez les choses ainsi :
 
 - **Clé publique (npub) :** Votre adresse. Partagez-la librement. Les gens l'utilisent pour vous trouver et vous suivre.
-- **Clé privée (nsec) :** Votre mot de passe maître. Elle prouve que vous êtes le propriétaire de votre identité. Ne la partagez jamais avec personne.
+- **Clé privée (nsec) :** Cette clé signe vos publications et les modifications de votre profil. Gardez-la secrète.
 
 Il n'y a pas d'inscription par email. Pas de numéro de téléphone. Aucune entreprise ne détient votre compte. Vous générez ces clés, et elles sont les vôtres de manière permanente.
 
 ## Étape 2 : Créer votre identité avec l'Extension Nostr WoT
 
-La meilleure façon de commencer sur Nostr est de créer votre identité avec l'**Extension Nostr WoT**. Elle agit comme votre gestionnaire de clés et signataire — elle garde votre clé privée en sécurité dans le navigateur et permet à n'importe quel client Nostr de l'utiliser sans jamais l'exposer.
+L’**extension Nostr WoT** peut signer les demandes des applications web compatibles. L’application reçoit l’événement signé sans avoir besoin de votre clé privée.
 
 <Callout type="tip">
-Pensez à l'extension comme votre portefeuille Nostr. Les clients ne sont que des fenêtres sur le réseau — votre identité vit dans l'extension, pas dans une application particulière.
+Vous pouvez utiliser votre identité Nostr sans connecter de portefeuille Lightning. Le portefeuille sert aux paiements.
 </Callout>
 
-1. Installez l'extension depuis le [Chrome Web Store](https://chromewebstore.google.com/detail/nostr-wot-extension/nfhdbhnnbibgkfipjbmdgcbhhjdpajjl) ou les [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/nostr-wot-extension/).
+1. Installez l’extension pour votre navigateur depuis la [page de téléchargement](/download).
 2. Cliquez sur l'icône de l'extension et suivez l'assistant de configuration.
-3. Choisissez **Créer de Nouvelles Clés** — l'extension génère une phrase de récupération de 24 mots pour vous.
+3. Choisissez de créer un compte avec une phrase de récupération. Lors de la première configuration, l’extension génère 24 mots.
 4. Notez vos 24 mots et conservez-les en lieu sûr. C'est votre sauvegarde maître.
 5. Définissez un mot de passe local pour chiffrer vos clés dans le navigateur.
 6. Remplissez votre profil : nom d'affichage, biographie et avatar.
 
 <Callout type="warning">
-Votre phrase de récupération de 24 mots est le seul moyen de récupérer votre compte. Si vous la perdez, il n'y a pas d'option « mot de passe oublié ». Conservez-la hors ligne — un bout de papier dans un endroit sûr ou un gestionnaire de mots de passe fait l'affaire.
+Gardez ces mots secrets et dans l’ordre. Vous pouvez aussi [restaurer ce compte](/guides/import-nostr-account) à partir de sa clé privée ou d’une sauvegarde chiffrée compatible et de son mot de passe. Une réinitialisation par courriel ne peut pas remplacer une clé perdue.
 </Callout>
 
 Pour un guide détaillé de la configuration de l'extension, consultez le guide [Premiers Pas](/guides/getting-started).
 
 ## Étape 3 : Choisir un client pour explorer le réseau
 
-Avec votre identité créée dans l'extension, vous êtes prêt à explorer Nostr. Un « client » est une application qui vous permet de lire des publications, suivre des personnes et publier du contenu. Votre identité fonctionne sur tous — changer de client ne signifie jamais perdre votre compte.
+Un client Nostr est une application qui permet de lire des notes, de suivre des personnes et de publier. Choisissez un client compatible avec votre méthode de connexion.
 
 Voici de bonnes options :
 
@@ -69,7 +69,7 @@ Voici de bonnes options :
 - [Amethyst](https://github.com/vitorpamplona/amethyst) — Android uniquement. Très complète.
 - [Primal](https://primal.net/downloads) — Disponible pour iOS et Android.
 
-Lorsque vous ouvrez l'un de ces clients, il vous demandera votre identité Nostr. Choisissez « Se connecter avec l'extension » (NIP-07) — le client se connectera automatiquement à l'Extension Nostr WoT.
+Dans une application web compatible, choisissez la connexion par extension (NIP-07) et vérifiez la demande. Sur mobile, utilisez une méthode proposée par l’application. Une extension du navigateur de votre ordinateur ne se connecte pas automatiquement à une application mobile native.
 
 ![Primal, Coracle, Damus et Amethyst — quatre clients Nostr solides pour débuter sur web, iOS et Android](/images/guides/nostr-for-beginners/client-comparison.svg)
 

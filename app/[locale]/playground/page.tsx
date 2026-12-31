@@ -3,7 +3,7 @@ import { withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import PlaygroundContent from "./PlaygroundContent";
-import { generateAlternates, generateOpenGraph, generateTwitter } from "@/lib/metadata";
+import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl } from "@/lib/metadata";
 import { type Locale } from "@/i18n/config";
 
 type Props = {
@@ -31,16 +31,18 @@ async function pageMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function PlaygroundPage() {
-  const t = await getTranslations("playground.meta");
+export default async function PlaygroundPage({ params }: Props) {
+  const { locale } = await params;
+  const t = await getTranslations("playground");
 
   // JSON-LD structured data for the playground page
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": t("title"),
-    "description": t("description"),
-    "url": "https://nostrwot.com/playground",
+    "name": t("meta.title"),
+    "description": t("meta.description"),
+    "url": getFullUrl("/playground", locale as Locale),
+    "inLanguage": locale,
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Web Browser",
     "offers": {
@@ -48,11 +50,7 @@ export default async function PlaygroundPage() {
       "price": "0",
       "priceCurrency": "USD",
     },
-    "featureList": [
-      "Explore public Nostr follows",
-      "Interactive 2D and 3D social graph",
-      "Graph, list and timeline views",
-    ],
+    "featureList": [t("hero.subtitle"), t("graph.viewGraph"), t("graph.viewList"), t("graph.viewTimeline")],
     "provider": {
       "@type": "Organization",
       "name": "Nostr Web of Trust",

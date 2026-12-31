@@ -1,53 +1,16 @@
-import { forwardRef, InputHTMLAttributes } from "react";
+import { forwardRef, type InputHTMLAttributes } from "react";
+import { Field, type FieldProps } from "./Field";
 
-interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
-  label?: string;
-  error?: string;
-  hint?: string;
-}
+type InputProps = FieldProps & InputHTMLAttributes<HTMLInputElement>;
 
-export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, error, hint, className = "", id, ...props },
-  ref
-) {
-  const inputId = id || props.name;
-
-  return (
-    <div className="w-full">
-      {label && (
-        <label
-          htmlFor={inputId}
-          className="block text-sm font-medium mb-2 text-gray-900 dark:text-gray-100"
-        >
-          {label}
-          {props.required && <span className="text-trust-red ml-1">*</span>}
-        </label>
-      )}
-      <input
-        ref={ref}
-        id={inputId}
-        className={`
-          w-full px-4 py-3 rounded-lg
-          border border-gray-500 dark:border-gray-500
-          bg-white dark:bg-gray-800
-          text-gray-900 dark:text-gray-100
-          placeholder:text-gray-500 dark:placeholder:text-gray-400
-          focus:ring-2 focus:ring-primary focus:border-transparent
-          outline-none transition-all
-          disabled:opacity-60 disabled:cursor-not-allowed
-          ${error ? "border-trust-red focus:ring-trust-red" : ""}
-          ${className}
-        `.trim()}
-        {...props}
-      />
-      {error && (
-        <p className="mt-1 text-sm text-trust-red">{error}</p>
-      )}
-      {hint && !error && (
-        <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">{hint}</p>
-      )}
-    </div>
-  );
-});
+export const Input = forwardRef<HTMLInputElement, InputProps>(
+  function Input({ label, error, hint, ...props }, ref) {
+    return (
+      <Field {...props} label={label} error={error} hint={hint}>
+        {(control) => <input {...props} {...control} ref={ref} />}
+      </Field>
+    );
+  }
+);
 
 export default Input;

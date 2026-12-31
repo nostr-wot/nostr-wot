@@ -1,30 +1,30 @@
 {
   "meta": {
-    "title": "Identità Nostr post-quantistiche",
-    "description": "Verifica se un profilo Nostr accetta messaggi cifrati post-quantistici e come derivare le chiavi post-quantistiche da una frase seme."
+    "title": "Verifica le chiavi post-quantistiche dei profili Nostr",
+    "description": "Cerca l’attestazione delle chiavi di un profilo Nostr sui relay, verifica la firma e scopri la cifratura ibrida sperimentale tra applicazioni compatibili."
   },
   "hero": {
     "badge": "Proposta",
     "title": "Nostr post-quantistico",
-    "subtitle": "Qualsiasi messaggio cifrato inviato oggi su Nostr potrà essere decifrato in futuro da chi lo ha registrato. Chiavi post-quantistiche derivate dalla frase seme che hai già colmano questa lacuna, senza cambiare la tua identità."
+    "subtitle": "Esplora un metodo sperimentale per cifrare i messaggi con chiavi classiche e post-quantistiche mantenendo la tua identità Nostr. Entrambe le app devono supportare la proposta."
   },
   "checker": {
     "title": "Controlla un profilo",
-    "subtitle": "Inserisci un npub per vedere se pubblica chiavi post-quantistiche e se quelle chiavi sono affidabili.",
+    "subtitle": "Inserisci un npub o una chiave pubblica esadecimale per cercare un’attestazione delle chiavi.",
     "placeholder": "npub1... o una chiave pubblica esadecimale",
     "action": "Controlla",
     "checking": "Interrogazione dei relay...",
-    "earlyNotice": "La proposta è recente, quindi quasi nessun profilo pubblica ancora queste chiavi. Un risultato vuoto significa che quell'identità non l'ha adottata, non che il controllo sia fallito.",
+    "earlyNotice": "La ricerca copre solo i relay interrogati. Il risultato non conferma che l’app del destinatario possa decifrare un messaggio.",
     "close": "Chiudi"
   },
   "result": {
     "invalidInput": "Non è un npub né una chiave pubblica valida",
-    "notFound": "Nessuna chiave post-quantistica pubblicata",
-    "notFoundDetail": "Questa identità non ha un evento di attestazione sui relay interrogati. I messaggi inviati possono essere cifrati solo con crittografia classica, che un computer quantistico potrebbe decifrare retroattivamente.",
-    "supported": "Compatibile post-quantistico",
+    "notFound": "Nessuna attestazione trovata",
+    "notFoundDetail": "Nessun relay ha restituito un’attestazione in tempo. Controlla la chiave pubblica e riprova.",
+    "supported": "Controlli delle chiavi superati",
     "supportedWithProblems": "Pubblicate, ma con problemi",
-    "popValid": "Possesso dimostrato",
-    "popInvalid": "Prova di possesso fallita",
+    "popValid": "Firma ML-DSA valida",
+    "popInvalid": "Firma ML-DSA non valida",
     "seedStrength": "Seme da {bits} bit",
     "npub": "Identità",
     "origin": "Origine della chiave",
@@ -38,7 +38,7 @@
     "subtitle": "Tre idee, nessuna delle quali richiede modifiche ai relay.",
     "seed": {
       "title": "Chiavi sorelle, non figlie",
-      "body": "Le tue chiavi post-quantistiche derivano dallo stesso seme BIP-39 della tua chiave Nostr, espanso separatamente. Nessuna deriva dall'altra. È questo il punto: se una chiave post-quantistica derivasse dalla tua chiave privata, chi violasse la tua chiave Nostr dovrebbe solo ripetere la derivazione per ottenerla. Poiché la derivazione dal seme è a senso unico, violare la tua chiave Nostr non rivela nulla su di essa."
+      "body": "Con una frase seed compatibile di 24 parole, il client deriva separatamente la chiave Nostr e le chiavi post-quantistiche. La sola chiave privata Nostr non consente di recuperare queste chiavi derivate."
     },
     "attestation": {
       "title": "Pubblicate in un evento dedicato",
@@ -51,7 +51,7 @@
   },
   "limits": {
     "title": "Cosa non fa",
-    "body": "Protegge in modo permanente la riservatezza dei messaggi inviati da ora in poi, anche contro chi li registra oggi e viola la crittografia in futuro. Non impedisce a un attaccante quantistico di falsificare eventi a tuo nome, perché gli eventi restano firmati con secp256k1. Risolverlo richiede la migrazione delle firme, un intervento distinto e molto più ampio."
+    "body": "La cifratura ibrida mira a proteggere i nuovi messaggi tra app compatibili. Non cambia i messaggi precedenti e non garantisce una riservatezza permanente. Gli eventi Nostr usano ancora firme secp256k1."
   },
   "problems": {
     "keyLength": "La chiave {alg} è di {bytes} byte, ne erano attesi {expected}. Questa attestazione è malformata.",
@@ -72,15 +72,15 @@
       },
       "notfound": {
         "q": "Perché dice che non è stata trovata alcuna attestazione?",
-        "a": "Perché quell’identità non ne ha pubblicata una. Nessun ripiego e nessuna congettura: senza una chiave ML-KEM pubblicata non c’è modo di inviare un messaggio post-quantistico, e dirlo più morbidamente inviterebbe a un declassamento silenzioso alla cifratura classica."
+        "a": "L’identità potrebbe non aver pubblicato un’attestazione oppure i relay interrogati potrebbero non averla restituita. Chiedi al destinatario dove ha pubblicato le chiavi."
       },
       "proof": {
-        "q": "Che cosa significa «possesso dimostrato»?",
-        "a": "Una firma secp256k1 prova che qualcuno ha pubblicato quei byte, non che possieda i corrispondenti segreti post-quantistici. Perciò la chiave ML-DSA controfirma un messaggio che lega l’npub e entrambe le chiavi pubbliche. ML-KEM non può firmare: per questo è anche ciò che dà alla chiave di cifratura una prova di possesso."
+        "q": "Cosa verifica la firma ML-DSA?",
+        "a": "La firma lega l’identità Nostr alle due chiavi pubbliche indicate. Dimostra il controllo della chiave di firma ML-DSA al momento della firma. Non verifica la decifratura con la chiave ML-KEM."
       },
       "getone": {
         "q": "Come ottengo chiavi post-quantistiche?",
-        "a": "Derivandole dal seed di 24 parole che hai già — nessun nuovo backup, e le stesse parole ripristinano ancora tutto. L’estensione Nostr WoT può pubblicare l’attestazione per te, oppure la guida spiega come farlo offline da riga di comando."
+        "a": "Un client compatibile può derivare queste chiavi da una frase seed di 24 parole e pubblicare le chiavi pubbliche. Mantieni segreta la frase. Salva separatamente le chiavi generate in modo indipendente."
       },
       "standard": {
         "q": "È uno standard accettato?",
@@ -93,7 +93,7 @@
     "subtitle": "Uno verifica qualcun altro. L altro ti fa vedere tutto il meccanismo.",
     "check": {
       "title": "Verifica un profilo",
-      "body": "Cerca un npub qualsiasi e vedi se ha pubblicato chiavi post-quantistiche, se le lunghezze sono corrette e se il possesso è dimostrato.",
+      "body": "Cerca un’attestazione pubblica e verifica la lunghezza delle chiavi e la firma.",
       "action": "Apri il verificatore"
     },
     "chat": {

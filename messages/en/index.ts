@@ -1,4 +1,6 @@
 import help from './help.json';
+import labs from './labs.json';
+import testflight from './testflight.json';
 import uninstall from './uninstall.json';
 import passkeyIntegrations from './passkeyIntegrations.json';
 import ui from './ui.json';
@@ -30,6 +32,8 @@ import news from './news.json';
 
 const messages = {
   help,
+  labs,
+  testflight,
   uninstall,
   passkeyIntegrations,
   ui,

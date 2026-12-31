@@ -48,30 +48,16 @@ Apri l’estensione e scegli **Modifica profilo** nella sezione account. Modific
 
 Controlla l’anteprima prima di confermare la pubblicazione. L’estensione firma e pubblica un evento kind:0 con l’identità attiva e aggiorna la cache locale. Gli altri client devono recuperarlo; i tempi dipendono da relay e cache. I campi del profilo sono pubblici. Non inserirvi chiavi private o parole di recupero.
 
-## Best Practice per la Sicurezza delle Chiavi
+## Proteggere le chiavi e recuperare l’accesso
 
-La tua chiave privata (nsec) è il dato più importante della tua identità Nostr. Chiunque la possieda può pubblicare a tuo nome, cambiare il tuo profilo e accedere ai tuoi contatti. Non esiste un reset della password, nessun team di supporto da chiamare.
+Scegli una password locale robusta e univoca e configura il blocco automatico. Non condividere chiavi private o parole di recupero tramite siti, messaggi o screenshot.
 
-### Archiviazione
+La password locale sblocca le chiavi salvate in questo browser. Non può ricreare un’identità persa. Per cambiare dispositivo, usa il metodo di recupero previsto per ciascun account.
 
-- L'estensione crittografa la tua chiave privata localmente usando la tua password di crittografia. Non viene mai memorizzata in testo non crittografato.
-- Fai il backup della tua nsec in un gestore di password o scrivila su carta e conservala in un luogo sicuro.
-- Non incollare mai la tua nsec in un sito web o inviarla via DM a nessuno.
-
-### Password di Crittografia
-
-- Scegli una password forte e unica durante la configurazione dell'estensione.
-- L'estensione si blocca dopo un periodo di inattività. Avrai bisogno di questa password per sbloccarla.
-- Se dimentichi questa password, puoi reimportare la tua nsec per reimpostarla — ma ti serve quel backup della nsec.
-
-{/* TODO: Screenshot della schermata di blocco e inserimento password */}
-
-### Dispositivi Multipli
-
-Se usi l'estensione su più browser o macchine, importa la stessa nsec su ognuno. La tua identità è legata alla tua coppia di chiavi, non a un singolo dispositivo.
+Conserva le parole in ordine e tienile segrete. Puoi anche [ripristinare l’account](/guides/import-nostr-account) con la sua chiave privata o con un backup cifrato compatibile e la relativa password. Una reimpostazione via email non sostituisce una chiave persa.
 
 <Callout type="tip">
-Considera di generare le tue chiavi con uno strumento dedicato e di importarle nell'estensione. In questo modo, il tuo backup esiste indipendentemente da qualsiasi singola estensione.
+Se usi un percorso di derivazione personalizzato, conservalo con i dati di recupero e verifica la chiave pubblica dopo il ripristino. Le chiavi importate separatamente e i firmatari remoti richiedono un metodo di recupero specifico.
 </Callout>
 
 ## Passare tra le Identità
@@ -84,8 +70,8 @@ Con la tua identità al sicuro, è il momento di capire come l'estensione la usa
 
 ## Anteprima e completamento
 
-Se esiste già una frase di recupero principale, **Crea nuovo** apre **Nuovo sotto-account**. Riutilizza quella frase con un altro percorso di derivazione; non genera una seconda frase. Puoi cambiare il nome. Le chiavi pubbliche npub e hex appaiono sotto le etichette, nel colore di accento e abbreviate al centro. Le icone copiano il valore completo. **Avanzate** è sotto le chiavi e apre il percorso; mantieni quello proposto salvo esigenze specifiche.
+Se esiste già una frase di recupero principale, **Crea un altro account** apre **Nuovo sotto-account**. Riutilizza quella frase con un altro percorso di derivazione; non genera una seconda frase. Puoi cambiare il nome. Le chiavi pubbliche npub e hex appaiono sotto le etichette, nel colore di accento e abbreviate al centro. Le icone copiano il valore completo. **Percorso personalizzato** è sotto le chiavi e apre il percorso; mantieni quello proposto salvo esigenze specifiche.
 
 I suggerimenti mostrano nomi e piccole foto di profili pubblici verificati, quando disponibili. Usano una cache condivisa di 30 minuti con massimo 500 profili; i dati mancanti vengono cercati su purplepag.es. La directory riceve la chiave pubblica dell’autore; le immagini provengono dal loro host. Senza profilo compare la chiave abbreviata. Il caricamento non blocca selezione o **Salta per ora**.
 
-La schermata finale dispone riepilogo e **Inizia** in basso. Mostra nome e chiave pubblica copiabile; solo i sotto-account derivati citano la frase principale. I nuovi account possono usare regole globali o copiare eccezioni per sito di un altro account. I permessi di autenticazione restano separati.
+La conferma si chiude automaticamente. Controlla la chiave pubblica nel tuo account. Solo i sottoaccount derivati condividono la frase principale. Un nuovo account può usare regole globali o copiare le eccezioni per sito da un altro account. Le autorizzazioni di autenticazione restano separate.

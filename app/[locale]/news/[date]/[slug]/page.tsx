@@ -1,12 +1,13 @@
+import { ArticleHeading } from '@/components/layout/ArticleHeading';
 import { newsPath } from '@/lib/news-path.mjs';
-import { withMetadataPolicy } from '@/lib/metadata-policy';
+import { articleTitle, withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import Image from 'next/image';
+import { StoryCover } from '@/components/news/StoryCover';
 import { getTranslations } from 'next-intl/server';
 import { getNewsPost, getNewsTranslationPaths, getRelatedNews, getAllNews, getAllNewsTags } from '@/lib/news';
 import { formatDate } from '@/lib/blog';
-import { generateBlogAlternates, getFullUrl } from '@/lib/metadata';
+import { generateBlogAlternates, getFullUrl, ogLocaleMap } from '@/lib/metadata';
 import { type Locale, locales } from '@/i18n/config';
 import {
   JsonLd,
@@ -20,16 +21,6 @@ import { ScrollReveal, Section, LinkButton } from '@/components/ui';
 import { ArrowLeftIcon, ExternalLinkIcon } from '@/components/icons';
 import { NewsletterSection } from '@/components/layout/NewsletterSection';
 
-// Locale to OpenGraph locale format mapping
-const ogLocaleMap: Record<Locale, string> = {
-  en: 'en_US',
-  es: 'es_ES',
-  pt: 'pt_BR',
-  ru: 'ru_RU',
-  it: 'it_IT',
-  fr: 'fr_FR',
-  de: 'de_DE',
-};
 
 type Props = {
   params: Promise<{ locale: string; date: string; slug: string }>;
@@ -53,7 +44,8 @@ async function pageMetadata({ params }: Props): Promise<Metadata> {
 
   if (!post?.published || newsPath(post) !== `/news/${date}/${slug}`) notFound();
 
-  const title = post.seoTitle || post.title;
+  const t = await getTranslations('news');
+  const title = articleTitle(post.seoTitle || post.title, t('meta.section'), t('title'));
   const description = post.seoDescription || post.excerpt;
 
   return {
@@ -110,7 +102,7 @@ export default async function NewsPostPage({ params }: Props) {
   });
 
   const crumbsLd = breadcrumbJsonLd([
-    { name: 'Home', url: getFullUrl('/', locale as Locale) },
+    { name: (await getTranslations('blog'))('home'), url: getFullUrl('/', locale as Locale) },
     { name: t('title'), url: getFullUrl('/news', locale as Locale) },
     { name: post.title, url },
   ]);
@@ -125,96 +117,43 @@ export default async function NewsPostPage({ params }: Props) {
       <JsonLd data={graphs} />
       <main className="py-4 mb-14">
         <article>
-          {/* Hero */}
-          <header className="relative pt-24 pb-16">
-            <div className="max-w-4xl mx-auto px-6">
-              <ScrollReveal animation="fade-up" immediate>
-                <LinkButton
-                  href="/news"
-                  variant="secondary"
-                  className="mb-8 inline-flex items-center gap-2 !px-4 !py-2 text-sm"
-                >
-                  <ArrowLeftIcon className="w-4 h-4" />
-                  {t('backToNews')}
-                </LinkButton>
-              </ScrollReveal>
-
-              {post.tags.length > 0 && (
-                <ScrollReveal animation="fade-up" delay={100} immediate>
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    {post.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="px-3 py-1 text-sm font-medium bg-primary/10 text-primary rounded-full"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </ScrollReveal>
-              )}
-
-              <ScrollReveal animation="fade-up" delay={150} immediate>
-                <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-6 leading-tight">
-                  {post.title}
-                </h1>
-              </ScrollReveal>
-
-              <ScrollReveal animation="fade-up" delay={200} immediate>
-                <p className="text-xl text-gray-600 dark:text-gray-400 mb-8">{post.excerpt}</p>
-              </ScrollReveal>
-
-              <ScrollReveal animation="fade-up" delay={250} immediate>
-                <div className="pb-8 border-b border-gray-200 dark:border-gray-700">
-                  <p className="font-medium text-gray-900 dark:text-white mb-3">
-                    {post.author.name}
-                  </p>
-                  <NewsMeta
-                    post={post}
-                    typeLabel={t(`types.${post.type}`)}
-                    formattedDate={formatDate(post.date, locale)}
-                    disclosure={t('disclosure')}
-                  />
-                  <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
-                    <time dateTime={post.publishedAt}>
-                      {t('publishedOn', { date: formatDate(post.publishedAt, locale) })}
+          <header className="mx-auto max-w-6xl px-6 pt-3 pb-10 md:pt-6">
+            <LinkButton href="/news" variant="secondary" className="mb-6 inline-flex items-center gap-2 !px-4 !py-2 text-sm">
+              <ArrowLeftIcon className="size-4" />
+              {t('backToNews')}
+            </LinkButton>
+            <ArticleHeading post={post} artwork={<StoryCover slug={post.slug} src={post.featuredImage} variant="article" />}>
+              <p className="font-medium text-gray-900 dark:text-white mb-3">
+                {post.author.name}
+              </p>
+              <NewsMeta
+                post={post}
+                typeLabel={t(`types.${post.type}`)}
+                formattedDate={formatDate(post.date, locale)}
+                disclosure={t('disclosure')}
+              />
+              <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
+                <time dateTime={post.publishedAt}>
+                  {t('publishedOn', { date: formatDate(post.publishedAt, locale) })}
+                </time>
+                {post.updated && (
+                  <>
+                    <span className="mx-2" aria-hidden="true">
+                      ·
+                    </span>
+                    <time dateTime={post.updated}>
+                      {t('updatedOn', { date: formatDate(post.updated, locale) })}
                     </time>
-                    {post.updated && (
-                      <>
-                        <span className="mx-2" aria-hidden="true">
-                          ·
-                        </span>
-                        <time dateTime={post.updated}>
-                          {t('updatedOn', { date: formatDate(post.updated, locale) })}
-                        </time>
-                      </>
-                    )}
-                  </p>
-                </div>
-              </ScrollReveal>
-            </div>
+                  </>
+                )}
+              </p>
+            </ArticleHeading>
           </header>
-
-          {/* Featured Image */}
-          <ScrollReveal animation="fade-up" delay={300} immediate>
-            <div className="max-w-5xl mx-auto px-6 mb-12">
-              <div className="relative aspect-[2/1] rounded-2xl overflow-hidden">
-                <Image
-                  src={post.featuredImage}
-                  alt={post.title}
-                  fill
-                  className="object-cover"
-                  priority
-                  sizes="(max-width: 1200px) 100vw, 1200px"
-                />
-              </div>
-            </div>
-          </ScrollReveal>
 
           {/* Content + Sidebar */}
           <div className="flex justify-center max-w-7xl mx-auto px-6 pb-16">
             <div className="min-w-0 lg:flex lg:gap-12">
-              <article className="flex-1 min-w-0 max-w-prose">
+              <div className="flex-1 min-w-0 max-w-prose">
                 <BlogContent content={post.content} />
 
               {/* Digest items */}
@@ -274,7 +213,7 @@ export default async function NewsPostPage({ params }: Props) {
                           </a>
                           {(source.publisher || source.date) && (
                             <span className="text-gray-500 dark:text-gray-400">
-                              {source.publisher ? ` — ${source.publisher}` : ''}
+                              {source.publisher ? ` · ${source.publisher}` : ''}
                               {source.date ? ` (${formatDate(source.date, locale)})` : ''}
                             </span>
                           )}
@@ -284,18 +223,17 @@ export default async function NewsPostPage({ params }: Props) {
                   </section>
                 </ScrollReveal>
               )}
-              </article>
+              </div>
 
               {/* Sidebar */}
-              <aside className="hidden lg:block w-80 flex-shrink-0">
-                <div className="sticky top-24">
+              <aside className="mt-8 w-full max-w-prose shrink-0 lg:mt-0 lg:w-80">
+                <div className="lg:sticky lg:top-24">
                   <NewsSidebar
                     tags={allTags}
                     relatedPosts={relatedNews.map((p) => ({
                       slug: p.slug,
                       publishedAt: p.publishedAt,
                       title: p.title,
-                      date: p.date,
                     }))}
                     allPosts={allPosts.map((p) => ({
                       slug: p.slug,

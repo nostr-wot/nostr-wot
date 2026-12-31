@@ -1,11 +1,11 @@
 {
   "meta": {
-    "title": "Politique de confidentialité",
-    "description": "Comment Nostr WoT traite vos données sur le site web, dans l'extension de navigateur, dans l'application iOS / Android Nostr WoT et son portefeuille Lightning hébergé, ainsi que dans l'API Oracle."
+    "title": "Comment Nostr WoT traite vos données et protège vos clés",
+    "description": "Consultez la politique de confidentialité du site Nostr WoT, de l’extension, des applications mobiles, du portefeuille Lightning hébergé et de l’Oracle."
   },
   "hero": {
     "title": "Politique de confidentialité",
-    "lastUpdated": "Dernière mise à jour : novembre 2026"
+    "lastUpdated": "Dernière mise à jour en décembre 2026"
   },
   "intro": {
     "description": "Cette politique de confidentialité décrit comment Nostr Web of Trust (« nous », « notre ») collecte, utilise et protège vos informations lorsque vous utilisez notre site web (nostrwot.com), notre extension de navigateur (extension WoT) et l'application Nostr WoT pour iOS / Android.",
@@ -30,12 +30,14 @@
       "description": "Lorsque vous visitez notre site web, nous pouvons collecter :",
       "analytics": {
         "title": "Données analytiques :",
-        "description": "Nous utilisons Google Analytics pour comprendre comment les visiteurs utilisent notre site. Cela inclut des informations anonymisées telles que les pages visitées, le temps passé sur le site, le type de navigateur, le type d'appareil et la localisation géographique approximative (au niveau du pays)."
+        "description": "Nous utilisons Ahrefs Web Analytics et, lorsqu’il est activé, Google Analytics pour comprendre quelles pages sont consultées et comment le site est utilisé."
       },
       "contactForm": {
         "title": "Données du formulaire de contact :",
         "description": "Si vous soumettez notre formulaire de contact, nous collectons votre nom, adresse e-mail, organisation (si fournie) et le contenu du message."
-      }
+      },
+      "newsletter": "Si vous vous abonnez, nous conservons votre adresse e-mail et votre langue préférée pour vous envoyer la newsletter.",
+      "forms": "Les demandes TestFlight incluent votre adresse e-mail. Si vous envoyez un avis après la désinstallation, nous recevons vos réponses et votre adresse e-mail si vous la précisez."
     },
     "howWeUse": {
       "title": "Comment nous utilisons les données du site web",
@@ -53,12 +55,12 @@
   },
   "extension": {
     "title": "Confidentialité de l'extension de navigateur",
-    "intro": "L'extension WoT est conçue avec la confidentialité comme principe fondamental. Voici ce que vous devez savoir :",
+    "intro": "L’extension conserve les clés de signature locales dans un coffre chiffré du navigateur. Si vous utilisez un signataire distant, la clé reste chez lui. Selon vos choix de récupération, une copie chiffrée peut aussi être conservée chez votre fournisseur de clés d’accès, dans un fichier ou sur des relais.",
     "dataStorage": {
       "title": "Stockage des données",
       "pubkey": {
         "title": "Votre pubkey :",
-        "description": "Stockée localement dans votre navigateur pour identifier votre position dans le graphe social. Jamais envoyée à nos serveurs."
+        "description": "Votre clé publique identifie votre compte. Les sites connectés peuvent la demander et l’Oracle choisi la reçoit lors des requêtes distantes."
       },
       "configuration": {
         "title": "Configuration :",
@@ -66,26 +68,26 @@
       },
       "localGraph": {
         "title": "Index du graphe local :",
-        "description": "En mode local ou hybride, les relations d'abonnement sont stockées dans l'IndexedDB de votre navigateur. Ces données ne quittent jamais votre appareil."
+        "description": "Les modes local et hybride enregistrent les liens d’abonnement dans le navigateur. Les sites autorisés peuvent interroger ce graphe."
       }
     },
     "operatingModes": {
       "title": "Modes de fonctionnement",
-      "description": "L'extension propose trois modes de fonctionnement avec des implications différentes en matière de confidentialité :",
+      "description": "Web of Trust est facultatif. Lorsque vous l’activez, vous pouvez choisir comment l’extension répond aux requêtes sur le graphe.",
       "local": {
         "title": "Mode local (le plus privé)",
         "items": {
           "processedLocally": "Toutes les requêtes sont traitées localement dans votre navigateur",
           "fetchedDirectly": "Les données d'abonnement sont récupérées directement depuis les relais Nostr",
-          "noDataSent": "Aucune donnée n'est envoyée au WoT Oracle ou à nos serveurs",
-          "completelyPrivate": "Vos requêtes restent entièrement privées"
+          "noDataSent": "Les recherches sur le graphe local ne contactent aucun Oracle.",
+          "completelyPrivate": "Les relais peuvent voir les listes d’abonnements demandées pendant la synchronisation."
         }
       },
       "remote": {
         "title": "Mode distant",
         "items": {
           "sentToOracle": "Les requêtes sont envoyées à l'API WoT Oracle pour calculer la distance sociale",
-          "oracleSees": "L'Oracle voit quelles pubkeys vous interrogez (mais pas votre identité sauf si vous la révélez)",
+          "oracleSees": "L’Oracle reçoit votre clé publique active et les clés publiques recherchées.",
           "fasterResults": "Fournit des résultats plus rapides avec moins de stockage local",
           "selfHost": "Envisagez d'utiliser un Oracle auto-hébergé pour une confidentialité renforcée"
         }
@@ -104,8 +106,8 @@
       "items": {
         "browsingHistory": "Nous ne collectons ni ne transmettons votre historique de navigation",
         "ads": "Nous n'injectons pas de publicités ni de scripts de suivi",
-        "sellData": "Nous ne vendons ni ne partageons vos données avec des tiers",
-        "privateKeys": "Nous ne stockons pas vos clés privées (nous n'y avons jamais accès)",
+        "sellData": "Nous ne vendons pas vos données.",
+        "privateKeys": "La signature d’une demande ne transmet pas votre clé privée au site demandeur.",
         "telemetry": "Nous n'exécutons pas d'analyses ni de télémétrie dans l'extension"
       }
     },
@@ -213,20 +215,21 @@
     },
     "recaptcha": {
       "title": "Google reCAPTCHA",
-      "description": "Notre formulaire de contact utilise Google reCAPTCHA v3 pour prévenir le spam. Ce service peut collecter des informations sur le matériel et les logiciels. Consultez la",
+      "description": "Lorsqu’il est activé, Google reCAPTCHA v3 détecte les envois indésirables dans les formulaires de contact et de TestFlight. Il peut recueillir des informations sur votre appareil et vos logiciels. Consultez la",
       "privacyPolicy": "Politique de confidentialité",
       "and": "et les",
       "termsOfService": "Conditions d'utilisation"
     },
     "resend": {
       "title": "Resend",
-      "description": "Nous utilisons Resend pour traiter les soumissions du formulaire de contact. Vos coordonnées sont transmises à Resend pour l'envoi des e-mails. Consultez la",
+      "description": "Resend transmet les newsletters, les messages de contact, les demandes TestFlight et les avis de désinstallation. Le service traite les adresses et le contenu nécessaires à l’envoi. Consultez la",
       "privacyPolicy": "Politique de confidentialité"
     },
     "nostrRelays": {
       "title": "Relais Nostr",
-      "description": "En mode local, l'extension se connecte directement aux relais Nostr pour récupérer les listes d'abonnements. Ce sont des relais Nostr publics ; leurs pratiques de traitement des données varient. L'extension ne récupère que les événements publics Kind 3 (listes d'abonnements)."
-    }
+      "description": "L’extension contacte les relais pour les listes d’abonnements, les profils et les archives d’événements. Leurs opérateurs peuvent voir les requêtes et appliquent leurs propres règles de traitement des données."
+    },
+    "ahrefs": "Ahrefs Web Analytics mesure les visites sans cookies d’analyse."
   },
   "dataRetention": {
     "title": "Conservation des données",

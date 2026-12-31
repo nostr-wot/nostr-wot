@@ -1,36 +1,11 @@
+import { sectionMetadata } from "@/components/docs/metadata";
+import { Endpoint } from "@/components/docs/ApiReference";
 import { OracleHosting } from "@/components/docs/OracleHosting";
-import { withMetadataPolicy } from '@/lib/metadata-policy';
-import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { CodeBlock, InlineCode, TerminalBlock, ScrollReveal } from "@/components/ui";
-import { generateAlternates, generateOpenGraph, generateTwitter } from "@/lib/metadata";
-import { type Locale } from "@/i18n/config";
 
-type Props = {
-  params: Promise<{ locale: string }>;
-};
-
-async function pageMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations("docs");
-  const title = `${t("sidebar.oracleApi")} | ${t("meta.title")}`;
-  const description = t("labels.oracleDescription");
-
-  return {
-    title,
-    description,
-    keywords: ["nostr wot oracle", "nostr trust api"],
-    alternates: generateAlternates("/docs/oracle", locale as Locale),
-    openGraph: generateOpenGraph({
-      title,
-      description,
-      path: "/docs/oracle",
-      locale: locale as Locale,
-    }),
-    twitter: generateTwitter({ title, description }),
-  };
-}
+export const generateMetadata = sectionMetadata("oracle", ["nostr wot oracle", "nostr trust api"]);
 
 const source = "a".repeat(64);
 const target = "b".repeat(64);
@@ -45,29 +20,6 @@ const syncExample = {
   persisted_events: 0, lagged_notifications: 0, persistence_errors: 0,
   coverage: "configured_relays_only",
 };
-
-function Endpoint({ id, method, path, description, children }: {
-  id: string;
-  method: "GET" | "POST";
-  path: string;
-  description: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section id={id} className="mb-12 scroll-mt-24 pb-8 border-b border-gray-200 dark:border-gray-800">
-      <h3 className="flex items-center gap-3 mb-3">
-        <span className={`px-2 py-1 text-xs font-bold rounded ${method === "GET"
-          ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300"
-          : "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300"}`}>
-          {method}
-        </span>
-        <code className="text-lg font-semibold">{path}</code>
-      </h3>
-      <p className="text-gray-600 dark:text-gray-400 mb-4">{description}</p>
-      {children}
-    </section>
-  );
-}
 
 async function DistanceParameters() {
   const t = await getTranslations("docs");
@@ -107,7 +59,7 @@ export default async function OracleDocsPage() {
 
       <h2>{t("oracleApi.endpoints")}</h2>
       <Endpoint id="health" method="GET" path="/health" description={t("oracleApi.healthDescription")}>
-        <CodeBlock language="json" code={json({ status: "healthy", version: "0.3.0" })} />
+        <CodeBlock language="json" code={json({ status: "healthy", version: "0.3.1" })} />
         <TerminalBlock commands={[`curl "${baseUrl}/health"`]} />
         <p>{t.rich("oracleApi.healthReadiness", { code: chunks => <InlineCode>{chunks}</InlineCode> })}</p>
       </Endpoint>
@@ -209,11 +161,9 @@ export default async function OracleDocsPage() {
 
       <div className="not-prose mt-12 flex justify-between items-center pt-8 border-t border-gray-200 dark:border-gray-800">
         <Link href="/docs/sdk" className="text-gray-600 dark:text-gray-400 hover:text-primary">{t("oracleApi.sdkReference")}</Link>
-        <a href="https://github.com/nostr-wot/nostr-wot-oracle/blob/v0.3.0/docs/API.md" className="text-gray-600 dark:text-gray-400 hover:text-primary">{t("oracleApi.source")}</a>
+        <a href="https://github.com/nostr-wot/nostr-wot-oracle/blob/v0.3.1/docs/API.md" className="text-gray-600 dark:text-gray-400 hover:text-primary">{t("oracleApi.source")}</a>
         <Link href="#self-hosting" className="text-gray-600 dark:text-gray-400 hover:text-primary">{t("oracleApi.selfHost")}</Link>
       </div>
     </article>
   );
 }
-
-export const generateMetadata = withMetadataPolicy(pageMetadata);

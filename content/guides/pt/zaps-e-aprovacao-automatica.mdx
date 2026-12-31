@@ -1,7 +1,7 @@
 ---
-title: "Zaps e Aprovacao Automatica"
-description: "Aprenda a enviar zaps pelo navegador com a extensao Nostr WoT. Configure limites de aprovacao automatica e use WebLN para pagamentos rapidos em sats."
-excerpt: "Envie sats para quem voce confia com um clique. Configure aprovacao automatica e use WebLN para zaps relampago."
+title: "Enviar zaps e limitar pagamentos automáticos"
+description: "Confira como revisar um zap, conectar sua carteira Lightning e definir o limite de pagamentos automáticos compartilhado por todos os sites durante 24 horas."
+excerpt: "Confira como revisar um zap, conectar sua carteira Lightning e definir o limite de pagamentos automáticos compartilhado por todos os sites durante 24 horas."
 date: "2026-03-11"
 author:
   name: "Leon Acosta"
@@ -14,87 +14,30 @@ tags:
   - "Lightning"
   - "WebLN"
 published: true
-seoTitle: "Zaps e Aprovacao Automatica na Extensao Nostr WoT"
-seoDescription: "Aprenda a enviar zaps pelo navegador com a extensao Nostr WoT. Configure limites de aprovacao automatica e use WebLN para pagamentos rapidos em sats."
+seoTitle: "Como enviar zaps e limitar pagamentos no Nostr WoT"
+seoDescription: "Confira como revisar um zap, conectar sua carteira Lightning e definir o limite de pagamentos automáticos compartilhado por todos os sites durante 24 horas."
 ogImage: "/images/illustrations/zapping-auto-approve.webp"
 translationKey: "zapping-auto-approve"
 difficulty: "beginner"
 order: 6
 ---
 
-Zaps sao pagamentos Lightning dentro do ecossistema Nostr. Com a extensao Nostr WoT, voce envia zaps diretamente pelo navegador. Este guia explica como funcionam, como usar WebLN e como configurar aprovacao automatica.
+Um zap é um pagamento pela rede Lightning a um usuário do Nostr. Um aplicativo compatível com WebLN pode pedir à extensão Nostr WoT que pague uma fatura com sua carteira conectada.
 
-## O Que Sao Zaps?
+## Enviar um zap
 
-Zaps sao micropagamentos em Bitcoin via Lightning Network vinculados a eventos Nostr. Quando voce faz um zap em uma nota, voce esta enviando sats diretamente para o autor daquela publicacao. O pagamento e registrado no Nostr como um evento, ficando visivel para outros usuarios.
+1. Desbloqueie a extensão e [conecte uma carteira Lightning](/guides/setting-up-wallet). Confira a conta e a carteira ativas.
+2. Abra uma nota em um aplicativo compatível, selecione o raio e escolha o valor em sats.
+3. Se a extensão pedir confirmação, confira o site, o valor e o destino antes de aprovar. Se o WebLN estiver indisponível, verifique as [permissões do site](/guides/site-permissions) e recarregue a página.
 
-Na pratica:
+## Definir o limite de pagamentos automáticos
 
-1. Voce ve uma nota que gosta em um cliente Nostr.
-2. Clica no botao de zap.
-3. O cliente solicita o pagamento via a extensao.
-4. A extensao usa sua carteira conectada para completar o pagamento.
+Abra **Carteira → Configurações → Aprovação automática**, digite o máximo em sats e salve. Use **0** para confirmar cada pagamento via WebLN.
 
-{/* TODO: Captura de tela do popup de zap em um cliente Nostr */}
-
-## WebLN: Pagamentos pelo Navegador
-
-WebLN e um padrao que permite que sites solicitem pagamentos Lightning diretamente do navegador. A extensao Nostr WoT funciona como um provedor WebLN, o que significa que qualquer site compativel pode solicitar pagamentos sem que voce precise copiar e colar invoices.
-
-Quando um site faz uma solicitacao WebLN:
-
-1. A extensao intercepta a solicitacao.
-2. Voce ve um popup com os detalhes do pagamento -- valor, descricao e destino.
-3. Voce aprova ou rejeita o pagamento.
-
-{/* TODO: Captura de tela do popup WebLN de aprovacao de pagamento */}
+Um limite positivo vale tanto para cada pagamento automático quanto para o total de todos os sites nas últimas 24 horas. Tentativas que falharam ou tiveram resultado incerto também entram na soma.
 
 <Callout type="tip">
-WebLN funciona alem do Nostr. Qualquer site que suporte WebLN -- como lojas, servicos de streaming ou plataformas de conteudo -- pode solicitar pagamentos pela extensao.
+Se o limite for de 100 sats e 80 já tiverem sido contabilizados, uma solicitação de 30 sats exigirá confirmação mesmo em outro site. Outras verificações também podem exigir aprovação.
 </Callout>
 
-## Configurando Aprovacao Automatica
-
-Aprovar cada pagamento manualmente pode ser cansativo, especialmente se voce faz zaps frequentes. A aprovacao automatica resolve isso definindo limites abaixo dos quais os pagamentos sao aprovados sem intervencao.
-
-### Como Configurar
-
-1. Abra a extensao e va para a aba **Carteira**.
-2. Procure a secao **Aprovacao Automatica** ou **Auto-approve**.
-3. Defina o valor maximo por transacao (ex: 100 sats).
-4. Opcionalmente, defina um limite diario total (ex: 1.000 sats por dia).
-5. Salve as configuracoes.
-
-### Como Funciona
-
-- Se um pagamento esta abaixo do limite por transacao e o total diario nao foi atingido, a extensao aprova automaticamente.
-- Se o pagamento excede qualquer limite, voce ve o popup de confirmacao normalmente.
-- Voce pode desativar a aprovacao automatica a qualquer momento.
-
-{/* TODO: Captura de tela da configuracao de limites de aprovacao automatica */}
-
-## Aprovacao Automatica e Web of Trust
-
-A extensao pode combinar aprovacao automatica com sua Web of Trust. Voce pode configurar para que pagamentos sejam aprovados automaticamente apenas quando o destino e uma pessoa dentro da sua rede de confianca.
-
-Por exemplo:
-
-- Pagamentos para pessoas no salto 1 -- aprovacao automatica ate 500 sats.
-- Pagamentos para pessoas no salto 2 -- aprovacao automatica ate 100 sats.
-- Pagamentos para pessoas fora da sua WoT -- sempre exigem confirmacao manual.
-
-Isso combina conveniencia com seguranca, garantindo que seus sats vao apenas para pessoas que voce confia.
-
-<Callout type="tip">
-Comece com limites baixos e aumente conforme voce se sentir confortavel. E mais facil aumentar limites do que recuperar sats enviados por engano.
-</Callout>
-
-## Historico de Zaps
-
-Todos os zaps enviados ficam registrados na aba Carteira com data, valor, destino e status.
-
-{/* TODO: Video demonstrando o envio de um zap com aprovacao automatica */}
-
-## O Que Vem a Seguir?
-
-Agora que voce sabe como enviar zaps, [reivindique seu Endereco Lightning](/guides/endereco-lightning) para receber pagamentos de forma simples. Tambem vale conferir como configurar [Permissoes por Site](/guides/permissoes-por-site) para controlar quais sites podem solicitar pagamentos.
+Em caso de dúvida sobre o resultado, confira o histórico antes de repetir o pagamento. Para receber zaps, veja [como configurar um endereço Lightning](/guides/lightning-address).

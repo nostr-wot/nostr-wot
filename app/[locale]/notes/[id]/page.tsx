@@ -3,7 +3,7 @@ import { withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { generateAlternates } from "@/lib/metadata";
+import { generateAlternates, getFullUrl } from "@/lib/metadata";
 import { type Locale } from "@/i18n/config";
 import {
   decodeNoteId,
@@ -34,13 +34,15 @@ function buildArticleJsonLd(
   author: AuthorMeta,
   canonicalUrl: string,
   reactionCount: number,
+  locale: Locale,
+  fallbackTitle: string,
 ): Record<string, unknown> {
   const authorNpub = hexToNpub(event.pubkey);
   const authorName =
     author?.displayName?.trim() ||
     author?.name?.trim() ||
     `${authorNpub.slice(0, 12)}…`;
-  const authorUrl = `https://nostrwot.com/profile/${authorNpub}`;
+  const authorUrl = getFullUrl(`/profile/${authorNpub}`, locale);
   const personSchema: Record<string, unknown> = {
     "@type": "Person",
     name: authorName,
@@ -50,7 +52,7 @@ function buildArticleJsonLd(
   if (author?.picture) personSchema.image = author.picture;
   if (author?.nip05) personSchema.alternateName = author.nip05;
 
-  const headline = preview(event.content, 110) || "Note on Nostr";
+  const headline = preview(event.content, 110) || fallbackTitle;
   return {
     "@context": "https://schema.org",
     "@type": "SocialMediaPosting",
@@ -59,7 +61,6 @@ function buildArticleJsonLd(
     headline,
     articleBody: event.content,
     datePublished: new Date(event.createdAt * 1000).toISOString(),
-    inLanguage: "en",
     author: personSchema,
     creator: personSchema,
     publisher: {
@@ -96,8 +97,8 @@ async function pageMetadata({
   const author = await fetchNoteAuthorMetadata(event.pubkey).catch(() => null);
   const authorName =
     author?.displayName || author?.name || event.pubkey.slice(0, 12);
-  const title = `${authorName} on Nostr`;
-  const description = preview(event.content);
+  const title = t("byAuthor", { name: authorName });
+  const description = event.content.trim() || t("description");
   const datePublished = new Date(event.createdAt * 1000).toISOString();
 
   return {
@@ -151,17 +152,19 @@ export default async function NotePage({ params }: NotePageProps) {
       ? await fetchNoteAuthorMetadata(parentEvent.pubkey).catch(() => null)
       : parentAuthor;
 
-  const canonical = `https://nostrwot.com${locale === "en" ? "" : `/${locale}`}/notes/${event.nevent}`;
+  const canonical = getFullUrl(`/notes/${event.nevent}`, locale as Locale);
   const reactionCount = reactionCounts[event.id] ?? 0;
-  const jsonLd = buildArticleJsonLd(event, author, canonical, reactionCount);
+  const t = await getTranslations("notes");
+  const heading = t("byAuthor", { name: author?.displayName || author?.name || event.pubkey.slice(0, 12) });
+  const jsonLd = buildArticleJsonLd(event, author, canonical, reactionCount, locale as Locale, heading);
 
   return (
-    <>
+    <main>
       <script
         type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
+      <h1 className="sr-only">{heading}</h1>
       <NoteThreadContent
         event={event}
         author={author}
@@ -169,7 +172,7 @@ export default async function NotePage({ params }: NotePageProps) {
         parentAuthor={resolvedParentAuthor}
         reactionCount={reactionCount}
       />
-    </>
+    </main>
   );
 }
 

@@ -1,65 +1,14 @@
-import { withMetadataPolicy } from '@/lib/metadata-policy';
-import type { Metadata } from "next";
+import { sectionMetadata } from "@/components/docs/metadata";
+import { Endpoint, ConfigurationTable } from "@/components/docs/ApiReference";
 import { getTranslations } from "next-intl/server";
 import { CodeBlock, InlineCode, TerminalBlock, ScrollReveal } from "@/components/ui";
-import { generateAlternates, generateOpenGraph, generateTwitter } from "@/lib/metadata";
-import { type Locale } from "@/i18n/config";
 
-type Props = {
-  params: Promise<{ locale: string }>;
-};
-
-async function pageMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations("docs");
-  const title = `${t("sidebar.lnbitsProxy")} | ${t("meta.title")}`;
-  const description = t("labels.lnbitsProxyDescription");
-
-  return {
-    title,
-    description,
-    keywords: ["lnbits proxy", "lightning address self hosting", "nostr wallet connect", "nip-98"],
-    alternates: generateAlternates("/docs/lnbits-proxy", locale as Locale),
-    openGraph: generateOpenGraph({
-      title,
-      description,
-      path: "/docs/lnbits-proxy",
-      locale: locale as Locale,
-    }),
-    twitter: generateTwitter({ title, description }),
-  };
-}
+export const generateMetadata = sectionMetadata("lnbits-proxy", ["lnbits proxy", "lightning address self hosting", "nostr wallet connect", "nip-98"]);
 
 const repoUrl = "https://github.com/nostr-wot/LNbits-proxy";
 const exampleDomain = "zaps.example.com";
 const clientPubkey = "a".repeat(64);
 const json = (value: unknown) => JSON.stringify(value, null, 2);
-
-function Endpoint({ id, method, path, description, children }: {
-  id: string;
-  method: "GET" | "POST" | "PUT" | "DELETE";
-  path: string;
-  description: string;
-  children?: React.ReactNode;
-}) {
-  const tone = {
-    GET: "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
-    POST: "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300",
-    PUT: "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300",
-    DELETE: "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300",
-  }[method];
-
-  return (
-    <section id={id} className="mb-10 scroll-mt-24 pb-6 border-b border-gray-200 dark:border-gray-800">
-      <h3 className="flex flex-wrap items-center gap-3 mb-3">
-        <span className={`px-2 py-1 text-xs font-bold rounded ${tone}`}>{method}</span>
-        <code className="text-lg font-semibold">{path}</code>
-      </h3>
-      <p className="text-gray-600 dark:text-gray-400 mb-4">{description}</p>
-      {children}
-    </section>
-  );
-}
 
 function Callout({ tone, title, children }: {
   tone: "warning" | "info";
@@ -141,53 +90,21 @@ Lightning backend (phoenixd, LND, ...)`}
 
         <h3>{t("lnbitsProxy.envTitle")}</h3>
         <p>{t("lnbitsProxy.envDescription")}</p>
-        <div className="not-prose overflow-x-auto my-6">
-          <table className="w-full text-sm border-collapse">
-            <thead>
-              <tr className="border-b border-gray-300 dark:border-gray-700">
-                <th className="text-left py-2 pr-4 font-semibold">Variable</th>
-                <th className="text-left py-2 pr-4 font-semibold">Default</th>
-                <th className="text-left py-2 font-semibold">Description</th>
-              </tr>
-            </thead>
-            <tbody className="align-top">
-              <tr className="border-b border-gray-200 dark:border-gray-800">
-                <td className="py-2 pr-4"><InlineCode>LNBITS_URL</InlineCode></td>
-                <td className="py-2 pr-4"><InlineCode>http://127.0.0.1:5000</InlineCode></td>
-                <td className="py-2 text-gray-600 dark:text-gray-400">{t("lnbitsProxy.envLnbitsUrl")}</td>
-              </tr>
-              <tr className="border-b border-gray-200 dark:border-gray-800">
-                <td className="py-2 pr-4"><InlineCode>LNBITS_ADMIN_KEY</InlineCode></td>
-                <td className="py-2 pr-4 italic text-gray-500">{t("lnbitsProxy.envRequired")}</td>
-                <td className="py-2 text-gray-600 dark:text-gray-400">{t("lnbitsProxy.envAdminKey")}</td>
-              </tr>
-              <tr className="border-b border-gray-200 dark:border-gray-800">
-                <td className="py-2 pr-4"><InlineCode>LNBITS_DB_PATH</InlineCode></td>
-                <td className="py-2 pr-4"><InlineCode>.../data/database.sqlite3</InlineCode></td>
-                <td className="py-2 text-gray-600 dark:text-gray-400">{t("lnbitsProxy.envDbPath")}</td>
-              </tr>
-              <tr className="border-b border-gray-200 dark:border-gray-800">
-                <td className="py-2 pr-4"><InlineCode>LNURLP_DB_PATH</InlineCode></td>
-                <td className="py-2 pr-4"><InlineCode>.../data/ext_lnurlp.sqlite3</InlineCode></td>
-                <td className="py-2 text-gray-600 dark:text-gray-400">{t("lnbitsProxy.envLnurlpPath")}</td>
-              </tr>
-              <tr className="border-b border-gray-200 dark:border-gray-800">
-                <td className="py-2 pr-4"><InlineCode>PROVISION_DB_PATH</InlineCode></td>
-                <td className="py-2 pr-4"><InlineCode>.../provisioning.sqlite3</InlineCode></td>
-                <td className="py-2 text-gray-600 dark:text-gray-400">{t("lnbitsProxy.envProvisionDb")}</td>
-              </tr>
-              <tr>
-                <td className="py-2 pr-4"><InlineCode>PORT</InlineCode></td>
-                <td className="py-2 pr-4"><InlineCode>3003</InlineCode></td>
-                <td className="py-2 text-gray-600 dark:text-gray-400">{t("lnbitsProxy.envPort")}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <ConfigurationTable rows={[
+          { variable: "LNBITS_URL", default: "http://127.0.0.1:5000", description: t("lnbitsProxy.envLnbitsUrl") },
+          { variable: "LNBITS_PROVISION_TOKEN_FILE", default: "/etc/zaps-provision/user-create.token", description: t("lnbitsProxy.envToken") },
+          { variable: "LNBITS_DB_PATH", default: "/home/lnbits/lnbits/data/database.sqlite3", description: t("lnbitsProxy.envDbPath") },
+          { variable: "LNURLP_DB_PATH", default: "/home/lnbits/lnbits/data/ext_lnurlp.sqlite3", description: t("lnbitsProxy.envLnurlpPath") },
+          { variable: "PROVISION_DB_PATH", default: "/srv/zaps-provision/provisioning.sqlite3", description: t("lnbitsProxy.envProvisionDb") },
+          { variable: "PUBLIC_ORIGIN", default: "https://zaps.nostr-wot.com", description: t("lnbitsProxy.envOrigin") },
+          { variable: "LIGHTNING_ADDRESS_DOMAIN", default: "nostrwot.com*", description: t("lnbitsProxy.envAddress") },
+          { variable: "BROWSER_ORIGINS", default: '""', description: t("lnbitsProxy.envBrowser") },
+          { variable: "PORT", default: "3003", description: t("lnbitsProxy.envPort") },
+        ]} />
 
         <Callout tone="warning" title={t("lnbitsProxy.domainWarningTitle")}>
           <p>{t("lnbitsProxy.domainWarningBody")}</p>
-          <CodeBlock language="javascript" code={`const DOMAIN = '${exampleDomain}';`} />
+          <CodeBlock language="bash" code={`PUBLIC_ORIGIN=https://${exampleDomain}\nBROWSER_ORIGINS=https://app.example.com`} />
         </Callout>
       </section>
 
@@ -199,27 +116,28 @@ Lightning backend (phoenixd, LND, ...)`}
 
         <Endpoint
           id="challenge"
-          method="GET"
-          path="/api/provision/challenge"
+          method="POST"
+          path="/api/v2/provision/challenge"
           description={t("lnbitsProxy.challengeDescription")}
         >
-          <CodeBlock language="json" code={json({ challenge: "7f3a…" })} />
+          <CodeBlock language="json" code={json({ url: `https://${exampleDomain}/api/v2/provision`, method: "POST", payload: "…" })} />
+          <CodeBlock language="json" code={json({ version: 2, challenge: "…", transactionToken: "…", expiresAt: 1800000000 })} />
         </Endpoint>
 
         <Endpoint
           id="provision"
           method="POST"
-          path="/api/provision"
+          path="/api/v2/provision"
           description={t("lnbitsProxy.provisionDescription")}
         >
           <p>{t("lnbitsProxy.provisionBody")}</p>
           <CodeBlock
             language="json"
-            code={json({ event: { kind: 27235, "…": "signed NIP-98 event" }, name: "My Wallet" })}
+            code={json({ name: "My Wallet" })}
           />
           <CodeBlock
             language="json"
-            code={json({ walletId: "…", adminkey: "…", inkey: "…", lightningAddress: null })}
+            code={json({ id: "…", adminkey: "…", inkey: "…", user: "…", name: "My Wallet" })}
           />
         </Endpoint>
 
@@ -228,9 +146,11 @@ Lightning backend (phoenixd, LND, ...)`}
         <Endpoint
           id="claim-username"
           method="POST"
-          path="/api/claim-username"
+          path="/api/v2/claim-username"
           description={t("lnbitsProxy.claimDescription")}
-        />
+        >
+          <CodeBlock language="json" code={json({ username: "alice" })} />
+        </Endpoint>
 
         <Endpoint
           id="lightning-address-lookup"
@@ -238,15 +158,17 @@ Lightning backend (phoenixd, LND, ...)`}
           path="/api/lightning-address?pubkey={hex}"
           description={t("lnbitsProxy.lookupDescription")}
         >
-          <CodeBlock language="json" code={json({ lightningAddress: `alice@${exampleDomain}` })} />
+          <CodeBlock language="json" code={json({ address: `alice@${exampleDomain}` })} />
         </Endpoint>
 
         <Endpoint
           id="release-username"
           method="POST"
-          path="/api/release-username"
+          path="/api/v2/release-username"
           description={t("lnbitsProxy.releaseDescription")}
-        />
+        >
+          <CodeBlock language="json" code="{}" />
+        </Endpoint>
 
         <h3 id="nwc" className="scroll-mt-24">{t("lnbitsProxy.nwcTitle")}</h3>
         <p>{t("lnbitsProxy.nwcDescription")}</p>
@@ -304,7 +226,7 @@ Lightning backend (phoenixd, LND, ...)`}
         >
           <CodeBlock
             language="json"
-            code={json({ ok: true, checks: { lnbitsDb: "ok", lnurlpDb: "ok", adminKey: "set", lnbits: "ok" } })}
+            code={json({ ok: true, checks: { lnbitsDb: "ok", lnurlpDb: "ok", provisionToken: "set", lnbits: "ok" } })}
           />
         </Endpoint>
 
@@ -319,8 +241,9 @@ GET  /lnurlp/api/v1/lnurl/cb/{id}`}
         <p>{t("lnbitsProxy.passthroughWallet")}</p>
         <CodeBlock
           language="text"
-          code={`GET|POST  /api/v1/wallet
-GET|POST  /api/v1/payments`}
+          code={`GET       /api/v1/wallet
+GET|POST  /api/v1/payments
+GET       /api/v1/payments/fee-reserve?invoice={bolt11}`}
         />
       </section>
 
@@ -338,27 +261,44 @@ GET|POST  /api/v1/payments`}
         <p>{t("lnbitsProxy.nip98TagsDescription")}</p>
         <CodeBlock
           language="javascript"
-          code={`const { challenge } = await fetch(
-  "https://${exampleDomain}/api/provision/challenge"
-).then(r => r.json());
-
-const event = await window.nostr.signEvent({
-  kind: 27235,
-  created_at: Math.floor(Date.now() / 1000),
-  tags: [
-    ["u", "https://${exampleDomain}/api/provision"],
-    ["method", "POST"],
-    ["challenge", challenge],
-  ],
-  content: "",
-});
-
-const wallet = await fetch("https://${exampleDomain}/api/provision", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ event, name: "My Wallet" }),
-}).then(r => r.json());`}
+          code={`// Web client on an HTTPS origin listed in BROWSER_ORIGINS.
+// Call after the user chooses to provision a wallet.
+async function provisionWallet() {
+  const base = "https://${exampleDomain}/api/v2/provision";
+  const method = "POST";
+  const headers = { "Content-Type": "application/json" };
+  const body = JSON.stringify({ name: "My Wallet" });
+  const sha256 = async text => {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+  };
+  const payload = await sha256(body);
+  const challengeResponse = await fetch(base + "/challenge", {
+    method, headers, redirect: "error",
+    body: JSON.stringify({ url: base, method, payload }),
+  });
+  if (!challengeResponse.ok) throw new Error("Challenge HTTP " + challengeResponse.status);
+  const { challenge, transactionToken } = await challengeResponse.json();
+  const event = await window.nostr.signEvent({
+    kind: 27235, created_at: Math.floor(Date.now() / 1000), content: "",
+    tags: [
+      ["u", base], ["method", method], ["payload", payload], ["challenge", challenge],
+      ["transaction", await sha256(transactionToken)], ["client-origin", location.origin],
+    ],
+  });
+  const response = await fetch(base, {
+    method, body, redirect: "error",
+    headers: {
+      ...headers,
+      Authorization: "Nostr " + btoa(JSON.stringify(event)),
+      "X-Nostr-Transaction": transactionToken,
+    },
+  });
+  if (!response.ok) throw new Error("Provisioning HTTP " + response.status);
+  return response.json(); // Contains wallet keys. Keep private.
+}`}
         />
+        <p><a href={`${repoUrl}#authentication`}>{t("lnbitsProxy.nip98Title")} (v2)</a></p>
 
         <h3>{t("lnbitsProxy.nip98WindowsTitle")}</h3>
         <p>{t("lnbitsProxy.nip98WindowsDescription")}</p>
@@ -479,19 +419,20 @@ WantedBy=timers.target`}
           <table className="w-full text-sm border-collapse">
             <thead>
               <tr className="border-b border-gray-300 dark:border-gray-700">
-                <th className="text-left py-2 pr-4 font-semibold">Route</th>
-                <th className="text-left py-2 font-semibold">Requests / minute</th>
+                <th className="text-left py-2 pr-4 font-semibold">{t("lnbitsProxy.route")}</th>
+                <th className="text-left py-2 font-semibold">{t("lnbitsProxy.perMinute")}</th>
               </tr>
             </thead>
             <tbody>
               {[
                 ["/api/nwc/connections", "60"],
-                ["/api/v1/wallet, /api/v1/payments", "120"],
-                ["LNURL passthrough", "60"],
-                ["/api/provision/challenge", "10"],
-                ["/api/provision", "5"],
-                ["/api/claim-username", "3"],
-                ["/api/release-username", "3"],
+                ["/api/v1/wallet, /api/v1/payments, /api/v1/payments/fee-reserve", "120"],
+                ["LNURL", "60"],
+                ["/api/v2/provision/challenge", "10"],
+                ["/api/v2/provision", "5"],
+                ["/api/v2/claim-username", "3"],
+                ["/api/v2/release-username", "3"],
+                ["/api/v2/delete-account", "3"],
               ].map(([route, limit]) => (
                 <tr key={route} className="border-b border-gray-200 dark:border-gray-800">
                   <td className="py-2 pr-4"><InlineCode>{route}</InlineCode></td>
@@ -534,5 +475,3 @@ postmaster  webmaster  abuse  root  system`}
     </article>
   );
 }
-
-export const generateMetadata = withMetadataPolicy(pageMetadata);

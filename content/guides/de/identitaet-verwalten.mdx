@@ -48,30 +48,16 @@ Wenn Sie zuvor eine andere NIP-07-Erweiterung wie nos2x oder Alby verwendet habe
 
 Prüfe die Vorschau vor dem Veröffentlichen. Die Erweiterung signiert und veröffentlicht ein kind:0-Ereignis mit der aktiven Identität und aktualisiert ihren Cache. Andere Clients müssen es erst abrufen; die Dauer hängt von ihren Relays und Caches ab. Profilfelder sind öffentlich. Trage keine privaten Schlüssel oder Wiederherstellungswörter ein.
 
-## Best Practices für Schlüsselsicherheit
+## Schlüssel schützen und Zugang wiederherstellen
 
-Ihr privater Schlüssel (nsec) ist das wichtigste Datenstück Ihrer Nostr-Identität. Jeder, der ihn besitzt, kann als Sie posten, Ihr Profil ändern und auf Ihre Kontakte zugreifen. Es gibt kein Passwort-Zurücksetzen, kein Support-Team, das Sie anrufen können.
+Verwenden Sie ein starkes, einzigartiges Passwort und richten Sie die automatische Sperre ein. Halten Sie private Schlüssel und Wiederherstellungswörter von Websites, Nachrichten und Bildschirmfotos fern.
 
-### Speicherung
+Das lokale Passwort entsperrt die in diesem Browser gespeicherten Schlüssel. Eine verlorene Identität lässt sich damit nicht neu erstellen. Verwenden Sie beim Gerätewechsel für jedes Konto die passende Wiederherstellungsmethode.
 
-- Die Erweiterung verschlüsselt Ihren privaten Schlüssel lokal mit Ihrem Verschlüsselungspasswort. Er wird niemals im Klartext gespeichert.
-- Sichern Sie Ihren nsec in einem Passwort-Manager oder schreiben Sie ihn auf Papier und bewahren Sie ihn an einem sicheren Ort auf.
-- Fügen Sie Ihren nsec niemals auf einer Website ein und senden Sie ihn niemals per DM an jemanden.
-
-### Verschlüsselungspasswort
-
-- Wählen Sie ein starkes, einzigartiges Passwort bei der Einrichtung der Erweiterung.
-- Die Erweiterung sperrt sich nach einer Phase der Inaktivität. Sie benötigen dieses Passwort zum Entsperren.
-- Wenn Sie dieses Passwort vergessen, können Sie Ihren nsec erneut importieren, um es zurückzusetzen — aber Sie brauchen dafür Ihr nsec-Backup.
-
-{/* TODO: Screenshot of the lock screen and password entry */}
-
-### Mehrere Geräte
-
-Wenn Sie die Erweiterung auf mehreren Browsern oder Geräten verwenden, importieren Sie denselben nsec auf jedem. Ihre Identität ist an Ihr Schlüsselpaar gebunden, nicht an ein einzelnes Gerät.
+Verwahren Sie die Wörter in der richtigen Reihenfolge und halten Sie sie geheim. Sie können [dieses Konto auch wiederherstellen](/guides/import-nostr-account), wenn Sie den privaten Schlüssel oder eine kompatible verschlüsselte Sicherung samt Passwort besitzen. Ein Zurücksetzen per E-Mail ersetzt keinen verlorenen Schlüssel.
 
 <Callout type="tip">
-Erwägen Sie, Ihre Schlüssel mit einem dedizierten Werkzeug zu generieren und sie in die Erweiterung zu importieren. So existiert Ihr Backup unabhängig von einer einzelnen Erweiterung.
+Falls Sie einen eigenen Ableitungspfad verwenden, sichern Sie diesen zusammen mit den Wiederherstellungsdaten und prüfen Sie anschließend den öffentlichen Schlüssel. Separat importierte Schlüssel und externe Signer erfordern eigene Wiederherstellungsmethoden.
 </Callout>
 
 ## Zwischen Identitäten wechseln
@@ -84,8 +70,8 @@ Nachdem Ihre Identität gesichert ist, ist es Zeit zu verstehen, wie die Erweite
 
 ## Vorschau und Abschluss
 
-Wenn bereits eine Haupt-Wiederherstellungsphrase vorhanden ist, öffnet **Neu erstellen** ein **Neues Unterkonto**. Es verwendet dieselbe Phrase mit einem anderen Ableitungspfad und erzeugt keine zweite Phrase. Der Name ist editierbar. Öffentliche npub- und Hex-Schlüssel stehen unter ihren Bezeichnungen in Akzentfarbe, in der Mitte gekürzt. Kopiersymbole kopieren den vollständigen Wert. **Erweitert** steht unter den Schlüsseln und öffnet den Pfadeditor; behalte den Vorschlag ohne besonderen Grund bei.
+Wenn bereits eine Haupt-Wiederherstellungsphrase vorhanden ist, öffnet **Weiteres Konto erstellen** ein **Neues Unterkonto**. Es verwendet dieselbe Phrase mit einem anderen Ableitungspfad und erzeugt keine zweite Phrase. Der Name ist editierbar. Öffentliche npub- und Hex-Schlüssel stehen unter ihren Bezeichnungen in Akzentfarbe, in der Mitte gekürzt. Kopiersymbole kopieren den vollständigen Wert. **Eigener Pfad** steht unter den Schlüsseln und öffnet den Pfadeditor; behalte den Vorschlag ohne besonderen Grund bei.
 
 Folgevorschläge zeigen Namen und kleine Bilder verifizierter öffentlicher Profile, soweit verfügbar. Der gemeinsame Cache gilt 30 Minuten für höchstens 500 Profile; fehlende Metadaten werden bei purplepag.es abgefragt. Dabei wird der öffentliche Autorenschlüssel gesendet; Bilder kommen separat vom Bildhost. Ohne Profil erscheint der gekürzte Schlüssel. Laden blockiert weder Auswahl noch **Vorerst überspringen**.
 
-Der Abschluss zeigt Zusammenfassung und **Loslegen** unten. Name und kopierbarer öffentlicher Schlüssel ersetzen eine Tabelle; nur abgeleitete Unterkonten nennen die gemeinsame Hauptphrase. Neue Konten können globale Regeln verwenden oder Website-Ausnahmen eines anderen Kontos kopieren. Authentifizierungsfreigaben bleiben getrennt.
+Die Bestätigung schließt sich automatisch. Prüfe den öffentlichen Schlüssel in deinem Konto. Nur abgeleitete Unterkonten verwenden dieselbe Seed-Phrase wie das Hauptkonto. Neue Konten können globale Regeln verwenden oder Ausnahmen für einzelne Websites von einem anderen Konto übernehmen. Berechtigungen zur Authentifizierung bleiben getrennt.

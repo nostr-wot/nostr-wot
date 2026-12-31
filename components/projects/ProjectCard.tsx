@@ -20,7 +20,7 @@ export default function ProjectCard({ project, locale, projectHref }: { project:
           the status chip's tooltip hover. */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="text-gray-600 dark:text-gray-300">{categoryLabel(project.category, locale)}</span>
-        <StatusBadge status={project.status} locale={locale} />
+        <span className="ml-auto"><StatusBadge status={project.status} locale={locale} align="end" /></span>
       </div>
       <div className="mt-4 flex items-center gap-3">
         <ProjectLogo id={project.id} className="size-10 transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" />

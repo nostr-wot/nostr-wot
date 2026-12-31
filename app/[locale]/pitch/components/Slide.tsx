@@ -1,70 +1,28 @@
 import type { ReactNode } from "react";
 
-function GridBg() {
-  return <div className="pitch-grid-bg" />;
-}
-
-function TintRed() {
-  return <div className="pitch-tint-red" />;
-}
-
-function TintPurple() {
-  return <div className="pitch-tint-purple" />;
-}
-
-export function Slide({
-  active,
-  center,
-  children,
-}: {
+interface SlideProps {
   active: boolean;
-  center?: boolean;
   children: ReactNode;
-}) {
+}
+
+type NumberedSlide = SlideProps & { variant: "problem" | "solution"; num: string };
+type PlainSlide = SlideProps & { variant?: "plain"; center?: boolean };
+
+export function Slide(props: PlainSlide | NumberedSlide) {
+  const centered = "center" in props && props.center;
   return (
     <div
-      className={`pitch-slide ${center ? "pitch-slide-center" : ""} ${active ? "active" : ""}`}
+      inert={!props.active}
+      className={`pitch-slide ${centered ? "pitch-slide-center" : ""} ${props.active ? "active" : ""}`}
     >
-      <GridBg />
-      {children}
-    </div>
-  );
-}
-
-export function ProblemSlide({
-  active,
-  num,
-  children,
-}: {
-  active: boolean;
-  num: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className={`pitch-slide ${active ? "active" : ""}`}>
-      <GridBg />
-      <TintRed />
-      <div className="pitch-big-num">{num}</div>
-      <div className="pitch-card">{children}</div>
-    </div>
-  );
-}
-
-export function SolutionSlide({
-  active,
-  num,
-  children,
-}: {
-  active: boolean;
-  num: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className={`pitch-slide ${active ? "active" : ""}`}>
-      <GridBg />
-      <TintPurple />
-      <div className="pitch-big-num">{num}</div>
-      <div className="pitch-card">{children}</div>
+      <div className="pitch-grid-bg" />
+      {props.variant === "problem" || props.variant === "solution" ? (
+        <>
+          <div className={props.variant === "problem" ? "pitch-tint-red" : "pitch-tint-purple"} />
+          <div className="pitch-big-num" aria-hidden="true">{props.num}</div>
+          <div className="pitch-card">{props.children}</div>
+        </>
+      ) : props.children}
     </div>
   );
 }

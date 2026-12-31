@@ -1,3 +1,4 @@
+import { CONTACT_LIMITS as MAX_LENGTHS } from "@/lib/contact";
 import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit, getClientIdentifier, RATE_LIMITS, validateOrigin } from "@/lib/rate-limit";
 import { emailService, emailTemplates } from "@/lib/email";
@@ -11,15 +12,6 @@ interface ContactFormData {
   message: string;
   recaptchaToken: string;
 }
-
-// Input length limits
-const MAX_LENGTHS = {
-  name: 255,
-  email: 254,
-  organization: 255,
-  subject: 500,
-  message: 5000,
-} as const;
 
 async function verifyRecaptcha(token: string): Promise<boolean> {
   const secretKey = process.env.RECAPTCHA_SECRET_KEY;

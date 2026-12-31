@@ -44,14 +44,21 @@ const nextConfig: NextConfig = {
         "frame-src 'self' https://www.youtube-nocookie.com https://www.google.com/recaptcha/ https://recaptcha.google.com/",
         "base-uri 'self'",
         "form-action 'self'",
-        "upgrade-insecure-requests",
       ].join("; "),
     };
 
+    const pages = "/((?!images|_next/static|favicon|icon|apple-icon|manifest).*)";
+    const localPreview = { type: "host", value: "localhost" } as const;
     return [
       {
-        // CSP + security headers on pages only (not static assets)
-        source: "/((?!images|_next/static|favicon|icon|apple-icon|manifest).*)",
+        source: pages,
+        missing: [localPreview],
+        headers: [...securityHeaders, { ...cspHeader, value: cspHeader.value + "; upgrade-insecure-requests" }],
+      },
+      {
+        // WebKit otherwise requests the HTTP preview's scripts and CSS over TLS.
+        source: pages,
+        has: [localPreview],
         headers: [...securityHeaders, cspHeader],
       },
       {

@@ -47,29 +47,16 @@ Open the extension and choose **Edit profile** in the Account section. Edit your
 
 Review the preview before confirming publication. The extension signs and publishes a kind:0 profile event with the active identity and updates its local profile cache. Other clients must fetch the new event before displaying the changes; propagation time depends on their relays and caches. Profile fields are public. Keep recovery words and private keys out of them.
 
-## Key Security Best Practices
+## Protect your keys and restore access
 
-Your seed phrase and nsec (private key) are the single most important pieces of data in your Nostr identity. Anyone who has either one controls your account — they can post as you, change your profile, and access your contacts. There is no password reset, no support team to call.
+Use a strong, unique vault password and set an automatic lock interval. Keep private keys and recovery words out of websites, messages and screenshots.
 
-### Storage
+A local vault password unlocks this browser’s saved keys. It cannot recreate a lost identity. Use the recovery method for each account when moving to another device.
 
-- The extension encrypts your keys locally using your encryption password. They are never stored in plain text.
-- Back up your 24-word seed phrase in a password manager or write it on paper and store it somewhere safe.
-- Never share your seed phrase or nsec with anyone, paste them into a website, or send them in a DM.
-
-### Encryption Password
-
-- Choose a strong, unique password when setting up the extension.
-- The extension locks after a period of inactivity. You will need this password to unlock it.
-- If you forget this password, you can restore access using your seed phrase.
-
-
-### Multiple Devices
-
-If you use the extension on multiple browsers or machines, restore from your seed phrase on each one. Your identity is tied to your key pair, not to any single device.
+Keep the recovery words private and in order. You can also [restore this account](/guides/import-nostr-account) from its private key or a supported encrypted backup with its password. An email reset cannot replace a lost key.
 
 <Callout type="tip">
-Your seed phrase works independently of any single browser or device. Keep it in a safe place and you can always restore your full Nostr identity.
+If you use a custom derivation path, save it with your recovery records and check the expected public key after restoration. Independently imported keys and remote signers have separate recovery requirements.
 </Callout>
 
 ## Switching Between Identities
@@ -82,8 +69,8 @@ With your identity secured, it is time to understand how the extension uses it t
 
 ## Account previews and finishing setup
 
-When a main recovery phrase already exists, **Create New** opens **New Sub-Account**. It uses that phrase with another derivation path; it does not generate a second recovery phrase. Edit the name if needed. The npub and hex public keys appear below their labels in accent color, shortened in the middle. Copy icons copy the complete values. **Advanced** sits below the keys and opens the path editor; leave the proposed path unless you need a specific one.
+When a main recovery phrase already exists, **Create another account** opens **New Sub-Account**. It uses that phrase with another derivation path; it does not generate a second recovery phrase. Edit the name if needed. The npub and hex public keys appear below their labels in accent color, shortened in the middle. Copy icons copy the complete values. **Custom path** sits below the keys and opens the path editor; leave the proposed path unless you need a specific one.
 
 Follow suggestions show names and small pictures from verified public profiles when available. The extension reuses a shared cache for 30 minutes, keeping at most 500 profiles, and looks up missing metadata at purplepag.es. The public author key is sent to that directory; images load separately from the profile's image host. Missing profiles fall back to a shortened key. Loading does not block selection or **Skip for now**.
 
-The completion screen puts the account summary and **Get Started** at the bottom. It shows the account name and a copyable public key; only derived sub-accounts are described as sharing the main seed phrase. New accounts can use global rules or copy site overrides from another account. Authentication grants stay separate.
+The confirmation closes automatically. Check the public key in your account. Only derived subaccounts share the main recovery phrase. New accounts can use global rules or copy site overrides from another account. Authentication grants stay separate.

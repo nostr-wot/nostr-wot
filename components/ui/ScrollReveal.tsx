@@ -1,11 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState, ReactNode } from "react";
+import { motionAllowed, onMotionChange } from "./motion";
+import { Children, useEffect, useRef, useState, type ReactNode } from "react";
+
+const transforms = {
+  "fade-up": "translateY(30px)",
+  "fade-down": "translateY(-30px)",
+  "fade-left": "translateX(-30px)",
+  "fade-right": "translateX(30px)",
+  "zoom-in": "scale(0.9)",
+  "zoom-out": "scale(1.1)",
+  "flip-up": "perspective(1000px) rotateX(10deg) translateY(20px)",
+  "flip-down": "perspective(1000px) rotateX(-10deg) translateY(-20px)",
+};
 
 interface ScrollRevealProps {
   children: ReactNode;
   className?: string;
-  animation?: "fade-up" | "fade-down" | "fade-left" | "fade-right" | "zoom-in" | "zoom-out" | "flip-up" | "flip-down";
+  animation?: keyof typeof transforms;
   delay?: number;
   duration?: number;
   threshold?: number;
@@ -13,117 +25,75 @@ interface ScrollRevealProps {
   immediate?: boolean;
 }
 
+/** Share one observer across a directory. Do not hide SSR content, replay
+ * visible items on hydration or interrupt a filter/selection animation. */
+function observeEntrances(elements: HTMLElement[], {
+  animation = "fade-up", delay = 0, duration = 440, threshold = 0, once = true,
+}: Omit<ScrollRevealProps, "children"> = {}) {
+  if (!elements.length || !("IntersectionObserver" in window)) return;
+  const initialized = new WeakSet<Element>();
+  const running = new Map<HTMLElement, Animation>();
+  function cancel(element: HTMLElement) {
+    running.get(element)?.cancel();
+    running.delete(element);
+  }
+  function onFocus(event: FocusEvent) {
+    if (event.currentTarget instanceof HTMLElement) cancel(event.currentTarget);
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    let stagger = 0;
+    for (const entry of entries) {
+      const element = entry.target as HTMLElement;
+      const first = !initialized.has(element);
+      initialized.add(element);
+      cancel(element);
+      if (!entry.isIntersecting) continue;
+      if (once) observer.unobserve(element);
+      if (first || !element.animate || !motionAllowed() || element.matches(":focus-within") || element.getAnimations().length) continue;
+      const entrance = element.animate(
+        [{ opacity: .12, transform: transforms[animation] }, { opacity: 1, transform: "none" }],
+        { duration, delay: delay + stagger, easing: "cubic-bezier(.22,.85,.25,1)", fill: "backwards" },
+      );
+      running.set(element, entrance);
+      entrance.onfinish = () => running.delete(element);
+      stagger = Math.min(120, stagger + 42);
+    }
+  }, { threshold });
+  for (const element of elements) {
+    observer.observe(element);
+    element.addEventListener("focusin", onFocus);
+  }
+  const stop = () => running.forEach((_, element) => cancel(element));
+  const unsubscribe = onMotionChange(stop);
+  return () => {
+    observer.disconnect();
+    for (const element of elements) element.removeEventListener("focusin", onFocus);
+    unsubscribe();
+    stop();
+  };
+}
+
+export function observeSectionEntrances(page: HTMLElement) {
+  return observeEntrances(Array.from(page.querySelectorAll<HTMLElement>("[data-stagger] > *, [data-reveal]")));
+}
+
+/** The resting HTML is readable. Only animate an entrance after hydration. */
 export default function ScrollReveal({
-  children,
-  className = "",
-  animation = "fade-up",
-  delay = 0,
-  duration = 600,
-  threshold = 0.1,
-  once = true,
-  immediate = false,
+  children, className, animation = "fade-up", delay = 0, duration = 600,
+  threshold = 0.1, once = true, immediate = false,
 }: ScrollRevealProps) {
-  const [isVisible, setIsVisible] = useState(false);
-  const [hasAnimated, setHasAnimated] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (immediate) {
-      requestAnimationFrame(() => {
-        setIsVisible(true);
-        setHasAnimated(true);
-      });
-      return;
+    if (!immediate && ref.current) {
+      return observeEntrances([ref.current], { animation, delay, duration, threshold, once });
     }
+  }, [animation, delay, duration, immediate, once, threshold]);
 
-    const element = ref.current;
-    if (!element) return;
-
-    // Small delay to ensure CSS is applied before observing
-    const initTimer = setTimeout(() => {
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) {
-            setIsVisible(true);
-            setHasAnimated(true);
-            if (once) {
-              observer.unobserve(element);
-            }
-          } else if (!once && hasAnimated) {
-            setIsVisible(false);
-          }
-        },
-        {
-          threshold,
-          rootMargin: "0px 0px -80px 0px"
-        }
-      );
-
-      observer.observe(element);
-
-      return () => observer.disconnect();
-    }, 100);
-
-    return () => clearTimeout(initTimer);
-  }, [threshold, once, hasAnimated, immediate]);
-
-  const animationStyles: Record<string, { hidden: React.CSSProperties; visible: React.CSSProperties }> = {
-    "fade-up": {
-      hidden: { opacity: 0, transform: "translateY(30px)" },
-      visible: { opacity: 1, transform: "translateY(0)" },
-    },
-    "fade-down": {
-      hidden: { opacity: 0, transform: "translateY(-30px)" },
-      visible: { opacity: 1, transform: "translateY(0)" },
-    },
-    "fade-left": {
-      hidden: { opacity: 0, transform: "translateX(-30px)" },
-      visible: { opacity: 1, transform: "translateX(0)" },
-    },
-    "fade-right": {
-      hidden: { opacity: 0, transform: "translateX(30px)" },
-      visible: { opacity: 1, transform: "translateX(0)" },
-    },
-    "zoom-in": {
-      hidden: { opacity: 0, transform: "scale(0.9)" },
-      visible: { opacity: 1, transform: "scale(1)" },
-    },
-    "zoom-out": {
-      hidden: { opacity: 0, transform: "scale(1.1)" },
-      visible: { opacity: 1, transform: "scale(1)" },
-    },
-    "flip-up": {
-      hidden: { opacity: 0, transform: "perspective(1000px) rotateX(10deg) translateY(20px)" },
-      visible: { opacity: 1, transform: "perspective(1000px) rotateX(0) translateY(0)" },
-    },
-    "flip-down": {
-      hidden: { opacity: 0, transform: "perspective(1000px) rotateX(-10deg) translateY(-20px)" },
-      visible: { opacity: 1, transform: "perspective(1000px) rotateX(0) translateY(0)" },
-    },
-  };
-
-  const currentAnimation = animationStyles[animation] || animationStyles["fade-up"];
-  const currentStyle = isVisible ? currentAnimation.visible : currentAnimation.hidden;
-
-  return (
-    <div
-      ref={ref}
-      className={className}
-      style={{
-        ...currentStyle,
-        transitionProperty: "opacity, transform",
-        transitionDuration: `${duration}ms`,
-        transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-        transitionDelay: `${delay}ms`,
-        willChange: "opacity, transform",
-      }}
-    >
-      {children}
-    </div>
-  );
+  return <div ref={ref} className={`min-w-0 ${immediate ? "reveal-in" : ""} ${className ?? ""}`}>{children}</div>;
 }
 
-// Counter animation for stats
 interface AnimatedCounterProps {
   end: number;
   duration?: number;
@@ -133,135 +103,52 @@ interface AnimatedCounterProps {
 }
 
 export function AnimatedCounter({
-  end,
-  duration = 2000,
-  prefix = "",
-  suffix = "",
-  className = "",
+  end, duration = 2000, prefix = "", suffix = "", className,
 }: AnimatedCounterProps) {
-  const [count, setCount] = useState(0);
-  const [hasStarted, setHasStarted] = useState(false);
+  const [count, setCount] = useState<number | null>(null);
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const element = ref.current;
-    if (!element) return;
+    if (!element || !("IntersectionObserver" in window) || duration <= 0) return;
+    if (!motionAllowed()) return;
+    let frame: number;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const start = performance.now();
+      const animate = (now: number) => {
+        const progress = Math.min(Math.max(0, now - start) / duration, 1);
+        setCount(progress === 1 ? null : Math.floor((1 - (1 - progress) ** 4) * end));
+        if (progress < 1) frame = requestAnimationFrame(animate);
+      };
+      frame = requestAnimationFrame(animate);
+    }, { threshold: 0.5 });
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !hasStarted) {
-          setHasStarted(true);
-          observer.unobserve(element);
-        }
-      },
-      { threshold: 0.5 }
-    );
-
-    observer.observe(element);
-
-    return () => observer.disconnect();
-  }, [hasStarted]);
-
-  useEffect(() => {
-    if (!hasStarted) return;
-
-    const startTime = Date.now();
-    const animate = () => {
-      const elapsed = Date.now() - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-
-      // Easing function for smooth animation
-      const easeOutQuart = 1 - Math.pow(1 - progress, 4);
-      setCount(Math.floor(easeOutQuart * end));
-
-      if (progress < 1) {
-        requestAnimationFrame(animate);
-      }
+    const stop = () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      setCount(null);
     };
+    observer.observe(element);
+    const unsubscribe = onMotionChange(stop);
+    return () => {
+      unsubscribe();
+      stop();
+    };
+  }, [end, duration]);
 
-    requestAnimationFrame(animate);
-  }, [hasStarted, end, duration]);
-
-  return (
-    <span ref={ref} className={className}>
-      {prefix}{count}{suffix}
-    </span>
-  );
-}
-
-// Stagger children animations
-interface StaggerContainerProps {
-  children: ReactNode;
-  className?: string;
-  staggerDelay?: number;
-  animation?: "fade-up" | "fade-down" | "fade-left" | "fade-right" | "zoom-in";
+  return <span ref={ref} className={className}>{prefix}{count ?? end}{suffix}</span>;
 }
 
 export function StaggerContainer({
-  children,
-  className = "",
-  staggerDelay = 100,
-  animation = "fade-up",
-}: StaggerContainerProps) {
-  const [isVisible, setIsVisible] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-
-    const timer = setTimeout(() => {
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) {
-            setIsVisible(true);
-            observer.unobserve(element);
-          }
-        },
-        { threshold: 0.1, rootMargin: "0px 0px -50px 0px" }
-      );
-
-      observer.observe(element);
-
-      return () => observer.disconnect();
-    }, 100);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  const getAnimationStyle = (index: number) => {
-    const baseHidden = { opacity: 0 };
-    const baseVisible = { opacity: 1 };
-
-    const transforms: Record<string, { hidden: string; visible: string }> = {
-      "fade-up": { hidden: "translateY(30px)", visible: "translateY(0)" },
-      "fade-down": { hidden: "translateY(-30px)", visible: "translateY(0)" },
-      "fade-left": { hidden: "translateX(-30px)", visible: "translateX(0)" },
-      "fade-right": { hidden: "translateX(30px)", visible: "translateX(0)" },
-      "zoom-in": { hidden: "scale(0.9)", visible: "scale(1)" },
-    };
-
-    const transform = transforms[animation] || transforms["fade-up"];
-
-    return {
-      ...( isVisible ? baseVisible : baseHidden ),
-      transform: isVisible ? transform.visible : transform.hidden,
-      transitionProperty: "opacity, transform",
-      transitionDuration: "600ms",
-      transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-      transitionDelay: `${index * staggerDelay}ms`,
-    };
-  };
-
+  children, className, staggerDelay = 100, animation = "fade-up",
+}: Pick<ScrollRevealProps, "children" | "className" | "animation"> & { staggerDelay?: number }) {
   return (
-    <div ref={ref} className={className}>
-      {Array.isArray(children)
-        ? children.map((child, index) => (
-            <div key={index} style={getAnimationStyle(index)}>
-              {child}
-            </div>
-          ))
-        : children}
+    <div className={className}>
+      {Children.map(children, (child, index) => (
+        <ScrollReveal animation={animation} delay={index * staggerDelay}>{child}</ScrollReveal>
+      ))}
     </div>
   );
 }

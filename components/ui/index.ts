@@ -23,6 +23,7 @@ export type { TabItem } from "./Tabs";
 export { CodeBlock, InlineCode, TerminalBlock } from "./CodeBlock";
 
 // Section components
+export { PageHero } from './PageHero';
 export {
   Section,
   SectionHeader,

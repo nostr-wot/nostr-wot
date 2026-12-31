@@ -4,10 +4,12 @@ import {getTranslations} from 'next-intl/server';
 import {Link} from '@/i18n/routing';
 import type {Locale} from '@/i18n/config';
 import {sdkPackages} from '@/lib/sdk-docs.mjs';
-import {generateAlternates, generateOpenGraph, generateTwitter, getFullUrl} from '@/lib/metadata';
+import {getFullUrl} from '@/lib/metadata';
+import {docMetadata} from './metadata';
+import {sdkDocCopy} from './sdkDocCopy';
 import {breadcrumbJsonLd, JsonLd} from '@/lib/jsonld';
 import {TerminalBlock} from '@/components/ui';
-import {packageInstall, sdkTitle} from './sdk-guide';
+import {packageInstall} from './sdk-guide';
 import {DocTopicCards} from './DocTopicCards';
 import {SdkTopicContent} from './SdkTopicContent';
 type Params={params:Promise<{locale:string}>};
@@ -16,19 +18,20 @@ function lookup(path:string) {
   if(!pkg) notFound();
   return {pkg,topic:pkg.topics.find(t=>t.href===path)};
 }
-export function sdkDocMetadata(path:string) {
-  return async ({params}:Params):Promise<Metadata>=>{
-    const {locale}=await params; const {pkg,topic}=lookup(path); const t=await getTranslations('docs');
-    const title = sdkTitle(t(topic?.title ?? `sdk.headings.${pkg.slug}`), pkg.name);
-    const description=t(topic?.intro ?? `sdk.roles.${pkg.role}`);
-    return {title,description,alternates:generateAlternates(path,locale as Locale),openGraph:generateOpenGraph({title,description,path,locale:locale as Locale}),twitter:generateTwitter({title,description})};
+export function sdkDocMetadata(path: string) {
+  return async ({ params }: Params): Promise<Metadata> => {
+    const { locale } = await params;
+    const { pkg, topic } = lookup(path);
+    const t = await getTranslations({ locale, namespace: "docs" });
+    return docMetadata(path, locale as Locale, sdkDocCopy(t, pkg, topic));
   };
 }
+
 export async function SdkDocPage({path,params}:Params & {path:string}) {
   const {locale}=await params; const {pkg,topic}=lookup(path); const t=await getTranslations('docs');
   const title=topic?t(topic.title):pkg.name;
   const description=t(topic?.intro ?? `sdk.roles.${pkg.role}`);
-  const crumbs=[{name:t('meta.title'),path:'/docs'},{name:t('sidebar.sdkPackages'),path:'/docs/sdk'},{name:pkg.name,path:pkg.href},...(topic?[{name:title,path}]:[])];
+  const crumbs=[{name:t('meta.title'),path:'/docs'},{name:t('sdk.title'),path:'/docs/sdk'},{name:pkg.name,path:pkg.href},...(topic?[{name:title,path}]:[])];
   return <article className="prose prose-gray dark:prose-invert max-w-none">
     <JsonLd data={[breadcrumbJsonLd(crumbs.map(c=>({name:c.name,url:getFullUrl(c.path,locale as Locale)}))),{'@context':'https://schema.org','@type':topic?'TechArticle':'CollectionPage',name:title,headline:title,description,url:getFullUrl(path,locale as Locale),inLanguage:locale}]} />
     <h1>{title}</h1>

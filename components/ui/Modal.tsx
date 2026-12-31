@@ -45,7 +45,7 @@ export function Modal({
         panelRef.current?.querySelectorAll<HTMLElement>(
           'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
         ) ?? [],
-      ).filter(el => el.offsetParent !== null);
+      ).filter(el => el.offsetParent !== null && !el.closest("[inert]"));
 
     const opener = document.activeElement as HTMLElement | null;
     focusable()[0]?.focus();

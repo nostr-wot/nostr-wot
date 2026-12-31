@@ -32,3 +32,9 @@ export const getGuidesByTag = (tag: string, locale?: Locale) => collection.getBy
 export const getAllGuideTags = (locale?: Locale) => collection.getAllTags(locale);
 export const getRelatedGuides = (slug: string, limit?: number, locale?: Locale) =>
   collection.getRelated(slug, limit, locale);
+
+/** Resolve the translated slug. The locale-aware Link adds the language prefix. */
+export function guideHref(key: string, locale: Locale): string {
+  const slug = getGuideTranslations(key)[locale];
+  return slug ? `/guides/${slug}` : '/guides';
+}

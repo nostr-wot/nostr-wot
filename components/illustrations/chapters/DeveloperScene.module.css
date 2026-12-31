@@ -1,0 +1,27 @@
+.scene { --paper: #fffefa; color: #413971; }
+:global(.dark) .scene { --paper: #35345c; color: #dfdaff; }
+.steam { opacity: .45; }
+.typing { stroke-dasharray: 100; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .typing { animation: type 5.6s steps(14) infinite; }
+  .cursor { animation: blink 1.15s steps(2) infinite; }
+  .steam { animation: rise 3s ease-in-out infinite; }
+  .preview { animation: run 5.6s ease-in-out infinite; transform-origin: 60px 85px; }
+}
+
+@keyframes type {
+  0%, 6% { stroke-dashoffset: 99; }
+  39%, 94% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -99; }
+}
+@keyframes blink { 50% { opacity: .25; } }
+@keyframes rise {
+  0%, 100% { opacity: .2; transform: translate(0, 3px); }
+  50% { opacity: .65; transform: translate(3px, -8px); }
+}
+@keyframes run {
+  0%, 36%, 100% { transform: translate(-10px, 9px) scale(.94); }
+  46% { transform: translate(2px, -5px) scale(1.05); }
+  55%, 86% { transform: none; }
+}

@@ -1,32 +1,21 @@
-import type {Metadata} from 'next';
+import {DocLinkCard} from '@/components/docs/DocLinkCard';
+import {sectionMetadata} from '@/components/docs/metadata';
 import {getTranslations} from 'next-intl/server';
 import {ChevronDownIcon} from '@/components/icons';
 import {DocTopicCards} from '@/components/docs/DocTopicCards';
 import {SdkExample} from '@/components/docs/SdkExample';
 import {nextTasks} from '@/components/docs/sdk-guide';
-import {Badge, ExternalLinkButton, focusRing} from '@/components/ui';
+import {ExternalLinkButton, focusRing} from '@/components/ui';
 import {Link} from '@/i18n/routing';
 import type {Locale} from '@/i18n/config';
 import {breadcrumbJsonLd, JsonLd} from '@/lib/jsonld';
-import {generateAlternates, generateOpenGraph, generateTwitter, getFullUrl} from '@/lib/metadata';
-import {withMetadataPolicy} from '@/lib/metadata-policy';
+import {getFullUrl} from '@/lib/metadata';
 import {sdkPackages, sdkTopics, sdkMoves} from '@/lib/sdk-docs.mjs';
 
 type Props = {params: Promise<{locale: Locale}>};
 const path = '/docs/sdk';
 
-async function metadata({params}: Props): Promise<Metadata> {
-  const {locale} = await params;
-  const t = await getTranslations('docs.sdk');
-  const title = t('metaTitle');
-  const description = t('description');
-  return {
-    title, description, alternates: generateAlternates(path, locale),
-    openGraph: generateOpenGraph({title, description, path, locale}),
-    twitter: generateTwitter({title, description}),
-  };
-}
-export const generateMetadata = withMetadataPolicy(metadata);
+export const generateMetadata = sectionMetadata('sdk');
 
 export default async function SDKDocsPage({params}: Props) {
   const {locale} = await params;
@@ -44,7 +33,7 @@ export default async function SDKDocsPage({params}: Props) {
       <SdkExample id="quickstart" />
       <p>{t.rich('sdk.result', {code: text => <code>{text}</code>})}</p>
       <div className="not-prose flex flex-wrap items-center gap-4">
-        <a className={`btn btn-primary text-sm ${focusRing}`} href="/sdk/playground/index.html">{t('sdk.play')}</a>
+        <ExternalLinkButton href="/sdk/playground/index.html" size="sm">{t('sdk.play')}</ExternalLinkButton>
         <ExternalLinkButton href="https://github.com/nostr-wot/nostr-wot-sdk/tree/main/examples/trust-feed" variant="outline" size="sm">
           {t('sdk.app')}
         </ExternalLinkButton>
@@ -58,15 +47,12 @@ export default async function SDKDocsPage({params}: Props) {
     <section id="packages" className="scroll-mt-24">
       <h2>{t('packageDocs.title')}</h2>
       <p>{t('packageDocs.intro')}</p>
-      <div className="not-prose divide-y divide-gray-200 dark:divide-gray-700">
-        {sdkPackages.map(pkg => <Link key={pkg.slug} href={pkg.href}
-          className={`group grid gap-1 py-4 sm:grid-cols-[minmax(13rem,2fr)_3fr] sm:gap-4 ${focusRing}`}>
-          <span className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold group-hover:text-primary">{pkg.name}</span>
-            <Badge variant="neutral" size="sm">v{pkg.version}</Badge>
-          </span>
-          <span className="text-sm text-gray-600 dark:text-gray-400">{t(`sdk.roles.${pkg.role}`)}</span>
-        </Link>)}
+      <div data-stagger className="not-prose grid gap-4 sm:grid-cols-2">
+        {sdkPackages.map(pkg => (
+          <DocLinkCard key={pkg.slug} href={pkg.href} variant="package" title={pkg.name} version={pkg.version}>
+            {t(`sdk.roles.${pkg.role}`)}
+          </DocLinkCard>
+        ))}
       </div>
     </section>
     <details id="migration" className="group animated-disclosure mt-6 scroll-mt-24 rounded-xl border border-gray-200 dark:border-gray-700">

@@ -29,34 +29,34 @@ Diese Anleitung bringt Sie in etwa zehn Minuten auf Nostr zum Laufen. Keine tech
 Auf Nostr ist Ihre Identität ein **Schlüsselpaar** — ein öffentlicher Schlüssel und ein privater Schlüssel. Stellen Sie es sich so vor:
 
 - **Öffentlicher Schlüssel (npub):** Ihre Adresse. Teilen Sie ihn frei. Menschen nutzen ihn, um Sie zu finden und Ihnen zu folgen.
-- **Privater Schlüssel (nsec):** Ihr Master-Passwort. Er beweist, dass Sie der Eigentümer Ihrer Identität sind. Teilen Sie ihn niemals mit jemandem.
+- **Privater Schlüssel (nsec):** Mit diesem Schlüssel signieren Sie Beiträge und Profiländerungen. Halten Sie ihn geheim.
 
 Es gibt keine E-Mail-Registrierung. Keine Telefonnummer. Kein Unternehmen hält Ihr Konto. Sie generieren diese Schlüssel, und sie gehören Ihnen dauerhaft.
 
 ## Schritt 2: Erstellen Sie Ihre Identität mit der Nostr WoT Extension
 
-Der beste Weg, auf Nostr zu starten, ist die Erstellung Ihrer Identität mit der **Nostr WoT Extension**. Sie fungiert als Ihr Schlüsselmanager und Signierer — sie bewahrt Ihren privaten Schlüssel sicher im Browser auf und ermöglicht jedem Nostr-Client, ihn zu nutzen, ohne ihn jemals preiszugeben.
+Die **Nostr WoT-Erweiterung** kann Anfragen kompatibler Web-Apps signieren. Die App erhält das signierte Ereignis, ohne Ihren privaten Schlüssel zu benötigen.
 
 <Callout type="tip">
-Denken Sie an die Extension als Ihr Nostr-Wallet. Clients sind nur Fenster zum Netzwerk — Ihre Identität lebt in der Extension, nicht in einer einzelnen App.
+Sie können Ihre Nostr-Identität auch ohne Lightning-Wallet nutzen. Die Wallet benötigen Sie für Zahlungen.
 </Callout>
 
-1. Installieren Sie die Extension aus dem [Chrome Web Store](https://chromewebstore.google.com/detail/nostr-wot-extension/nfhdbhnnbibgkfipjbmdgcbhhjdpajjl) oder den [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/nostr-wot-extension/).
+1. Installieren Sie die Erweiterung für Ihren Browser über die [Downloadseite](/download).
 2. Klicken Sie auf das Extension-Symbol und folgen Sie dem Einrichtungsassistenten.
-3. Wählen Sie **Neue Schlüssel erstellen** — die Extension generiert eine 24-Wort-Seed-Phrase für Sie.
+3. Erstellen Sie ein Konto mit einer Wiederherstellungsphrase. Bei der Ersteinrichtung erzeugt die Erweiterung 24 Wörter.
 4. Schreiben Sie Ihre 24 Wörter auf und bewahren Sie sie sicher auf. Dies ist Ihr Master-Backup.
 5. Legen Sie ein lokales Passwort fest, um Ihre Schlüssel im Browser zu verschlüsseln.
 6. Füllen Sie Ihr Profil aus: Anzeigename, Biografie und Avatar.
 
 <Callout type="warning">
-Ihre 24-Wort-Seed-Phrase ist der einzige Weg, Ihr Konto wiederherzustellen. Wenn Sie sie verlieren, gibt es keine „Passwort vergessen"-Option. Bewahren Sie sie offline auf — ein Stück Papier an einem sicheren Ort oder ein Passwortmanager funktionieren gut.
+Verwahren Sie die Wörter in der richtigen Reihenfolge und halten Sie sie geheim. Sie können [dieses Konto auch wiederherstellen](/guides/import-nostr-account), wenn Sie den privaten Schlüssel oder eine kompatible verschlüsselte Sicherung samt Passwort besitzen. Ein Zurücksetzen per E-Mail ersetzt keinen verlorenen Schlüssel.
 </Callout>
 
 Für eine detaillierte Anleitung zur Einrichtung der Extension, siehe den [Erste Schritte](/guides/getting-started)-Leitfaden.
 
 ## Schritt 3: Wählen Sie einen Client zum Erkunden des Netzwerks
 
-Mit Ihrer in der Extension erstellten Identität sind Sie bereit, Nostr zu erkunden. Ein „Client" ist eine App, mit der Sie Beiträge lesen, Personen folgen und Inhalte veröffentlichen können. Ihre Identität funktioniert über alle hinweg — ein Wechsel des Clients bedeutet nie, dass Sie Ihr Konto verlieren.
+Ein Nostr-Client ist eine App, mit der Sie Beiträge lesen, Personen folgen und selbst veröffentlichen können. Wählen Sie einen Client, der Ihre Anmeldemethode unterstützt.
 
 Hier sind solide Optionen:
 
@@ -69,7 +69,7 @@ Hier sind solide Optionen:
 - [Amethyst](https://github.com/vitorpamplona/amethyst) — Nur Android. Umfangreiche Funktionen.
 - [Primal](https://primal.net/downloads) — Verfügbar für iOS und Android.
 
-Wenn Sie einen dieser Clients öffnen, werden sie nach Ihrer Nostr-Identität fragen. Wählen Sie „Mit Extension anmelden" (NIP-07) — der Client verbindet sich automatisch mit der Nostr WoT Extension.
+Wählen Sie in einer kompatiblen Web-App die Anmeldung per Erweiterung (NIP-07) und prüfen Sie die Anfrage. Nutzen Sie auf dem Smartphone eine von der App unterstützte Methode. Die Browsererweiterung auf dem Computer verbindet sich nicht automatisch mit einer nativen Smartphone-App.
 
 ![Primal, Coracle, Damus und Amethyst — vier solide Nostr-Clients für den Einstieg auf Web, iOS und Android](/images/guides/nostr-for-beginners/client-comparison.svg)
 

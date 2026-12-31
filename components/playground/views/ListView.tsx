@@ -157,7 +157,7 @@ export default function ListView() {
                     </Badge>
                   ) : (
                     <span className="text-gray-600 dark:text-gray-400">
-                      {node.distance} {node.distance === 1 ? "hop" : "hops"}
+                      {t("sync.hops", { count: node.distance })}
                     </span>
                   )}
                 </td>

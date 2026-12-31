@@ -6,7 +6,7 @@ import { locales, type Locale } from '@/i18n/config';
 import { HELP_TOPICS, getHelpTopic, helpTopicHref } from '@/lib/help-topics';
 import { getAllGuides } from '@/lib/guides';
 import { generateAlternates, generateOpenGraph, generateTwitter } from '@/lib/metadata';
-import { withMetadataPolicy } from '@/lib/metadata-policy';
+import { fitText, SEO_LIMITS, withMetadataPolicy } from '@/lib/metadata-policy';
 import { HelpVideo } from '@/components/help/HelpVideo';
 import { HelpScreenshots } from '@/components/help/HelpScreenshots';
 import { TableOfContents } from '@/components/docs/TableOfContents';
@@ -23,8 +23,12 @@ async function pageMetadata({ params }: Props): Promise<Metadata> {
   const topic = getHelpTopic(task);
   if (!topic) notFound();
   const t = await getTranslations({ locale, namespace: 'help' });
-  const title = t(`topics.${topic.id}.title`);
-  const description = t(`topics.${topic.id}.overview`);
+  const { title: taskTitle, overview, before, seoTitle, seoDescription } = t.raw(`topics.${topic.id}`) as HelpArticleCopy & { seoTitle?: string; seoDescription?: string };
+  const category = t(`categories.${topic.category}`);
+  const title = fitText(seoTitle ?? taskTitle, ...SEO_LIMITS.title, [
+    `${t('title')} · Nostr WoT`, `${category} · Nostr WoT`, category, 'Nostr WoT', t('title'),
+  ]);
+  const description = fitText(seoDescription ?? overview, ...SEO_LIMITS.description, before.slice(0, 1), ' ');
   const path = helpTopicHref(topic);
   return { title, description, alternates: generateAlternates(path, locale as Locale), openGraph: generateOpenGraph({ title, description, path, locale: locale as Locale }), twitter: generateTwitter({ title, description }) };
 }
@@ -49,7 +53,7 @@ export default async function HelpTaskPage({ params, searchParams }: Props) {
     <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_240px]">
       <article className="min-w-0 max-w-3xl">
         <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">{t(`categories.${topic.category}`)}</p>
-        <h1 className="mb-5 text-3xl font-bold sm:text-4xl">{t(`topics.${topic.id}.title`)}</h1>
+        <h1 className="mb-5 wrap-anywhere hyphens-auto text-3xl font-bold sm:text-4xl">{t(`topics.${topic.id}.title`)}</h1>
         <p className="mb-10 text-lg leading-relaxed text-gray-600 dark:text-gray-300">{copy.overview}</p>
         <nav aria-label={t('onThisPage')} className="mb-8 flex flex-wrap gap-x-4 gap-y-2 border-y border-gray-200 py-4 text-sm dark:border-gray-800 lg:hidden">
           {sections.map(section => <a key={section.id} href={`#${section.id}`} className="py-2 text-primary hover:underline">{section.label}</a>)}

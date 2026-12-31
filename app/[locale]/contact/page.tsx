@@ -1,13 +1,13 @@
-import { serializeJsonLd } from '@/lib/serialize-jsonld';
+import { JsonLd } from "@/lib/jsonld";
 import { withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import ContactContent from "./ContactContent";
-import { generateAlternates, generateOpenGraph, generateTwitter } from "@/lib/metadata";
+import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl } from "@/lib/metadata";
 import { type Locale } from "@/i18n/config";
 
 type Props = {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: Locale }>;
 };
 
 async function pageMetadata({ params }: Props): Promise<Metadata> {
@@ -20,18 +20,20 @@ async function pageMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     keywords: ["nostr wot contact", "nostr web of trust"],
-    alternates: generateAlternates("/contact", locale as Locale),
+    alternates: generateAlternates("/contact", locale),
     openGraph: generateOpenGraph({
       title,
       description,
       path: "/contact",
-      locale: locale as Locale,
+      locale,
     }),
     twitter: generateTwitter({ title, description }),
   };
 }
 
-export default async function ContactPage() {
+export default async function ContactPage({ params }: Props) {
+  const { locale } = await params;
+  const url = getFullUrl("/contact", locale);
   const t = await getTranslations("contact.meta");
 
   // JSON-LD structured data
@@ -40,7 +42,7 @@ export default async function ContactPage() {
     "@type": "ContactPage",
     "name": t("title"),
     "description": t("description"),
-    "url": "https://nostrwot.com/contact",
+    url,
     "mainEntity": {
       "@type": "Organization",
       "name": "Nostr Web of Trust",
@@ -49,12 +51,12 @@ export default async function ContactPage() {
         {
           "@type": "ContactPoint",
           "contactType": "technical support",
-          "url": "https://nostrwot.com/contact",
+          url,
         },
         {
           "@type": "ContactPoint",
           "contactType": "press",
-          "url": "https://nostrwot.com/contact",
+          url,
         },
       ],
     },
@@ -62,10 +64,7 @@ export default async function ContactPage() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <ContactContent />
     </>
   );

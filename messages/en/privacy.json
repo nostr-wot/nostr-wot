@@ -1,11 +1,11 @@
 {
   "meta": {
-    "title": "Privacy Policy",
-    "description": "How Nostr WoT handles your data on the website, in the browser extension, in the Nostr WoT iOS / Android app and its hosted Lightning wallet, and in the Oracle API."
+    "title": "How Nostr WoT handles your data and protects your keys",
+    "description": "Read the Nostr WoT privacy policy for the website, browser extension, mobile apps, hosted Lightning wallet and Oracle. Learn what stays on your device."
   },
   "hero": {
     "title": "Privacy Policy",
-    "lastUpdated": "Last updated: November 2026"
+    "lastUpdated": "Last updated in December 2026"
   },
   "intro": {
     "description": "This Privacy Policy describes how Nostr Web of Trust (\"we\", \"us\", or \"our\") collects, uses, and protects your information when you use our website (nostrwot.com), our browser extension (WoT Extension) and the Nostr WoT app for iOS / Android.",
@@ -30,12 +30,14 @@
       "description": "When you visit our website, we may collect:",
       "analytics": {
         "title": "Analytics Data:",
-        "description": "We use Google Analytics to understand how visitors use our site. This includes anonymized information such as pages visited, time spent on site, browser type, device type, and approximate geographic location (country level)."
+        "description": "We use Ahrefs Web Analytics and, when enabled, Google Analytics to understand which pages people visit and how they use the site."
       },
       "contactForm": {
         "title": "Contact Form Data:",
         "description": "If you submit our contact form, we collect your name, email address, organization (if provided), and message content."
-      }
+      },
+      "newsletter": "If you subscribe, we store your email address and preferred language to send the newsletter.",
+      "forms": "TestFlight requests include your email address. Uninstall feedback includes your answers and any email address you choose to give us."
     },
     "howWeUse": {
       "title": "How We Use Website Data",
@@ -53,12 +55,12 @@
   },
   "extension": {
     "title": "Browser Extension Privacy",
-    "intro": "The WoT Extension is designed with privacy as a core principle. Here's what you need to know:",
+    "intro": "The extension stores local signing keys in an encrypted vault in your browser. If you connect a remote signer, the signing key stays with that signer. Depending on your recovery choices, an encrypted backup can also be stored with your passkey provider, in a file or on relays.",
     "dataStorage": {
       "title": "Data Storage",
       "pubkey": {
         "title": "Your Pubkey:",
-        "description": "Stored locally in your browser to identify your position in the social graph. Never sent to our servers."
+        "description": "The public key identifies your account. Connected sites can request it, and the selected Oracle receives it during remote queries."
       },
       "configuration": {
         "title": "Configuration:",
@@ -66,26 +68,26 @@
       },
       "localGraph": {
         "title": "Local Graph Index:",
-        "description": "In Local or Hybrid mode, follow relationships are stored in your browser's IndexedDB. This data never leaves your device."
+        "description": "Local and hybrid modes store follow relationships in the browser. Authorized sites can request data from this graph."
       }
     },
     "operatingModes": {
       "title": "Operating Modes",
-      "description": "The extension offers three operating modes with different privacy implications:",
+      "description": "Web of Trust is optional. When you enable it, you can choose how the extension answers graph queries.",
       "local": {
         "title": "Local Mode (Most Private)",
         "items": {
           "processedLocally": "All queries are processed locally in your browser",
           "fetchedDirectly": "Follow data is fetched directly from Nostr relays",
-          "noDataSent": "No data is sent to the WoT Oracle or our servers",
-          "completelyPrivate": "Your queries remain completely private"
+          "noDataSent": "Local graph lookups do not contact an Oracle.",
+          "completelyPrivate": "Relays can see which follow lists you request during sync."
         }
       },
       "remote": {
         "title": "Remote Mode",
         "items": {
           "sentToOracle": "Queries are sent to the WoT Oracle API to calculate social distance",
-          "oracleSees": "The Oracle sees which pubkeys you are querying (but not your identity unless you reveal it)",
+          "oracleSees": "The Oracle receives your active public key and the public keys you look up.",
           "fasterResults": "Provides faster results with less local storage",
           "selfHost": "Consider using a self-hosted Oracle for enhanced privacy"
         }
@@ -104,8 +106,8 @@
       "items": {
         "browsingHistory": "We do not collect or transmit your browsing history",
         "ads": "We do not inject ads or tracking scripts",
-        "sellData": "We do not sell or share your data with third parties",
-        "privateKeys": "We do not store your private keys (we never have access to them)",
+        "sellData": "We do not sell your data.",
+        "privateKeys": "Signing a request does not give the requesting site your private key.",
         "telemetry": "We do not run analytics or telemetry in the extension"
       }
     },
@@ -213,20 +215,21 @@
     },
     "recaptcha": {
       "title": "Google reCAPTCHA",
-      "description": "Our contact form uses Google reCAPTCHA v3 to prevent spam. This service may collect hardware and software information. See Google's",
+      "description": "When enabled, Google reCAPTCHA v3 checks contact and TestFlight submissions for spam. It may collect information about your device and software. See Google’s",
       "privacyPolicy": "Privacy Policy",
       "and": "and",
       "termsOfService": "Terms of Service"
     },
     "resend": {
       "title": "Resend",
-      "description": "We use Resend to process contact form submissions. Your contact information is transmitted to Resend to deliver emails. See Resend's",
+      "description": "Resend delivers our newsletters, contact emails, TestFlight requests and uninstall feedback. It processes the email addresses and message content needed for delivery. See Resend’s",
       "privacyPolicy": "Privacy Policy"
     },
     "nostrRelays": {
       "title": "Nostr Relays",
-      "description": "In Local mode, the extension connects directly to Nostr relays to fetch follow lists. These are public Nostr relays; their data handling practices vary. The extension only fetches public Kind 3 (follow list) events."
-    }
+      "description": "The extension contacts relays for features such as follow lists, profiles and event archives. Relay operators can see requests and apply their own data policies."
+    },
+    "ahrefs": "Ahrefs Web Analytics measures visits without analytics cookies."
   },
   "dataRetention": {
     "title": "Data Retention",

@@ -1,7 +1,7 @@
 ---
-title: "Gestion de Identidad Nostr"
-description: "Aprende a gestionar tu identidad Nostr con la extension WoT. Claves, perfiles, NIP-07 y las mejores practicas de seguridad para tus claves privadas."
-excerpt: "Tu identidad en Nostr es tu clave. Aprende a gestionarla, protegerla y usarla correctamente con la extension WoT."
+title: "Cómo gestionar tu identidad en Nostr"
+description: "Aprende a proteger tus claves, editar tu perfil y cambiar de cuenta en Nostr WoT. Usa NIP-07 para firmar eventos sin dar tu clave privada a los sitios web."
+excerpt: "Gestiona tus claves y tu perfil con la extensión Nostr WoT y revisa qué aplicaciones pueden pedirte una firma."
 date: "2026-03-11"
 author:
   name: "Leon Acosta"
@@ -14,8 +14,8 @@ tags:
   - "Claves"
   - "NIP-07"
 published: true
-seoTitle: "Gestion de Identidad Nostr — Claves y Perfiles"
-seoDescription: "Aprende a gestionar tu identidad Nostr con la extension WoT. Claves, perfiles, NIP-07 y las mejores practicas de seguridad para tus claves privadas."
+seoTitle: "Cómo gestionar tus claves y tu perfil en Nostr WoT"
+seoDescription: "Aprende a proteger tus claves, editar tu perfil y cambiar de cuenta en Nostr WoT. Usa NIP-07 para firmar eventos sin dar tu clave privada a los sitios web."
 ogImage: "/images/illustrations/managing-identity.webp"
 translationKey: "managing-identity"
 difficulty: "beginner"
@@ -23,70 +23,67 @@ order: 2
 updated: "2026-10-01"
 ---
 
-En Nostr, no tienes una cuenta en un servidor. Tu identidad es un par de claves criptograficas: una clave publica (npub) que te identifica y una clave privada (nsec) que te permite firmar eventos. La extension Nostr WoT se encarga de gestionar estas claves de forma segura para que no tengas que preocuparte por los detalles tecnicos.
+En Nostr, tu identidad se basa en un par de claves. La clave pública (npub) te identifica. La clave privada (nsec) te permite firmar eventos. Puedes usar la misma identidad en distintas aplicaciones.
 
-## Que es NIP-07?
+## ¿Qué es NIP-07?
 
-NIP-07 es un estandar de Nostr que define como las aplicaciones web pueden solicitar a una extension del navegador que firme eventos. En lugar de pegar tu clave privada en cada aplicacion que usas, la extension actua como intermediario seguro.
+NIP-07 permite que las aplicaciones web soliciten firmas a una extensión del navegador sin tener acceso a tu clave privada.
 
-Cuando un cliente Nostr como Primal, Snort o Coracle necesita firmar algo — una nota, una reaccion, un zap — le pide a la extension que lo haga. Tu clave privada nunca sale de la extension.
+Cuando publicas una nota o una reacción desde un cliente como Primal, Snort o Coracle, el cliente solicita una firma a la extensión. Nostr WoT comprueba los permisos del sitio y, si hace falta, te pide que revises la solicitud.
 
 <Callout type="tip">
-NIP-07 es el equivalente a usar una llave de seguridad para tu banco. Los sitios web solicitan una firma, y la extension decide si otorgarla. Tu clave privada permanece protegida en todo momento.
+Antes de aprobar una firma, comprueba qué sitio la solicita, qué cuenta está activa y qué acción vas a autorizar.
 </Callout>
 
-## Tu Perfil Nostr
+## Tu perfil de Nostr
 
 Abre la extensión y elige **Editar perfil** en la sección de cuenta. Cambia nombre visible, biografía, foto, portada y campos públicos opcionales. Los controles de foto y portada abren el editor de imágenes; sus etiquetas de alto contraste se distinguen sobre imágenes claras y oscuras.
 
 Revisa la vista previa antes de confirmar la publicación. La extensión firma y publica un evento kind:0 con la identidad activa y actualiza su caché local. Otros clientes deben obtener el evento para mostrar los cambios; el tiempo depende de sus relays y cachés. Los campos del perfil son públicos. No incluyas claves privadas ni palabras de recuperación.
 
-## Seguridad de tus Claves
+## Protege tus claves y recupera el acceso
 
-La clave privada es el activo mas importante de tu identidad Nostr. Perderla significa perder el acceso permanente a tu cuenta. Que alguien la obtenga significa que puede hacerse pasar por ti.
+Usa una contraseña local única y segura y configura el bloqueo automático. No compartas claves privadas ni palabras de recuperación en sitios, mensajes o capturas de pantalla.
 
-### Mejores Practicas
+La contraseña local desbloquea las claves guardadas en este navegador. No puede recrear una identidad perdida. Al cambiar de dispositivo, usa el método de recuperación correspondiente a cada cuenta.
 
-- **Nunca compartas tu nsec.** Ni en mensajes directos, ni en formularios, ni en capturas de pantalla.
-- **Guarda un respaldo fisico.** Escribe tu nsec en papel y guardalo en un lugar seguro, o usa un gestor de contrasenas confiable.
-- **Usa la contrasena local de la extension.** Cifra tus claves para que, incluso si alguien accede a tu navegador, no pueda extraerlas sin la contrasena.
-- **No reutilices claves.** Si sospechas que tu clave fue comprometida, genera una nueva y publica un evento de migracion.
+Guarda las palabras en orden y en privado. También puedes [recuperar esta cuenta](/guides/import-nostr-account) con su clave privada o una copia cifrada compatible y su contraseña. No hay un restablecimiento por correo que sustituya una clave perdida.
 
 <Callout type="tip">
-La extension cifra tu clave privada con AES-256-GCM usando tu contrasena local. Los datos cifrados se almacenan en el almacenamiento seguro del navegador, no en texto plano.
+Si usas una ruta de derivación personalizada, guárdala junto con tus datos de recuperación y verifica la clave pública tras restaurar la cuenta. Las claves importadas por separado y los firmantes remotos requieren su propio método de recuperación.
 </Callout>
 
-## Multiples Cuentas
+## Cómo cambiar de cuenta
 
-La extension permite gestionar mas de una identidad Nostr. Esto es util si mantienes cuentas separadas para distintos propositos — una personal y una profesional, por ejemplo.
+Puedes gestionar varias identidades en la extensión, por ejemplo, una personal y otra profesional.
 
-1. Abre la configuracion de la extension.
-2. Ve a la seccion de cuentas.
-3. Haz clic en **Agregar Cuenta** y sigue el proceso de creacion o importacion.
-4. Cambia entre cuentas desde el menu desplegable en el popup principal.
+1. Abre la extensión.
+2. Abre el selector de cuentas desde tu perfil.
+3. Si necesitas otra cuenta, elige la opción para añadirla y sigue los pasos de creación o importación.
+4. Selecciona la cuenta que quieres usar y comprueba su clave pública.
 
-Cada cuenta tiene su propio grafo de confianza, permisos y configuracion de wallet.
+Cada cuenta tiene su propio grafo de confianza, sus permisos y su configuración de cartera.
 
-{/* TODO: Video del proceso de cambio entre cuentas */}
+{/* TODO: Vídeo del proceso de cambio entre cuentas */}
 
-## Exportar tus Claves
+## Cómo exportar tu clave privada
 
-Si necesitas migrar a otra extension o hacer un respaldo, puedes exportar tu clave privada.
+Si tu cuenta guarda la clave privada en la extensión, puedes exportarla para migrar a otra aplicación o hacer una copia de seguridad.
 
-1. Abre la configuracion de la extension.
-2. Ingresa tu contrasena local para desbloquear la clave.
-3. Copia tu nsec y guardalo en un lugar seguro.
+1. Abre las opciones de la cuenta que quieres exportar.
+2. Busca la opción para exportar la clave privada y confirma tu contraseña local si se te solicita.
+3. Guarda tu nsec en un lugar seguro.
 
-Recuerda: una vez copiada, esa clave te da control total sobre tu identidad. Tratala con el mismo cuidado que una contrasena maestra.
+Cualquiera que tenga esa clave puede firmar en tu nombre. Evita dejarla en el portapapeles o en archivos sin protección.
 
-## Que Sigue?
+## ¿Qué sigue?
 
-Con tu identidad configurada, es momento de entender como funciona la [Web of Trust](/guides/entendiendo-web-of-trust) y como puede ayudarte a filtrar el ruido en Nostr.
+Descubre cómo funciona la [Web of Trust](/guides/entendiendo-web-of-trust) y cómo puede ayudarte a filtrar el ruido en Nostr.
 
 ## Vista previa y finalización
 
-Cuando ya existe una frase de recuperación principal, **Crear nueva** abre **Nueva subcuenta**. Usa esa frase con otra ruta de derivación; no genera una segunda frase. Puedes cambiar el nombre. Las claves públicas npub y hex aparecen debajo de sus etiquetas, en color de acento y abreviadas en el centro. Sus iconos copian el valor completo. **Avanzado** está debajo de las claves y abre el editor de ruta; conserva la propuesta salvo que necesites otra.
+Cuando ya existe una frase de recuperación principal, **Crear otra cuenta** abre **Nueva subcuenta**. Usa esa frase con otra ruta de derivación; no genera una segunda frase. Puedes cambiar el nombre. Las claves públicas npub y hex aparecen debajo de sus etiquetas, en color de acento y abreviadas en el centro. Sus iconos copian el valor completo. **Ruta personalizada** está debajo de las claves y abre el editor de ruta; conserva la propuesta salvo que necesites otra.
 
 Las sugerencias muestran nombres y fotos pequeñas de perfiles públicos verificados cuando están disponibles. Comparten una caché de 30 minutos y hasta 500 perfiles; los datos que faltan se consultan en purplepag.es. Se envía la clave pública del autor al directorio; las imágenes se cargan desde su propio servidor. Sin perfil se muestra la clave abreviada. La carga no bloquea la selección ni **Omitir por ahora**.
 
-La pantalla final coloca el resumen y **Comenzar** abajo. Muestra nombre y clave pública copiable; solo las subcuentas derivadas se describen como procedentes de la frase principal. Una cuenta nueva puede usar reglas globales o copiar excepciones por sitio de otra cuenta. Los permisos de autenticación siguen separados.
+La confirmación se cierra automáticamente. Comprueba la clave pública en tu cuenta. Solo las subcuentas derivadas comparten la frase principal. Las cuentas nuevas pueden usar reglas globales o copiar excepciones por sitio de otra cuenta. Los permisos de autenticación siguen separados.

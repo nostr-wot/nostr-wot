@@ -1,7 +1,7 @@
 ---
-title: "Nostr Trust Score Explained: How Trust Is Calculated"
-description: "Learn how Nostr Web of Trust calculates trust scores using social distance, mutual follows, bridging nodes, and path diversity."
-excerpt: "Trust scores go beyond binary follow checks. Learn exactly how the Web of Trust calculates a 0-to-1 score for any Nostr pubkey based on distance, mutual follows, path count, and bridging bonuses."
+title: "How an early Nostr WoT model calculated trust scores"
+description: "This March 2026 example used social distance, mutual follows and paths to estimate how closely two Nostr accounts were connected. The API has since changed."
+excerpt: "Our March 2026 example shows how connections affected an early trust score. Never use a score to approve a payment."
 date: "2026-03-12"
 author:
   name: "Leon Acosta"
@@ -20,11 +20,13 @@ tags:
   - "Nostr"
   - "Web of Trust"
 published: true
-seoTitle: "Nostr Trust Score Explained: How Trust Is Calculated"
-seoDescription: "Deep dive into how Nostr Web of Trust calculates trust scores. Understand distance decay, mutual follows, bridging bonuses, and path diversity scoring."
+seoTitle: "How an early Nostr WoT model calculated trust scores"
+seoDescription: "This March 2026 example used social distance, mutual follows and paths to estimate how closely two Nostr accounts were connected. The API has since changed."
 ogImage: "/images/blog/trust-score/og.jpg"
 translationKey: "nostr-trust-score-explained"
 ---
+
+> **Editor’s note** This March 2026 example uses an outdated bonus formula and API fields. Scores describe social connections. Never use them to authorize zaps or other payments. In v0.8.25, [the `window.nostr.wot` API](https://github.com/nostr-wot/nostr-wot-extension/blob/v0.8.25/docs/wot.md#page-api) is off until you enable Web of Trust under Menu → Experimental.
 
 When you use the Nostr Web of Trust extension, every pubkey gets a **trust score** between 0 and 1. But what does that number actually mean? And how is it calculated?
 

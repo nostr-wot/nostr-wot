@@ -3,7 +3,7 @@ import { withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import ProfilePageContent from "./ProfilePageContent";
-import { generateAlternates } from "@/lib/metadata";
+import { generateAlternates, getFullUrl } from "@/lib/metadata";
 import { type Locale } from "@/i18n/config";
 import { fetchNostrProfileMetadata, type ServerProfileMetadata } from "@/lib/server/fetchNostrMetadata";
 import { hexToNpub } from "@/lib/graph/transformers";
@@ -63,10 +63,9 @@ async function pageMetadata({
   const npub = pubkey.startsWith("npub") ? pubkey : hexToNpub(pubkey);
   const name = initial?.displayName || initial?.name || shortenNpub(npub);
 
-  const title = `${name} — ${t("title")}`;
+  const title = `${name} · ${t("title")} · Nostr`;
   const description =
-    initial?.about?.slice(0, 157) ||
-    `${name} on Nostr. ${t("description")}`;
+    initial?.about?.trim() || `${name}. ${t("description")}`;
 
   return {
     title,
@@ -95,18 +94,17 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
     () => null,
   );
   const npub = pubkey.startsWith("npub") ? pubkey : hexToNpub(pubkey);
-  const canonical = `https://nostrwot.com${locale === "en" ? "" : `/${locale}`}/profile/${npub}`;
+  const canonical = getFullUrl(`/profile/${npub}`, locale as Locale);
   const jsonLd = buildPersonJsonLd(initialProfile, npub, canonical);
 
   return (
-    <>
+    <main>
       <script
         type="application/ld+json"
-        // eslint-disable-next-line react/no-danger
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <ProfilePageContent pubkey={pubkey} initialProfile={initialProfile} />
-    </>
+    </main>
   );
 }
 

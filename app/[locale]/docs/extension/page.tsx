@@ -1,63 +1,34 @@
+import { sectionMetadata } from "@/components/docs/metadata";
 import { IntegrationRecipes } from '@/components/docs/IntegrationRecipes';
-import { withMetadataPolicy } from '@/lib/metadata-policy';
-import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { CodeBlock, InlineCode, ScrollReveal } from "@/components/ui";
-import { generateAlternates, generateOpenGraph, generateTwitter } from "@/lib/metadata";
-import { type Locale } from "@/i18n/config";
 
-type Props = {
-  params: Promise<{ locale: string }>;
-};
-
-async function pageMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations("docs");
-  const title = `${t("extensionApi.title")} | ${t("meta.title")}`;
-  const description = t("extensionApi.metaDescription");
-
-  return {
-    title,
-    description,
-    keywords: ["nostr wot extension api", "NIP-07 wot"],
-    alternates: generateAlternates("/docs/extension", locale as Locale),
-    openGraph: generateOpenGraph({
-      title,
-      description,
-      path: "/docs/extension",
-      locale: locale as Locale,
-    }),
-    twitter: generateTwitter({ title, description }),
-  };
-}
+export const generateMetadata = sectionMetadata("extension", ["nostr wot extension api", "NIP-07 wot"]);
 
 interface TableRow {
   name: string;
   type: string;
-  default?: string;
   description: string;
 }
 
-async function ParamTable({ rows, hasDefault }: { rows: TableRow[]; hasDefault?: boolean }) {
+async function ParamTable({ rows }: { rows: TableRow[] }) {
   const t = await getTranslations("docs.extensionApi");
   return (
     <div className="overflow-x-auto mb-6 not-prose">
       <table className="w-full text-sm border border-gray-200 dark:border-gray-700 rounded-lg">
         <thead className="bg-gray-50 dark:bg-gray-800">
           <tr>
-            <th className="text-left p-3 font-semibold">{t("name")}</th>
-            <th className="text-left p-3 font-semibold">{t("type")}</th>
-            {hasDefault && <th className="text-left p-3 font-semibold">{t("default")}</th>}
-            <th className="text-left p-3 font-semibold">{t("description")}</th>
+            <th scope="col" className="text-left p-3 font-semibold">{t("name")}</th>
+            <th scope="col" className="text-left p-3 font-semibold">{t("type")}</th>
+            <th scope="col" className="text-left p-3 font-semibold">{t("description")}</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
             <tr key={row.name}>
-              <td className="p-3 border-t border-gray-200 dark:border-gray-700"><code className="text-primary">{row.name}</code></td>
+              <th scope="row" className="text-left font-normal p-3 border-t border-gray-200 dark:border-gray-700"><InlineCode>{row.name}</InlineCode></th>
               <td className="p-3 border-t border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400">{row.type}</td>
-              {hasDefault && <td className="p-3 border-t border-gray-200 dark:border-gray-700">{row.default || "-"}</td>}
               <td className="p-3 border-t border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400">{row.description}</td>
             </tr>
           ))}
@@ -72,9 +43,7 @@ async function MethodSection({ id, title, description, params, returns, example,
   title: string;
   description: string;
   params?: TableRow[];
-  hasDefault?: boolean;
   returns: string;
-  returnsDesc?: string;
   example: string;
   children?: React.ReactNode;
 }) {
@@ -89,7 +58,7 @@ async function MethodSection({ id, title, description, params, returns, example,
       {params && params.length > 0 && (
         <>
           <h4 className="font-semibold mb-2">{t("parameters")}</h4>
-          <ParamTable rows={params} hasDefault={params.some(p => p.default)} />
+          <ParamTable rows={params} />
         </>
       )}
 
@@ -322,5 +291,3 @@ console.log(plaintext); // "Secret message"`}
     </article>
   );
 }
-
-export const generateMetadata = withMetadataPolicy(pageMetadata);

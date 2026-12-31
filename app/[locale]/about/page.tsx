@@ -1,25 +1,19 @@
-import sdkCatalog from '@/data/docs/sdk-v4.json';
-import { serializeJsonLd } from '@/lib/serialize-jsonld';
-import { withMetadataPolicy } from '@/lib/metadata-policy';
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { ScrollReveal, LinkButton, Section, SectionHeader, FeatureCard, CodeBlock, TerminalBlock, WotGraphIllustration } from "@/components/ui";
-import {
-  ShieldIcon,
-  BellIcon,
-  SearchIcon,
-  StarIcon,
-  ArrowDownIcon,
-  KeyIcon,
-  LightningIcon,
-  CodeBracketsIcon,
-} from "@/components/icons";
-import { ReactNode } from "react";
-import { generateAlternates, generateOpenGraph, generateTwitter } from "@/lib/metadata";
+import { GuideLink } from "@/components/features/GuideLink";
+import { SignerActions } from "@/components/features/SignerActions";
+import { NetworkHub } from "@/components/illustrations/NetworkHub";
+import { ChevronRightIcon, KeyIcon, LightningIcon, LockOutlineIcon } from "@/components/icons";
+import { focusRing, LinkButton, PageHero, Section, WotGraphIllustration } from "@/components/ui";
 import { type Locale } from "@/i18n/config";
+import { Link } from "@/i18n/routing";
+import { guideHref } from "@/lib/guides";
+import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl } from "@/lib/metadata";
+import { withMetadataPolicy } from "@/lib/metadata-policy";
+import { JsonLd } from "@/lib/jsonld";
 
 type Props = {
-  params: Promise<{ locale: string }>;
+  params: Promise<{ locale: Locale }>;
 };
 
 async function pageMetadata({ params }: Props): Promise<Metadata> {
@@ -32,62 +26,43 @@ async function pageMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     keywords: ["nostr signer", "lightning wallet", "nostr identity", "nostr interoperability", "web of trust"],
-    alternates: generateAlternates("/about", locale as Locale),
+    alternates: generateAlternates("/about", locale),
     openGraph: generateOpenGraph({
       title,
       description,
       path: "/about",
-      locale: locale as Locale,
+      locale,
     }),
     twitter: generateTwitter({ title, description }),
   };
 }
 
-const WHY_WORKS_CARDS = ["oneHop", "twoHop", "threeHop"];
+const topics = [
+  { id: "identity", guide: "managing-identity", Icon: KeyIcon },
+  { id: "signing", guide: "site-permissions", Icon: LockOutlineIcon },
+  { id: "wallet", guide: "setting-up-wallet", Icon: LightningIcon },
+] as const;
 
-const USE_CASES: Array<{ key: string; Icon: (props: { className?: string }) => ReactNode }> = [
-  { key: "spamFiltering", Icon: ShieldIcon },
-  { key: "trustScores", Icon: StarIcon },
-  { key: "smartNotifications", Icon: BellIcon },
-  { key: "contentDiscovery", Icon: SearchIcon },
-];
+const resources = [
+  { id: "sdk", href: "/docs/sdk/wot" },
+  { id: "oracle", href: "/docs/oracle" },
+  { id: "build", href: "/download#build-from-source" },
+] as const;
 
-const ARCHITECTURE_BLOCKS = [
-  {
-    key: "yourApp",
-    width: "max-w-md",
-    classes: "bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800"
-  },
-  {
-    key: "extension",
-    width: "max-w-md",
-    classes: "bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800"
-  },
-];
+const textLink = `rounded font-medium text-primary-dark hover:underline dark:text-indigo-300 ${focusRing}`;
 
-const ARCHITECTURE_OPTIONS = [
-  {
-    key: "localIndex",
-    width: "w-48",
-    classes: "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800"
-  },
-  {
-    key: "oracle",
-    width: "w-48",
-    classes: "bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800"
-  },
-];
-
-export default async function AboutPage() {
+export default async function AboutPage({ params }: Props) {
+  const { locale } = await params;
   const t = await getTranslations("about");
+  const nav = await getTranslations("common.nav");
 
-  // JSON-LD structured data
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "AboutPage",
     "name": t("meta.title"),
     "description": t("meta.description"),
-    "url": "https://nostrwot.com/about",
+    "url": getFullUrl("/about", locale),
+    "inLanguage": locale,
     "mainEntity": {
       "@type": "Organization",
       "name": "Nostr Web of Trust",
@@ -97,261 +72,79 @@ export default async function AboutPage() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <main>
-      {/* Hero Section */}
-      <section className="bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-950 py-20">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <ScrollReveal animation="fade-down">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6 text-gray-900 dark:text-white">{t("hero.title")}</h1>
-          </ScrollReveal>
-          <ScrollReveal animation="fade-up" delay={100}>
-            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">{t("hero.subtitle")}</p>
-          </ScrollReveal>
-          <ScrollReveal animation="fade-up" delay={200}>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-4">
-              {t("hero.founder")}{" "}
-              <a href="https://leonacosta.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary-dark underline">
-                Leon Acosta
-              </a>
-            </p>
-          </ScrollReveal>
-        </div>
-      </section>
-
-      <Section padding="md">
-        <SectionHeader title={t("product.title")} description={t("product.subtitle")} />
-        <div className="grid sm:grid-cols-2 gap-6">
-          {[
-            { key: "identity", Icon: KeyIcon },
-            { key: "signing", Icon: ShieldIcon },
-            { key: "wallet", Icon: LightningIcon },
-            { key: "developers", Icon: CodeBracketsIcon },
-          ].map(({ key, Icon }) => (
-            <FeatureCard key={key}
-              icon={<span aria-hidden="true"><Icon className="w-7 h-7 text-primary" /></span>}
-              title={t(`product.${key}.title`)} description={t(`product.${key}.description`)} />
-          ))}
-        </div>
-        <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <LinkButton href="/download">{t("cta.getExtension")}</LinkButton>
-          <LinkButton href="/docs" variant="outline">{t("cta.readDocs")}</LinkButton>
-        </div>
-      </Section>
-
-      {/* Web of Trust capability */}
-      <Section padding="md">
-        <ScrollReveal animation="fade-up">
-          <SectionHeader title={t("problem.title")} />
-          <p className="text-lg text-gray-600 dark:text-gray-400 text-center mb-12 max-w-3xl mx-auto">
-            {t("problem.description")}{" "}
-            <strong className="text-gray-900 dark:text-white">{t("problem.socialDistance")}</strong>
-            {t("problem.descriptionContinued")}
+        <PageHero
+          title={t("hero.title")}
+          subtitle={t("hero.subtitle")}
+          align="left"
+          network="hub"
+          artwork={<NetworkHub />}
+        >
+          <SignerActions />
+          <p className="mt-5 text-sm text-gray-600 dark:text-gray-400">
+            {t("hero.founder")}{" "}
+            <a href="https://leonacosta.com" target="_blank" rel="noopener noreferrer" className={textLink}>
+              Leon Acosta
+            </a>
           </p>
-        </ScrollReveal>
+        </PageHero>
 
-        {/* Animated Web of Trust Graph */}
-        <ScrollReveal animation="zoom-in">
-          <WotGraphIllustration className="mb-12" />
-        </ScrollReveal>
+        <nav aria-label={nav("guides")} className="border-y border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+          <ul className="mx-auto grid max-w-6xl divide-y divide-gray-200 px-6 py-3 md:grid-cols-3 md:divide-x md:divide-y-0 md:py-6 dark:divide-gray-800">
+            {topics.map(({ id, Icon, guide }) => (
+              <li key={id} className="py-3 md:px-6 md:py-0 md:first:pl-0 md:last:pr-0">
+                <GuideLink
+                  locale={locale}
+                  guide={guide}
+                  Icon={Icon}
+                  title={t(`product.${id}.title`)}
+                  description={t(`product.${id}.description`)}
+                  variant="compact"
+                />
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-        <ScrollReveal animation="fade-up" delay={400}>
-          <div className="bg-gray-100 dark:bg-gray-800 rounded-xl p-8">
-            <h3 className="font-semibold text-lg mb-4 text-center">{t("whyWorks.title")}</h3>
-            <div className="grid md:grid-cols-3 gap-6 text-sm">
-              {WHY_WORKS_CARDS.map((card) => (
-                <div key={card} className="card-interactive p-4 rounded-lg bg-white dark:bg-gray-700">
-                  <strong className="block text-gray-900 dark:text-white mb-2">{t(`whyWorks.${card}.title`)}</strong>
-                  <p className="text-gray-600 dark:text-gray-400">{t(`whyWorks.${card}.description`)}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </ScrollReveal>
-      </Section>
-
-      {/* Architecture Section */}
-      <Section background="gray" padding="md">
-        <ScrollReveal animation="fade-up">
-          <SectionHeader title={t("architecture.title")} />
-        </ScrollReveal>
-        <div className="space-y-4">
-          {ARCHITECTURE_BLOCKS.map((block, i) => (
-            <ScrollReveal key={block.key} animation={i === 0 ? "fade-down" : "fade-up"} delay={i * 200}>
-              <div className="flex justify-center">
-                <div className={`${block.classes} border rounded-lg p-4 text-center ${block.width} w-full card-interactive`}>
-                  <strong className="block text-gray-900 dark:text-white">{t(`architecture.${block.key}.title`)}</strong>
-                  <span className="text-sm text-gray-500 dark:text-gray-400">{t(`architecture.${block.key}.description`)}</span>
-                </div>
-              </div>
-              {i < ARCHITECTURE_BLOCKS.length - 1 && (
-                <ScrollReveal animation="zoom-in" delay={(i + 1) * 100}>
-                  <div className="text-center text-2xl text-gray-400 mt-4">
-                    <ArrowDownIcon className="w-6 h-6 mx-auto animate-bounce" />
-                  </div>
-                </ScrollReveal>
-              )}
-            </ScrollReveal>
-          ))}
-
-          <ScrollReveal animation="zoom-in" delay={300}>
-            <div className="text-center text-2xl text-gray-400">
-              <ArrowDownIcon className="w-6 h-6 mx-auto animate-bounce" style={{ animationDelay: "0.2s" }} />
-            </div>
-          </ScrollReveal>
-
-          <ScrollReveal animation="fade-up" delay={400}>
-            <div className="flex justify-center items-center gap-4 flex-wrap">
-              {ARCHITECTURE_OPTIONS.map((option, i) => (
-                <div key={option.key} className="contents">
-                  {i > 0 && <span className="text-gray-400 font-medium">{t("architecture.or")}</span>}
-                  <div
-                    className={`${option.classes} border rounded-lg p-4 text-center ${option.width} card-interactive`}
-                  >
-                    <strong className="block text-gray-900 dark:text-white">{t(`architecture.${option.key}.title`)}</strong>
-                    <span className="text-sm text-gray-500 dark:text-gray-400">{t(`architecture.${option.key}.description`)}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </ScrollReveal>
-
-          <ScrollReveal animation="zoom-in" delay={500}>
-            <div className="text-center text-2xl text-gray-400">
-              <ArrowDownIcon className="w-6 h-6 mx-auto animate-bounce" style={{ animationDelay: "0.4s" }} />
-            </div>
-          </ScrollReveal>
-
-          <ScrollReveal animation="fade-up" delay={600}>
-            <div className="flex justify-center">
-              <div className="bg-gray-200 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg p-4 text-center max-w-md w-full card-interactive">
-                <strong className="block text-gray-900 dark:text-white">{t("architecture.relays.title")}</strong>
-                <span className="text-sm text-gray-500 dark:text-gray-400">{t("architecture.relays.description")}</span>
-              </div>
-            </div>
-          </ScrollReveal>
-        </div>
-      </Section>
-
-      {/* Use Cases Section */}
-      <Section padding="md">
-        <ScrollReveal animation="fade-up">
-          <SectionHeader title={t("useCases.title")} description={t("useCases.subtitle")} />
-        </ScrollReveal>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {USE_CASES.map((useCase, i) => (
-            <ScrollReveal key={useCase.key} animation="fade-up" delay={i * 100}>
-              <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 card-interactive h-full">
-                <useCase.Icon className="w-12 h-12 mb-4" />
-                <h3 className="font-semibold mb-2">{t(`useCases.${useCase.key}.title`)}</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400">{t(`useCases.${useCase.key}.description`)}</p>
-              </div>
-            </ScrollReveal>
-          ))}
-        </div>
-      </Section>
-
-      {/* Code Examples Section */}
-      <Section background="gray" padding="md">
-        <ScrollReveal animation="fade-up">
-          <SectionHeader title={t("codeExamples.title")} />
-        </ScrollReveal>
-        <div className="grid md:grid-cols-2 gap-6">
-          <ScrollReveal animation="fade-right" delay={100}>
-            <CodeBlock
-              language="typescript"
-              code={sdkCatalog.tasks.find(task => task.id === 'quickstart')!.code}
-            />
-          </ScrollReveal>
-          <ScrollReveal animation="fade-left" delay={200}>
-            <TerminalBlock
-              commands={[
-                "# Query social distance between two users",
-                'curl "https://wot-oracle.mappingbitcoin.com/distance?from=PUBKEY1&to=PUBKEY2"',
-                "",
-                "# Selected fields from a successful response",
-                '{ "hops": 2, "paths": 5 }',
-              ]}
-            />
-          </ScrollReveal>
-        </div>
-      </Section>
-
-      {/* Playground Section */}
-      <Section padding="md" className="overflow-hidden">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          <ScrollReveal animation="fade-right" className="order-2 lg:order-1">
-            <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-br from-orange-500/20 to-amber-500/20 rounded-3xl blur-3xl" />
-              <div className="relative bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-900/40 dark:to-amber-900/40 rounded-3xl p-8 border border-orange-200 dark:border-orange-800">
-                <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="w-3 h-3 rounded-full bg-red-500" />
-                    <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                    <div className="w-3 h-3 rounded-full bg-green-500" />
-                  </div>
-                  <div className="space-y-3 text-sm font-mono">
-                    <p className="text-gray-500 dark:text-gray-400"># {t("playground.notice.steps.step1")}</p>
-                    <p className="text-gray-900 dark:text-white">git clone https://github.com/nostr-wot/nostr-wot-extension.git</p>
-                    <p className="text-gray-500 dark:text-gray-400 mt-4"># {t("playground.notice.steps.step2")}</p>
-                    <p className="text-gray-500 dark:text-gray-400"># {t("playground.notice.steps.step3")}</p>
-                    <p className="text-gray-500 dark:text-gray-400"># {t("playground.notice.steps.step4")}</p>
-                    <p className="text-gray-500 dark:text-gray-400"># {t("playground.notice.steps.step5")}</p>
-                  </div>
-                </div>
-                <p className="text-xs text-orange-600 dark:text-orange-400 mt-4 text-center font-medium">{t("playground.notice.alternativeTitle")}</p>
-                <p className="text-sm text-orange-700 dark:text-orange-300 mt-2 text-center">{t("playground.notice.note")}</p>
-              </div>
-            </div>
-          </ScrollReveal>
-          <ScrollReveal animation="fade-left" delay={200} className="order-1 lg:order-2">
+        <Section padding="sm">
+          <div className="grid items-center gap-10 md:grid-cols-2 lg:gap-16">
             <div>
-              <div className="inline-flex items-center gap-2 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 px-3 py-1 rounded-full text-sm font-medium mb-6">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                {t("playground.badge")}
+              <h2 className="text-3xl font-bold text-balance md:text-4xl tracking-tight">{t("network.title")}</h2>
+              <p className="mt-4 text-lg leading-relaxed text-gray-600 dark:text-gray-300">{t("network.description")}</p>
+              <p className="mt-4 leading-relaxed text-gray-600 dark:text-gray-400">{t("network.example")}</p>
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
+                <LinkButton href="/playground">{t("network.tryButton")}</LinkButton>
+                <Link href={guideHref("understanding-wot", locale)} className={textLink}>{t("network.guide")}</Link>
               </div>
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">{t("playground.title")}</h2>
-              <p className="text-lg text-gray-600 dark:text-gray-400 mb-6">{t("playground.description")}</p>
-              <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4 mb-8">
-                <h3 className="font-semibold text-green-800 dark:text-green-200 mb-2">{t("playground.notice.title")}</h3>
-                <p className="text-sm text-green-700 dark:text-green-300 mb-3">{t("playground.notice.description")}</p>
-                <a
-                  href={t("playground.notice.chromeStoreUrl")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-                >
-                  {t("playground.notice.chromeStoreButton")}
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                  </svg>
-                </a>
-              </div>
-              <LinkButton href="/playground" className="hover-lift">{t("playground.tryButton")}</LinkButton>
             </div>
-          </ScrollReveal>
-        </div>
-      </Section>
-
-      {/* CTA Section */}
-      <Section background="gray" padding="md">
-        <ScrollReveal animation="zoom-in">
-          <div className="text-center">
-            <h2 className="text-3xl font-bold mb-4">{t("cta.title")}</h2>
-            <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">{t("cta.subtitle")}</p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <LinkButton href="/docs" className="hover-lift">{t("cta.readDocs")}</LinkButton>
-              <LinkButton href="/download" variant="secondary" className="hover-lift">{t("cta.getExtension")}</LinkButton>
+            <div aria-hidden="true" className="md:order-first">
+              <WotGraphIllustration className="mx-auto max-w-sm" />
             </div>
           </div>
-        </ScrollReveal>
-      </Section>
+        </Section>
+
+        <Section padding="sm" className="border-t border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+          <div className="grid gap-6 md:grid-cols-2 lg:gap-16">
+            <div>
+              <h2 className="text-2xl font-bold md:text-3xl tracking-tight">{t("developers.title")}</h2>
+              <p className="mt-3 mb-5 max-w-md leading-relaxed text-gray-600 dark:text-gray-400">{t("developers.description")}</p>
+              <Link href="/docs" className={textLink}>{nav("docs")}</Link>
+            </div>
+            <ul className="divide-y divide-gray-200 dark:divide-gray-800">
+              {resources.map(({ id, href }) => (
+                <li key={id}>
+                  <Link href={href} className={`flex items-center justify-between gap-4 rounded py-4 font-medium hover:text-primary-dark dark:hover:text-indigo-300 ${focusRing}`}>
+                    {t(`developers.${id}`)}
+                    <span aria-hidden="true" className="shrink-0 text-primary-dark dark:text-indigo-300">
+                      <ChevronRightIcon className="size-5" />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Section>
       </main>
     </>
   );

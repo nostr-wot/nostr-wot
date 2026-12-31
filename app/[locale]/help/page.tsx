@@ -12,7 +12,7 @@ type Props = { params: Promise<{ locale: string }> };
 
 async function pageMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'help' });
+  const t = await getTranslations({ locale, namespace: 'help.meta' });
   const title = t('title');
   const description = t('description');
   return { title, description, alternates: generateAlternates('/help', locale as Locale),

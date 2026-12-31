@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Présentation",
-    "description": "Nostr Web of Trust — Réseaux sociaux décentralisés sans spam. Sans autorité centrale. Scores de confiance basés sur la distance dans le graphe social."
+    "title": "Présentation de Nostr WoT, de l’extension et du SDK",
+    "description": "Découvrez la signature et les paiements Lightning avec Nostr WoT. Explorez le graphe social et l’Oracle à partir d’un avis publié sur Mapping Bitcoin."
   },
   "nav": {
     "hint": "← → POUR NAVIGUER  ·  ESC POUR RÉINITIALISER"
@@ -10,153 +10,130 @@
     "label": "nostrwot.com",
     "titleLine1": "Réseau de <highlight>confiance</highlight>",
     "titleLine2": "pour <brand>Nostr.</brand>",
-    "subtitle": "Des réseaux décentralisés sans spam.\nAucune autorité centrale. Aucun gardien."
+    "subtitle": "Connectez-vous. Envoyez des zaps.\nExplorez les liens entre comptes."
   },
   "slide1": {
     "label": "Contexte",
-    "titleLine1": "Ajouter des avis",
-    "titleLine2": "aux <highlight>lieux Bitcoin.</highlight>",
-    "description": "<mb>MappingBitcoin</mb> référence plus de 24 000 lieux dans le monde. Mais sans avis ni évaluations, ce n'est qu'un annuaire — la confiance manque. Personne dans l'écosystème Bitcoin ne résout ce problème."
+    "titleLine1": "Un café accepte",
+    "titleLine2": "<highlight>le bitcoin.</highlight>",
+    "description": "<mb>Mapping Bitcoin</mb> vous indique où aller. Avant de partir, une question se pose. Quelqu’un que vous suivez a-t-il déjà payé sur place ?"
   },
   "slide16": {
     "label": "Contexte",
     "titleLine1": "Pourquoi",
     "titleLine2": "<highlight>Nostr ?</highlight>",
-    "description": "Nostr est nativement conçu pour Bitcoin. Nous avons construit des avis, des évaluations et la vérification de lieux par-dessus — en utilisant la propriété d'e-mail et de domaine comme preuve. Une véritable couche de confiance pour de vrais lieux.",
-    "feat1": "Protocole natif Bitcoin — sans intermédiaires",
-    "feat2": "Avis et évaluations pour plus de 24 000 lieux",
-    "feat3": "Vérification des lieux par e-mail et domaine"
+    "description": "L’auteur signe son avis avec une clé Nostr. Les listes publiques d’abonnements permettent de voir ce qui vous relie à lui.",
+    "feat1": "Avis signés",
+    "feat2": "Notes de une à cinq étoiles",
+    "feat3": "Liens d’abonnement publics"
   },
   "slide2": {
     "label": "Problème #1",
-    "titleLine1": "Les avis Nostr",
-    "titleLine2": "= <red>spam instantané.</red>",
-    "description": "Nostr est le protocole naturel pour les avis natifs Bitcoin. Mais il est ouvert par conception — des avis ouverts sans résistance aux attaques Sybil sont immédiatement inondés de fausses données."
+    "titleLine1": "Cinq étoiles",
+    "titleLine2": "<red>de qui ?</red>",
+    "description": "Une personne peut créer plusieurs comptes. Si chaque note a le même poids, quelques voix peuvent en paraître des centaines."
   },
   "slide3": {
     "label": "Problème #2",
-    "titleLine1": "Le Web of Trust",
-    "titleLine2": "est <red>réservé aux développeurs.</red>",
-    "description": "Le Web of Trust existe en tant que concept. Les outils existants nécessitent des connaissances approfondies en cryptographie, une infrastructure auto-hébergée et une intégration personnalisée. Aucun utilisateur final ne peut l'utiliser. Aucun produit ne l'a rendu accessible."
+    "titleLine1": "Une signature",
+    "titleLine2": "<red>a ses limites.</red>",
+    "description": "La signature identifie la clé utilisée pour l’avis. Elle ne dit pas si l’auteur s’est rendu au café ou s’il partage vos goûts."
   },
   "slide4": {
     "label": "Problème #3",
-    "titleLine1": "Les clients =",
-    "titleLine2": "<red>centralisation.</red>",
-    "description": "La plupart des clients Nostr calculent le Web of Trust de manière isolée — chacun reconstruisant le graphe social depuis zéro. Aucune infrastructure partagée. Calcul lent. Dépendance constante à des services tiers. Le résultat ? Un protocole décentralisé avec des couches de confiance centralisées."
-  },
-  "slide5": {
-    "label": "Problème #4",
-    "titleLine1": "L'UX est",
-    "titleLine2": "<red>cassée.</red>",
-    "description": "Les extensions sont confuses. L'intégration est pénible. Tout semble trop technique, trop compliqué. Les clients plantent, se cassent ou ne fonctionnent tout simplement pas. Les gens normaux ne peuvent utiliser rien de tout cela."
-  },
-  "slide6": {
-    "label": "Problème #4",
-    "titleLine1": "L'UX",
-    "titleLine2": "est <red>cassée.</red>",
-    "description": "Oui, on l'a mis deux fois. Ce n'est pas un bug, c'est une blague."
+    "titleLine1": "Retrouver",
+    "titleLine2": "<red>le lien.</red>",
+    "description": "Pour relier deux comptes, une application doit récupérer des listes d’abonnements sur les relais. À elle de choisir les données à charger, conserver et actualiser."
   },
   "slide7": {
-    "label": "Solution #1",
-    "titleLine1": "Un WoT Oracle",
-    "titleLine2": "<highlight>haute performance.</highlight>",
-    "description": "Un moteur en Rust calculant la distance dans le graphe social du réseau Nostr en temps sub-milliseconde. Toute application peut interroger les scores de confiance via une API simple — aucune configuration requise.",
-    "feat1": "Requêtes de confiance en sous-milliseconde",
-    "feat2": "Parcours du graphe social en temps réel",
-    "feat3": "API ouverte — toute application, tout protocole"
+    "label": "Solution #2",
+    "titleLine1": "Mesurez la distance",
+    "titleLine2": "avec l’<highlight>Oracle.</highlight>",
+    "description": "L’Oracle indexe les listes publiques d’abonnements. Donnez-lui deux clés publiques pour rechercher le chemin le plus court dans la limite de sauts choisie.",
+    "feat1": "Distance en sauts",
+    "feat2": "Requêtes individuelles ou groupées",
+    "feat3": "API hébergée ou serveur Rust personnel"
   },
   "slide8": {
-    "label": "Solution #2",
+    "label": "Solution #3",
     "titleLine1": "Un SDK JavaScript",
     "titleLine2": "<highlight>pour les développeurs.</highlight>",
-    "description": "Un SDK prêt à l'emploi permettant à toute application Nostr d'intégrer le Web of Trust en quelques minutes. Filtrez le contenu, vérifiez les identités, pondérez les avis par distance de confiance. Aucune infrastructure à gérer.",
-    "feat1": "Intégration en 3 lignes",
-    "feat2": "Filtrage de contenu pondéré par la confiance",
-    "feat3": "Fonctionne sur tout client ou webapp Nostr"
+    "description": "Utilisez la distance sociale pour trier les avis ou filtrer un fil. Votre application choisit quoi afficher si le graphe ne révèle aucun chemin.",
+    "feat1": "TypeScript et hooks React",
+    "feat2": "Graphe local des abonnements",
+    "feat3": "Requêtes à l’Oracle avec @nostr-wot/wot"
   },
   "slide9": {
-    "label": "Solution #3",
-    "titleLine1": "Le <brand>bloqueur de spam</brand>",
-    "titleLine2": "<highlight>pour Nostr.</highlight>",
-    "description": "Une extension de navigateur qui fonctionne comme uBlock pour le web décentralisé. Identité, badges de confiance et portefeuille Lightning intégré — le tout en une seule installation. Le spam disparaît. Les zaps fonctionnent.",
-    "feat1": "Installez une fois — fonctionne sur toutes les apps Nostr",
-    "feat2": "Portefeuille Lightning intégré pour les zaps",
-    "feat3": "Fournisseur WebLN — les apps demandent des paiements sans friction"
+    "label": "Solution #1",
+    "titleLine1": "Une <brand>extension</brand>",
+    "titleLine2": "pour <highlight>Nostr.</highlight>",
+    "description": "Connectez-vous aux sites compatibles, vérifiez les demandes et envoyez des zaps. Activez la fonction expérimentale Web of Trust pour explorer les liens entre comptes.",
+    "feat1": "Signature NIP-07 avec autorisations par site",
+    "feat2": "Portefeuilles Lightning via NWC ou LNbits",
+    "feat3": "Demandes de paiement WebLN"
   },
   "slide10": {
     "label": "Démo en direct",
     "titleLine1": "Voyez-le",
     "titleLine2": "<highlight>en action.</highlight>",
-    "demoText": "nostrwot.com  ·  Extension Chrome en ligne",
-    "description": "Interrogez votre Web of Trust. Filtrez le bruit. Voyez la distance dans le graphe social devenir une couche de contenu anti-spam."
+    "demoText": "Ouvrir le terrain d’essai",
+    "description": "Recherchez deux comptes et voyez combien de sauts les relient dans le graphe indexé."
   },
   "slide11": {
     "label": "Module Identité",
     "titleLine1": "Gestion de",
     "titleLine2": "l'<highlight>identité.</highlight>",
-    "description": "Une couche d'identité complète pour Nostr — suffisamment simple pour tout le monde, suffisamment puissante pour les utilisateurs avancés.",
+    "description": "Choisissez un compte avant de signer. Vérifiez quel site fait la demande et ce qu’il souhaite faire.",
     "feat1": "Support multi-comptes",
     "feat2": "Interface multilingue",
-    "feat3": "Intégration facile — aucune connaissance crypto requise",
-    "feat4": "Prompt par type — contrôle granulaire des permissions",
+    "feat3": "Clé d’accès ou phrase de récupération",
+    "feat4": "Règles par site et type d’événement",
     "feat5": "Verrouillage / déverrouillage / verrouillage auto"
   },
   "slide12": {
     "label": "Module Profil et réseau",
     "titleLine1": "<highlight>Profil</highlight>",
     "titleLine2": "et réseau.",
-    "description": "Gérez tout ce qui vous définit sur Nostr — directement depuis l'extension, synchronisé sur chaque client.",
+    "description": "Publiez vos modifications depuis l’extension. Les applications compatibles peuvent les lire sur vos relais.",
     "feat1": "Modifiez les métadonnées de votre profil (kind:0)",
     "feat2": "Gérez votre liste de relais (NIP-65)",
-    "feat3": "Affinez votre liste de sourdine (NIP-51) — globale et par application",
-    "feat4": "Permissions de signature granulaires par site",
-    "feat5": "Interface multi-comptes et multilingue"
-  },
-  "slide18": {
-    "label": "Module Portefeuille",
-    "titleLine1": "Portefeuille",
-    "titleLine2": "<highlight>Lightning.</highlight>",
-    "description": "Un portefeuille Lightning intégré pour que les utilisateurs puissent envoyer des zaps sans quitter l'extension ni installer quoi que ce soit d'autre.",
-    "feat1": "Configuration rapide — portefeuille en un clic",
-    "feat2": "Connectez le vôtre via NWC ou LNbits",
-    "feat3": "Fournisseur WebLN pour des paiements transparents",
-    "feat4": "Seuil d'approbation auto pour les petits zaps",
-    "feat5": "Solde, envoi, réception, historique des transactions"
+    "feat3": "Gérez votre liste de masquage (NIP-51)",
+    "feat4": "Sauvegardez les événements signés",
+    "feat5": "Copiez les événements compatibles vers un autre relais"
   },
   "slide14": {
     "label": "Documentation",
-    "titleLine1": "Documentation",
-    "titleLine2": "<highlight>complète.</highlight>",
-    "description": "Guides, références et documentation d'intégration pour chaque composant. De la prise en main aux configurations avancées — tout ce dont vous avez besoin pour construire sur le Web of Trust.",
+    "titleLine1": "Commencez par",
+    "titleLine2": "<highlight>un exemple.</highlight>",
+    "description": "Connectez un signataire, demandez un paiement ou recherchez un chemin entre comptes. Choisissez le guide adapté à votre tâche.",
     "feat1": "Guides de démarrage",
     "feat2": "Références API et SDK",
     "feat3": "Exemples d'intégration et tutoriels"
   },
   "slide15": {
     "label": "NIPs et standards",
-    "titleLine1": "Pousser vers",
-    "titleLine2": "des <highlight>standards Nostr.</highlight>",
-    "description": "Nous ne faisons pas que construire des produits — nous proposons des NIPs pour faire du Web of Trust un citoyen de premier ordre dans tout l'écosystème Nostr.",
-    "feat1": "NIP-XX : Engagement de clé et rotation anti-vol",
-    "feat2": "NIP-XX : requêtes Web of Trust standardisées pour les clients Nostr",
+    "titleLine1": "Des propositions",
+    "titleLine2": "pour <highlight>Nostr.</highlight>",
+    "description": "Ces discussions portent sur la gestion des changements de clé et la consultation du graphe des abonnements par différentes applications.",
+    "feat1": "Proposition de rotation des clés (nº 2237, clôturée)",
+    "feat2": "Proposition d’API Web of Trust pour navigateurs (nº 2236)",
     "feat3": "Collaboration ouverte avec la communauté Nostr"
   },
   "slide17": {
     "label": "La demande",
     "titleLine1": "Ce que nous",
     "titleLine2": "<highlight>recherchons.</highlight>",
-    "description": "Nous construisons en toute transparence et recherchons des partenaires qui croient en la confiance décentralisée.",
-    "feat1": "Financement — subventions, sponsoring, investisseurs",
-    "feat2": "Retours — de développeurs, utilisateurs, bâtisseurs",
-    "feat3": "Contributions — code, NIPs, tests",
-    "feat4": "Intégrations — clients Nostr, portefeuilles, applications",
-    "feat5": "Diffusion — partagez la vision, faites passer le mot"
+    "description": "Testez la prochaine intégration, financez le développement ou dites-nous ce qui vous a posé problème.",
+    "feat1": "Subventions, parrainages et investissements",
+    "feat2": "Retours des utilisateurs et développeurs",
+    "feat3": "Code, propositions et tests",
+    "feat4": "Intégrations avec des applications Nostr et des portefeuilles",
+    "feat5": "Partagez un exemple concret avec votre communauté"
   },
   "slide13": {
     "label": "Nous contacter",
-    "titleLine1": "Construisons des",
-    "titleLine2": "<highlight>réseaux de confiance.</highlight>",
+    "titleLine1": "Construisons",
+    "titleLine2": "<highlight>ensemble.</highlight>",
     "projectLabel": "Projet",
     "projectValue": "nostrwot.com",
     "githubLabel": "GitHub",
@@ -165,6 +142,6 @@
     "agencyValue": "dandelionlabs.io",
     "bitcoinMapLabel": "Carte Bitcoin",
     "bitcoinMapValue": "mappingbitcoin.com",
-    "contactInfo": "León · Nostr · Davos, Suisse"
+    "contactInfo": "León · Nostr WoT"
   }
 }

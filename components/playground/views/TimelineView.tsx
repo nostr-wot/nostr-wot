@@ -9,17 +9,16 @@ import { getTrustClass } from "@/lib/graph/colors";
 
 export default function TimelineView() {
   const m = useTranslations("profile");
-  const g = useTranslations("playground");
   const u = useTranslations("ui");
   const t = useTranslations("playground");
-  const { filteredData, getProfile } = useGraph();
+  const { filteredData: { nodes: visibleNodes }, getProfile } = useGraph();
   const { select } = useNodeSelection();
 
   // Group nodes by distance
   const nodesByDistance = useMemo(() => {
-    const groups = new Map<number, typeof filteredData.nodes>();
+    const groups = new Map<number, typeof visibleNodes>();
 
-    for (const node of filteredData.nodes) {
+    for (const node of visibleNodes) {
       const distance = node.distance;
       if (!groups.has(distance)) {
         groups.set(distance, []);
@@ -33,7 +32,7 @@ export default function TimelineView() {
     }
 
     return groups;
-  }, [filteredData.nodes]);
+  }, [visibleNodes]);
 
   // Get sorted distances
   const distances = Array.from(nodesByDistance.keys()).sort((a, b) => a - b);
@@ -125,7 +124,7 @@ export default function TimelineView() {
 
                       {/* Mutual badge */}
                       {node.isMutual && (
-                        <span className="text-xs text-trust-green" aria-label={g("graph.mutual")}>
+                        <span className="text-xs text-trust-green" aria-label={t("graph.mutual")}>
                           <svg
                             className="w-4 h-4"
                             fill="currentColor"

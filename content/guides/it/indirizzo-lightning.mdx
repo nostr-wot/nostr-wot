@@ -1,7 +1,7 @@
 ---
-title: "Reclamare il Tuo Lightning Address"
-description: "Reclama un Lightning Address come tuonome@zaps.nostr-wot.com tramite l'Estensione Nostr WoT e inizia a ricevere zap a un indirizzo memorabile e leggibile."
-excerpt: "Ottieni un Lightning Address come tuonome@zaps.nostr-wot.com. Reclamalo in pochi secondi e aggiungilo al tuo profilo Nostr."
+title: "Configurare un indirizzo Lightning"
+description: "Scopri come ottenere un indirizzo Lightning per un wallet LNbits compatibile, aggiungerlo al profilo Nostr e verificare la destinazione prima di ricevere zap."
+excerpt: "Scopri come ottenere un indirizzo Lightning per un wallet LNbits compatibile, aggiungerlo al profilo Nostr e verificare la destinazione prima di ricevere zap."
 date: "2026-03-11"
 author:
   name: "Leon Acosta"
@@ -14,86 +14,37 @@ tags:
   - "Zap"
   - "Identità"
 published: true
-seoTitle: "Reclama il Tuo Lightning Address — Estensione Nostr WoT"
-seoDescription: "Reclama un Lightning Address come tuonome@zaps.nostr-wot.com tramite l'Estensione Nostr WoT e inizia a ricevere zap a un indirizzo memorabile e leggibile."
+seoTitle: "Configurare un indirizzo Lightning con Nostr WoT"
+seoDescription: "Scopri come ottenere un indirizzo Lightning per un wallet LNbits compatibile, aggiungerlo al profilo Nostr e verificare la destinazione prima di ricevere zap."
 ogImage: "/images/illustrations/lightning-address.webp"
 translationKey: "lightning-address"
 difficulty: "beginner"
 order: 7
 ---
 
-Un Lightning Address è un identificatore leggibile — come un indirizzo email — che chiunque può usare per inviarti sat. Invece di generare fatture manualmente, dai alle persone il tuo indirizzo e ti fanno zap direttamente. L'estensione ti permette di reclamarne uno gratuitamente quando usi la Configurazione Rapida.
+Un indirizzo Lightning assomiglia a un indirizzo email. Un’app compatibile lo usa per richiedere una nuova fattura a ogni pagamento. Copia sempre l’indirizzo completo mostrato dal wallet di destinazione, compreso il dominio.
 
-## Cos'è un Lightning Address?
+<span id="setup" className="block scroll-mt-32"></span>
 
-Un Lightning Address ha questo aspetto: `tuonome@zaps.nostr-wot.com`. Sotto la superficie, si risolve in un endpoint di fattura Lightning. Quando qualcuno invia sat al tuo indirizzo, il sistema genera una fattura fresca e instrada il pagamento al tuo portafoglio. Il mittente non ha bisogno di sapere nulla della configurazione del tuo portafoglio.
+## Ottenere un indirizzo
 
-Pensalo come un modo permanente e memorabile per le persone di pagarti con Bitcoin tramite Lightning.
+1. Apri l’estensione e controlla l’account e il [wallet](/guides/setting-up-wallet) attivi. Per un wallet LNbits compatibile, apri **Portafoglio → Impostazioni → Indirizzo Lightning**. Se hai collegato un wallet esterno tramite NWC, verifica l’indirizzo con il suo fornitore.
+2. Se compare già un indirizzo, copialo. Altrimenti inserisci un nome utente, seleziona **Rivendica** e attendi la conferma. Se il nome non è disponibile, provane un altro.
 
-{/* TODO: Diagramma che mostra come un Lightning Address si risolve in un pagamento */}
+Scegli da 3 a 30 caratteri. Inizia e termina con una lettera minuscola dalla a alla z o una cifra. All’interno del nome puoi usare anche punti, trattini bassi e trattini.
 
-## Reclamare il Tuo Indirizzo
+## Aggiungere l’indirizzo al profilo Nostr
 
-Devi avere un portafoglio collegato tramite Configurazione Rapida per reclamare un Lightning Address. Se hai usato NWC o LNbits, il tuo indirizzo è gestito dalla tua infrastruttura.
+Se compare **Aggiungi al profilo**, seleziona questa opzione, controlla l’indirizzo completo e conferma la pubblicazione. Puoi anche modificare il profilo in un’app compatibile e incollare l’indirizzo nel campo Indirizzo Lightning (`lud16`). L’indirizzo diventerà pubblico.
 
-1. Apri l'estensione e vai alla scheda **Wallet**.
-2. Clicca **Impostazioni** o cerca la sezione **Lightning Address**.
-3. Inserisci il nome utente che desideri. Diventerà `tuonome@zaps.nostr-wot.com`.
-4. Clicca **Reclama**.
-5. Se il nome è disponibile, è immediatamente tuo.
+## Condividere l’indirizzo e verificare i pagamenti
 
-{/* TODO: Screenshot del modulo di richiesta Lightning Address con un nome utente in fase di inserimento */}
+Puoi condividere l’indirizzo su un sito o nella firma delle email. Chi invia il pagamento può usare un wallet compatibile con gli indirizzi Lightning anche senza un account Nostr.
 
-<Callout type="tip">
-I nomi utente devono essere di 3-30 caratteri e possono includere lettere minuscole, numeri, punti e trattini. Sono assegnati con il principio "chi prima arriva, meglio alloggia", quindi reclama il tuo presto.
+Per verificare la ricezione, apri la cronologia del wallet di destinazione e cerca un pagamento in entrata completato con importo e orario corrispondenti. Una notifica di zap da sola non conferma il pagamento.
+
+<Callout type="warning">
+Se cambi wallet, verifica di nuovo l’indirizzo di ricezione. Collegare un altro wallet non aggiorna automaticamente il profilo pubblico. Prima di rilasciare un indirizzo, aggiorna i profili, i siti e i pagamenti ricorrenti che lo utilizzano. Un’altra persona potrebbe registrare il nome rilasciato e ricevere i pagamenti successivi inviati a quell’indirizzo.
 </Callout>
 
-## Aggiungerlo al Tuo Profilo Nostr
-
-Dopo aver reclamato il tuo indirizzo, vuoi che sia visibile sul tuo profilo Nostr così le persone sanno dove farti zap.
-
-### Metodo Automatico
-
-L'estensione offre di aggiungere il tuo Lightning Address al tuo profilo Nostr automaticamente subito dopo averlo reclamato. Clicca **Sì, aggiorna il mio profilo** e l'estensione firma e pubblica un evento kind 0 aggiornato con il tuo nuovo indirizzo.
-
-{/* TODO: Screenshot del prompt per aggiungere il Lightning Address al profilo Nostr */}
-
-### Metodo Manuale
-
-Se preferisci farlo tu stesso:
-
-1. Vai alla scheda **Identità** nell'estensione.
-2. Clicca **Modifica Profilo**.
-3. Trova il campo **Lightning Address** (a volte etichettato `lud16`).
-4. Inserisci il tuo indirizzo completo: `tuonome@zaps.nostr-wot.com`.
-5. Clicca **Salva**.
-
-In entrambi i casi, i client Nostr mostreranno un pulsante zap sul tuo profilo che usa questo indirizzo.
-
-## Ricevere Zap
-
-Una volta che il tuo Lightning Address è impostato e pubblicato sul tuo profilo:
-
-- Chiunque veda il tuo profilo su Primal, Snort, Coracle o altri client Nostr vedrà un'opzione zap.
-- Cliccano zap, scelgono un importo e il pagamento viene instradato al tuo portafoglio.
-- Vedi i sat in arrivo nel saldo del portafoglio e nella cronologia delle transazioni.
-
-Nessuna fattura da generare, nessun codice QR da condividere. L'indirizzo gestisce tutto.
-
-{/* TODO: Screenshot di una notifica zap in arrivo nell'estensione */}
-
-## Condividere il Tuo Indirizzo
-
-Oltre al tuo profilo Nostr, puoi condividere il tuo Lightning Address nelle bio dei social media, sul tuo sito web o nelle firme email. Chiunque abbia un portafoglio Lightning può inviare sat a `tuonome@zaps.nostr-wot.com` — non è necessario essere su Nostr.
-
-## Cambiare il Tuo Indirizzo
-
-Se vuoi un nome utente diverso, apri le impostazioni del Lightning Address nell'estensione e reclamane uno nuovo. Il tuo vecchio indirizzo smetterà di funzionare, quindi aggiorna il tuo profilo Nostr e qualsiasi altro posto dove lo hai condiviso.
-
-<Callout type="tip">
-Prima di cambiare il tuo indirizzo, assicurati che nessun servizio ricorrente o integrazione dipenda da quello vecchio. Il passaggio è istantaneo e il vecchio indirizzo viene rilasciato.
-</Callout>
-
-## Cosa Fare Dopo?
-
-Ora che le persone possono farti zap, impara come [controllare quali siti possono accedere al tuo portafoglio](/guides/permessi-sito). Oppure esplora le [funzionalità di zap e approvazione automatica](/guides/zap-e-approvazione-automatica) per ottimizzare i tuoi zap in uscita.
+Per inviare pagamenti, consulta le guide su [zap e approvazione automatica](/guides/zapping-auto-approve) e [autorizzazioni dei siti](/guides/site-permissions).

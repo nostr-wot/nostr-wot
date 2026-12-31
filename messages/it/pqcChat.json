@@ -1,12 +1,12 @@
 {
   "meta": {
-    "title": "Chat post-quantistica",
-    "description": "Invia veri messaggi Nostr cifrati post-quantistici tra due identità e ispeziona ogni evento che viaggia in rete."
+    "title": "Prova la chat post-quantistica sperimentale su Nostr",
+    "description": "Invia messaggi cifrati tra due identità di prova su relay Nostr pubblici. Esamina ogni evento per vedere cosa salva il relay e cosa legge il destinatario."
   },
   "badge": "Demo dal vivo",
   "title": "Chat post-quantistica",
   "subtitle": "Due identità, generate nel tuo browser, si scambiano veri messaggi cifrati post-quantistici tramite relay Nostr pubblici.",
-  "liveNotice": "Sono eventi reali pubblicati su relay pubblici. Sono cifrati e usano chiavi usa e getta, ma non sono simulati.",
+  "liveNotice": "La demo pubblica attestazioni di chiavi e messaggi cifrati sui relay pubblici. Alice e Bruno usano chiavi di prova salvate nel browser. Se colleghi un’estensione userai la tua identità. Evita di condividere dati sensibili.",
   "generating": "Generazione di due identità e derivazione delle loro chiavi post-quantistiche...",
   "alice": "Alice",
   "bob": "Bruno",
@@ -61,9 +61,9 @@
   "status": {
     "publishing": "Pubblicazione dell'attestazione di ogni identità, così le altre trovano la sua chiave ML-KEM…",
     "resolving": "Rilettura delle chiavi dai relay: nulla viene inviato finché non si trovano lì.",
-    "failed": "Le attestazioni non sono state trovate su nessun relay, quindi non c'è nulla verso cui cifrare. La pagina si ferma qui invece di ripiegare sulla cifratura classica.",
+    "failed": "Non è stato possibile pubblicare o recuperare entrambe le attestazioni. Controlla la connessione e riprova.",
     "notPublished": "Non ancora pubblicato.",
-    "startExplainer": "Non è stato ancora pubblicato nulla. Avviare pubblica un'attestazione kind:10203 per ogni identità sui relay qui sotto: è l'unico modo perché qualcuno conosca la sua chiave ML-KEM, e l'unico per inviare senza che la pagina bari leggendo le chiavi dalla propria memoria.",
+    "startExplainer": "Pubblica un’attestazione di tipo 10203 per ogni identità di prova. La chat recupera le chiavi pubbliche dai relay prima di abilitare i messaggi.",
     "start": "Pubblica le attestazioni e avvia",
     "retry": "Riprova",
     "startTitle": "Passo 1 — registra queste identità",
@@ -116,7 +116,7 @@
       },
       "protects": {
         "q": "Cosa protegge davvero?",
-        "a": "La riservatezza dei messaggi inviati d’ora in poi, in modo permanente — anche contro chi li archivia oggi per decifrarli domani. Non impedisce a un attaccante con un computer quantistico di firmare eventi a tuo nome, perché gli eventi restano firmati con secp256k1."
+        "a": "La cifratura ibrida mira a proteggere i nuovi messaggi tra app compatibili. Non cambia i messaggi precedenti e non garantisce una riservatezza permanente. Gli eventi Nostr usano ancora firme secp256k1."
       },
       "relays": {
         "q": "I relay devono cambiare?",

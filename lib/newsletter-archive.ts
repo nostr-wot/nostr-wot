@@ -108,7 +108,9 @@ export async function listSentNewsletters(directory = dataDirectory()): Promise<
   const sent = await sentDirectory(directory);
   if (!sent) return [];
   let names;
-  try { names = await readdir(sent, { withFileTypes: true }); } catch { return []; }
+  // The sent archive is mounted at runtime. Tracing this configurable directory
+  // during the build would pull the whole working tree into the server bundle.
+  try { names = await readdir(/* turbopackIgnore: true */ sent, { withFileTypes: true }); } catch { return []; }
   const records: SentNewsletter[] = [];
   for (const entry of names) {
     if (!entry.isFile() || !entry.name.endsWith('.json')) continue;

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./motion.css";
 
 /* Enable class-based dark mode for Tailwind v4 */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -27,71 +28,38 @@ body {
 
 /* Button Components */
 .btn {
-  display: inline-block;
-  padding: 0.75rem 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-align: center;
+  vertical-align: middle;
+  padding: 0.6875rem 1.25rem;
   border-radius: 0.5rem;
   font-weight: 600;
   font-size: 1rem;
-  transition: all 0.2s;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s, transform 0.2s;
   cursor: pointer;
-  border: none;
+  border: 1px solid transparent;
 }
 
-.btn:hover {
-  transform: translateY(-2px);
-}
+.btn-ghost { padding: 0.5rem 1rem; font-weight: inherit; }
+.btn-white-outline { border: 1px solid rgb(255 255 255 / 30%); }
+.btn-sm { padding: 0.375rem 0.75rem; font-size: 0.875rem; }
+.btn-lg { padding: 1rem 1.5rem; font-size: 1.125rem; }
+.btn:hover { transform: translateY(-1px); }
+.btn:focus-visible { outline: 3px solid #818cf8; outline-offset: 3px; }
 
-.btn-primary {
-  background-color: var(--color-primary);
-  color: white;
-}
-
-.btn-primary:hover {
-  background-color: var(--color-primary-dark);
-}
-
-.btn-secondary {
-  background-color: #f3f4f6;
-  color: #111827;
-  border: 1px solid #e5e7eb;
-}
-
-@media (prefers-color-scheme: dark) {
-  .btn-secondary {
-    background-color: #1f2937;
-    color: #f3f4f6;
-    border-color: #374151;
-  }
-
-  .btn-secondary:hover {
-    background-color: #374151;
-  }
-}
-
-.btn-secondary:hover {
-  background-color: #e5e7eb;
-}
-
-.btn-outline {
-  background-color: transparent;
-  color: #111827;
-  border: 1px solid #e5e7eb;
-}
-
-@media (prefers-color-scheme: dark) {
-  .btn-outline {
-    color: #f3f4f6;
-    border-color: #374151;
-  }
-
-  .btn-outline:hover {
-    background-color: #1f2937;
-  }
-}
-
-.btn-outline:hover {
-  background-color: #f3f4f6;
-}
+.btn-primary { background-color: var(--color-primary-dark); color: white; }
+.btn-primary:hover { background-color: #4338ca; }
+.btn-secondary { color: #111827; background-color: white; border: 1px solid #d1d5db; }
+.btn-secondary:hover { background-color: #e5e7eb; }
+.dark .btn-secondary { color: #f3f4f6; background-color: #1f2937; border-color: #4b5563; }
+.dark .btn-secondary:hover { background-color: #374151; }
+.btn-outline { color: #111827; background-color: transparent; border: 1px solid #6b7280; }
+.btn-outline:hover { background-color: #f3f4f6; }
+.dark .btn-outline { color: #f3f4f6; }
+.dark .btn-outline:hover { background-color: #1f2937; }
 
 .btn:disabled {
   opacity: 0.6;
@@ -343,104 +311,6 @@ body {
 }
 
 /* ============================================
-   SCROLL REVEAL ANIMATIONS
-   ============================================ */
-
-.scroll-reveal {
-  transition-property: opacity, transform;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 600ms;
-}
-
-/* Fade Up */
-.scroll-reveal-fade-up {
-  opacity: 0;
-  transform: translateY(40px);
-}
-
-.scroll-reveal-fade-up.scroll-reveal-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Fade Down */
-.scroll-reveal-fade-down {
-  opacity: 0;
-  transform: translateY(-40px);
-}
-
-.scroll-reveal-fade-down.scroll-reveal-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Fade Left */
-.scroll-reveal-fade-left {
-  opacity: 0;
-  transform: translateX(-40px);
-}
-
-.scroll-reveal-fade-left.scroll-reveal-visible {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-/* Fade Right */
-.scroll-reveal-fade-right {
-  opacity: 0;
-  transform: translateX(40px);
-}
-
-.scroll-reveal-fade-right.scroll-reveal-visible {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-/* Zoom In */
-.scroll-reveal-zoom-in {
-  opacity: 0;
-  transform: scale(0.8);
-}
-
-.scroll-reveal-zoom-in.scroll-reveal-visible {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/* Zoom Out */
-.scroll-reveal-zoom-out {
-  opacity: 0;
-  transform: scale(1.2);
-}
-
-.scroll-reveal-zoom-out.scroll-reveal-visible {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/* Flip Up */
-.scroll-reveal-flip-up {
-  opacity: 0;
-  transform: perspective(1000px) rotateX(20deg) translateY(20px);
-}
-
-.scroll-reveal-flip-up.scroll-reveal-visible {
-  opacity: 1;
-  transform: perspective(1000px) rotateX(0) translateY(0);
-}
-
-/* Flip Down */
-.scroll-reveal-flip-down {
-  opacity: 0;
-  transform: perspective(1000px) rotateX(-20deg) translateY(-20px);
-}
-
-.scroll-reveal-flip-down.scroll-reveal-visible {
-  opacity: 1;
-  transform: perspective(1000px) rotateX(0) translateY(0);
-}
-
-/* ============================================
    TEXT REVEAL ANIMATION
    ============================================ */
 
@@ -464,22 +334,18 @@ body {
    HOVER ANIMATIONS
    ============================================ */
 
-/* A CSS-only entrance for content that must exist in the server-rendered HTML.
-   ScrollReveal writes inline opacity:0 and waits for an IntersectionObserver,
-   which leaves the markup invisible to a no-JS fetch and before hydration. This
-   animates instead, so the element's resting state is visible, nothing depends
-   on JavaScript, and prefers-reduced-motion turns it off outright. */
+/* A CSS-only entrance for tabs and other immediately visible content. */
 @keyframes revealIn {
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: none; }
 }
 
-.reveal-in {
+.reveal-in:not(:focus-within) {
   animation: revealIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal-in { animation: none; }
+  .reveal-in:not(:focus-within) { animation: none; }
 }
 
 .hover-lift {
@@ -714,10 +580,8 @@ body {
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
 }
 
-@media (prefers-color-scheme: dark) {
-  .card-interactive:hover {
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
-  }
+.dark .card-interactive:hover {
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
 }
 
 /* ============================================
@@ -895,12 +759,12 @@ body {
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 
-  .scroll-reveal,
   .page-transition,
   .text-reveal-word {
     opacity: 1 !important;
@@ -921,6 +785,10 @@ a[href],
 
 /* Shared documentation rhythm, including content nested in reveal wrappers. */
 .docs-content { overflow-wrap: anywhere; }
+@media (max-width: 63.999rem) {
+  /* Keep targets below the site header and the sticky documentation menu. */
+  .docs-content [id] { scroll-margin-top: 8rem; }
+}
 .docs-content :where(h1, h2, h3, h4) { font-weight: 700; line-height: 1.25; scroll-margin-top: 6rem; }
 .docs-content :where(h1) { font-size: clamp(2rem, 4vw, 2.5rem); margin-bottom: 1.5rem; }
 .docs-content :where(h2):not(.not-prose *) { font-size: 1.75rem; margin-top: 3rem; margin-bottom: 1rem; }
@@ -969,15 +837,70 @@ a[href],
   }
 }
 
-/* Explicit theme choices must also apply when the OS uses the other theme. */
-.dark .btn-outline { color: #f3f4f6; border-color: #6b7280; }
-.dark .btn-outline:hover { background-color: #1f2937; }
-.light .btn-outline { color: #111827; border-color: #6b7280; }
-.light .btn-outline:hover { background-color: #f3f4f6; }
-.dark .btn-secondary { color: #f3f4f6; background-color: #1f2937; border-color: #4b5563; }
-.dark .btn-secondary:hover { background-color: #374151; }
-.light .btn-secondary { color: #111827; background-color: #f3f4f6; border-color: #d1d5db; }
-.light .btn-secondary:hover { background-color: #e5e7eb; }
-.btn-primary { background-color: #4f46e5; }
-.btn-primary:hover { background-color: #4338ca; }
-.btn:focus-visible { outline: 3px solid #818cf8; outline-offset: 3px; }
+/* Keep the two sides of the Web of Trust clear of localized headings. */
+.network-hero {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: clamp(39rem, calc(96svh - 4rem), 60rem);
+  padding-block: 6rem 8rem;
+}
+
+.network-hero .network-title {
+  font-size: clamp(3.25rem, 5.45vw, 5.5rem);
+  line-height: 1.045;
+  letter-spacing: -0.04em;
+}
+
+.network-hero h1 + p {
+  max-width: 33rem;
+  margin-top: 1.6rem;
+  font-size: clamp(1.125rem, 1.32vw, 1.25rem);
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+.network-hero .btn {
+  padding: .8rem 1.4rem;
+  border-radius: .85rem;
+  box-shadow: 0 4px 10px -6px #322e813b;
+}
+
+.network-hero .btn-primary { box-shadow: 0 6px 18px -6px #4f46e577; }
+
+.network-scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 2rem;
+  translate: -50% 0;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  color: var(--color-primary-dark);
+  border-radius: 50%;
+  border: 1px solid #818cf850;
+  background-color: #ffffff80;
+}
+
+.dark .network-scroll { background-color: #312e8155; color: #c7d2fe; }
+.network-scroll:hover { border-color: currentColor; }
+.network-scroll:hover svg { transform: translateY(2px); }
+
+@media (min-width: 52rem) {
+  .network-hero > div { max-width: min(65vw, 56rem); }
+}
+
+@media (max-width: 51.999rem) {
+  .network-hero { padding-block: 8rem 10rem; min-height: calc(100svh - 4rem); }
+  .network-hero .network-title { font-size: clamp(2rem, 9.5vw, 3.75rem); }
+  .network-hero h1 + p { margin-top: 1.25rem; font-size: 1.0625rem; }
+  .network-scroll { bottom: 1rem; }
+}
+
+.chapter-art { aspect-ratio: 480 / 260; }
+.chapter-art > svg { width: 100%; height: auto; }
+.isolate[data-network-idle] .chapter-art *,
+.isolate:not([data-motion="playing"]) .chapter-art * { animation-play-state: paused !important; }
+.docs-content .chapter-art { max-width: 22rem; }
+.docs-content .not-prose h1 { margin-bottom: 0; line-height: 1.08; }

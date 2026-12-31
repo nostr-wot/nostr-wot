@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { GraphNode, NodeProfile } from "@/lib/graph/types";
-import { getTrustClass, getTrustLabel } from "@/lib/graph/colors";
+import NodeMetrics from "../details/NodeMetrics";
 import { formatPubkey } from "@/lib/graph/transformers";
 import { useGraph } from "@/contexts/GraphContext";
-import { Badge, Button } from "@/components/ui";
+import { Button } from "@/components/ui";
 
 interface NodeDetailCardProps {
   node: GraphNode;
@@ -29,8 +29,6 @@ export default function NodeDetailCard({
   const isExpanded = state.expandedNodes.has(node.id);
   const [copied, setCopied] = useState(false);
 
-  const trustClass = getTrustClass(node.trustScore);
-  const trustLabel = u(getTrustLabel(node.trustScore).toLowerCase());
 
   const handleCopyPubkey = async () => {
     try {
@@ -121,32 +119,7 @@ export default function NodeDetailCard({
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="mt-4 flex flex-wrap gap-2">
-        {/* Trust score */}
-        <span className={`px-3 py-1 rounded-full text-sm font-medium ${trustClass}`}>
-          {Math.round(node.trustScore * 100)}% {trustLabel}
-        </span>
-
-        {/* Distance */}
-        {node.isRoot ? (
-          <Badge variant="primary">{t("graph.you")}</Badge>
-        ) : (
-          <Badge variant="neutral">
-            {node.distance} {node.distance === 1 ? "hop" : "hops"}
-          </Badge>
-        )}
-
-        {/* Path count */}
-        {!node.isRoot && node.pathCount > 1 && (
-          <Badge variant="neutral">
-            {node.pathCount} {node.pathCount === 1 ? "path" : "paths"}
-          </Badge>
-        )}
-
-        {/* Mutual */}
-        {node.isMutual && <Badge variant="success">{t("graph.mutual")}</Badge>}
-      </div>
+      <div className="mt-4"><NodeMetrics node={node} /></div>
 
       {/* About */}
       {profile?.about && (

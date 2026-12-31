@@ -19,6 +19,7 @@ export function SlideDots({
   current: number;
   onSelect: (index: number) => void;
 }) {
+  const u = useTranslations("ui");
   return (
     <div className="pitch-dots">
       {Array.from({ length: total }, (_, i) => (
@@ -26,7 +27,8 @@ export function SlideDots({
           key={i}
           className={`pitch-dot ${i === current ? "active" : ""}`}
           onClick={() => onSelect(i)}
-          aria-label={`Slide ${i + 1}`}
+          aria-current={i === current ? "step" : undefined}
+          aria-label={u("slideNumber", { number: i + 1 })}
         />
       ))}
     </div>

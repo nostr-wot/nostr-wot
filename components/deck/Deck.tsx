@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import HeroAnimation from "@/components/HeroAnimation";
 import AnimatedWotLogo from "@/components/icons/AnimatedWotLogo";
 import { CTAIllustration } from "@/components/icons/CTAIllustration";
@@ -140,9 +140,9 @@ export default function Deck({
     main = useRef<HTMLElement>(null),
     start = useRef<[number, number] | null>(null);
   const s = slides[index];
-  function go(n: number) {
+  const go = useCallback((n: number) => {
     location.hash = String(Math.max(0, Math.min(slides.length - 1, n)) + 1);
-  }
+  }, [slides.length]);
   function close() {
     dialog.current?.close();
     setModal(null);
@@ -194,7 +194,7 @@ export default function Deck({
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [index, tour, slides.length]);
+  }, [go, index, tour, slides.length]);
   useEffect(() => {
     if (modal) dialog.current?.showModal();
   }, [modal]);

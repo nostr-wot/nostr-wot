@@ -1,5 +1,5 @@
 'use client';
-import {useCallback,useEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useEffectEvent,useRef,useState} from 'react';
 import {finalizeEvent,generateSecretKey,getPublicKey,nip19,verifyEvent,type Event,type EventTemplate} from 'nostr-tools';
 import {BunkerSigner} from 'nostr-tools/nip46';
 import {Nip46Signer} from 'nostr-wot-sdk/signers';
@@ -87,7 +87,50 @@ export default function LabWorkshop(){
  async function loadAccount(s:Session){if(s.mode==='local')return;setNotesLoading(true);setNotesError(false);try{await Promise.all(relays.map(async url=>{try{const r=await request(url,'read',{filter:{authors:[s.pubkey],kinds:[1],limit:30}});if(current.current!==s)return;if(r.status!=='complete')setNotesError(true);setNotes(old=>[...new Map([...old,...r.events].map(e=>[e.id,e])).values()].sort((a,b)=>b.created_at-a.created_at))}catch{if(current.current===s)setNotesError(true)}}))}finally{if(current.current===s)setNotesLoading(false)}}
 
  async function connect(mode:'local'|'extension',resume?:{pubkey:string;step:number;completed:number[];following?:Event;version?:number}){if(busyRef.current)return;working(true);const epoch=++requestEpoch.current;setStatus('');try{let signer:Signer,dispose:(()=>void)|undefined;if(mode==='local'){const secret=generateSecretKey();signer={getPublicKey:async()=>getPublicKey(secret),signEvent:async e=>finalizeEvent(e,secret)};dispose=()=>secret.fill(0)}else{const injected=browserSigner();if(!injected)throw Error('Instalá y desbloqueá Nostr WoT, o elegí Practicar sin instalar.');signer=injected}const pubkey=await signer.getPublicKey();if(epoch!==requestEpoch.current){dispose?.();return}if(!/^[a-f0-9]{64}$/.test(pubkey))throw Error('La clave pública recibida no es válida.');const s={signer,pubkey,mode,dispose};startSession(s);if(resume?.pubkey===pubkey&&resume.following?.pubkey===pubkey&&resume.following.kind===3&&verifyEvent(resume.following))setFollowing(resume.following);setStep(resume?.pubkey===pubkey&&resume.step>=0&&resume.step<steps.length?resume.step:0);setCompleted(resume?.pubkey===pubkey?resume.completed.filter(n=>n>=0&&n<steps.length):[]);if(mode==='local')localStorage.removeItem(resumeKey);void loadAccount(s).catch(fail)}catch(e){fail(e)}finally{working(false)}}
- useEffect(()=>{let alive=true;let count=0;const timer=setInterval(()=>{if(!alive)return;setExtension(!!browserSigner());if(browserSigner()||++count>=15)clearInterval(timer)},250);try{const raw=localStorage.getItem(resumeKey);if(raw){const saved=JSON.parse(raw);if(!saved.version||saved.version<2){if(saved.step>=3)saved.step++;saved.completed=(saved.completed||[]).map((n:number)=>n>=3?n+1:n);}if(!saved.version||saved.version<3){if(saved.step>=2)saved.step++;saved.completed=(saved.completed||[]).map((n:number)=>n>=2?n+1:n);}let tries=0;const attempt=()=>{if(!alive||current.current)return;if(browserSigner())void connect('extension',saved);else if(++tries<12)setTimeout(attempt,250)};attempt()}}catch{}return()=>{alive=false;clearInterval(timer);requestEpoch.current++;pairAbort.current?.abort();current.current?.dispose?.();closeSigner(current.current?.signer)}},[]);
+ const cancelPending = useEffectEvent(() => {
+  requestEpoch.current++;
+  pairAbort.current?.abort();
+  current.current?.dispose?.();
+  closeSigner(current.current?.signer);
+ });
+ const resume = useEffectEvent((saved: Parameters<typeof connect>[1]) => connect('extension', saved));
+ useEffect(() => {
+  let count = 0;
+  const timer = setInterval(() => {
+   const available = !!browserSigner();
+   setExtension(available);
+   if (available || ++count >= 15) clearInterval(timer);
+  }, 250);
+  let retry: ReturnType<typeof setTimeout> | undefined;
+  try {
+   const raw = localStorage.getItem(resumeKey);
+   if (raw) {
+    const saved = JSON.parse(raw);
+    if (!saved.version || saved.version < 2) {
+     if (saved.step >= 3) saved.step++;
+     saved.completed = (saved.completed || []).map((n: number) => n >= 3 ? n + 1 : n);
+    }
+    if (!saved.version || saved.version < 3) {
+     if (saved.step >= 2) saved.step++;
+     saved.completed = (saved.completed || []).map((n: number) => n >= 2 ? n + 1 : n);
+    }
+    let tries = 0;
+    const attempt = () => {
+     if (current.current) return;
+     if (browserSigner()) void resume(saved);
+     else if (++tries < 12) retry = setTimeout(attempt, 250);
+    };
+    attempt();
+   }
+  } catch {
+   // A missing or unreadable local session starts at the welcome screen.
+  }
+  return () => {
+   clearInterval(timer);
+   clearTimeout(retry);
+   cancelPending();
+  };
+ }, []);
  useEffect(()=>{if(session?.mode==='extension')try{localStorage.setItem(resumeKey,JSON.stringify({pubkey:session.pubkey,step,completed,following,version:3}))}catch{}},[session,step,completed,following]);
  async function mobileConnect(create:boolean,value=bunker){
  let pointer:ReturnType<typeof parseBunkerLink>|undefined;
@@ -135,7 +178,7 @@ export default function LabWorkshop(){
  function reviewNote(){try{review(noteTemplate(note))}catch(e){fail(e)}}
  const profileName=String(profile.display_name||'').trim()||String(profile.name||'').trim()||(session?short(session.pubkey):'Mi perfil');
  const title=['Así te van a ver','Compartí algo con tu red','Reaccioná a una nota','Encontrá tu gente','Explorá tu red de confianza','Tu archivo, tus relays','Seguí usando tu identidad'][step];
- return <main className="lab-native relative"><div className="absolute inset-0 overflow-hidden pointer-events-none"><HeroAnimation/></div><div className="relative max-w-6xl mx-auto px-4 sm:px-6">
+ return <main lang="es" className="lab-native relative"><div className="absolute inset-0 overflow-hidden pointer-events-none"><HeroAnimation/></div><div className="relative max-w-6xl mx-auto px-4 sm:px-6">
  {!session?<><div className="flex justify-between items-center py-4"><Button as="link" href="/labs#talleres" variant="ghost" size="sm">← Talleres y materiales</Button><Button variant="outline" size="sm" onClick={()=>{setTour(0);setModal('tour')}}>Guía rápida</Button></div><section className="lab-step max-w-4xl mx-auto pb-10 space-y-8"><div className="text-center max-w-2xl mx-auto min-h-[calc(100svh-100px)] flex flex-col items-center justify-center py-8"><div className="flex flex-wrap justify-center items-center gap-4 sm:gap-6 mb-5"><div className="flex items-center gap-2"><AnimatedWotLogo size={48}/><span className="font-semibold">Nostr WoT</span></div><span aria-hidden="true" className="text-gray-400">×</span><a href="https://www.labitconf.com/agenda" target="_blank" rel="noopener noreferrer" aria-label="Ver agenda de LABITCONF" className="rounded-lg bg-gray-950 px-4 py-3 border border-gray-700 hover:border-primary transition-colors"><img src="/labs/assets/labitconf/wordmark.png" alt="LABITCONF" width="971" height="114" className="w-40 sm:w-48 h-auto"/></a></div><p className="text-sm text-gray-600 dark:text-gray-300 mb-3">Taller presencial · León Acosta</p><h1 className="text-3xl sm:text-5xl font-bold tracking-tight">Probá Nostr.<br/>Hacé tuya tu identidad.</h1><p className="text-gray-600 dark:text-gray-300 mt-5 max-w-xl">En este taller vas a crear tu perfil, publicar una nota, seguir personas y explorar tu red de confianza. También vas a guardar tus eventos y descubrir otras apps.</p><div className="mt-5 rounded-xl border border-primary/25 bg-primary/5 px-5 py-4 w-full max-w-xl"><div className="flex flex-wrap justify-center items-center gap-x-5 gap-y-2"><time dateTime="2026-10-31T13:50:00-03:00" className="font-semibold">31 de octubre de 2026</time><p className="font-semibold">13:50–14:15 <span className="text-sm font-normal text-gray-600 dark:text-gray-300">(UTC−3)</span></p></div><p className="text-sm text-gray-600 dark:text-gray-300 mt-2">Costa Salguero, Buenos Aires · Escenario Workshop</p><a href="https://www.labitconf.com/agenda" target="_blank" rel="noopener noreferrer" className="inline-block mt-3 text-sm font-semibold underline underline-offset-4 text-gray-900 dark:text-white hover:text-primary">Ver agenda oficial ↗</a></div><a href="#participar" className="lab-scroll-cue mt-4 inline-flex flex-col items-center gap-2 px-5 py-3 rounded-xl focus-visible:outline-2 focus-visible:outline-primary text-gray-900 dark:text-white"><span className="text-sm font-semibold">Empezar la práctica</span><svg className="lab-scroll-arrow w-7 h-7 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a></div><div id="participar" className="scroll-mt-8 min-h-[calc(100svh-96px)] flex flex-col justify-center"><h2 className="text-2xl font-bold text-center mb-3">Elegí cómo participar</h2><p className="text-center text-gray-600 dark:text-gray-300 mb-6">Usá tu identidad o probá con una cuenta temporal.</p><div data-lab-tour="choices" className="grid sm:grid-cols-3 gap-3">{[[extension?'Usar la extensión':'Instalar Nostr WoT','Tu identidad y tus permisos en el navegador.','PitchIdentityIcon','extension'],['Conectar con Nostr Connect','Vinculá tu firmante con un enlace o QR.','PitchNetworkGraph','mobile'],['Practicar sin instalar','Una identidad temporal para este taller.','PitchDocsIcon','local']].map(([label,text,art,action])=><Button key={String(label)} variant="outline" disabled={busy} className="!p-5 !flex !flex-col text-left items-start gap-3 h-full" onClick={()=>{
      if(action==='extension'){if(extension)void connect('extension');else setModal('install')}
      if(action==='mobile'){setStatus('');setModal('mobile');void mobileConnect(true)}

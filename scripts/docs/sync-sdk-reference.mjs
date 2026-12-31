@@ -29,7 +29,8 @@ for (const topic of manifest) {
     return sections.get(s).join('\n').trim();
   }).join('\n\n');
   const source = 'https://github.com/nostr-wot/nostr-wot-sdk/blob/' + revision + '/' + sourcePath;
-  const content = body.replace(/\]\((?!https?:|#)([^)]+)\)/g, (_,path) => '](' + new URL(path, source).href + ')');
+  // A topic contains excerpts, so resolve even same-file fragments against its source.
+  const content = body.replace(/\]\((?!https?:)([^)]+)\)/g, (_,path) => '](' + new URL(path, source).href + ')');
   result.topics[topic.id] = {content, source};
 }
 

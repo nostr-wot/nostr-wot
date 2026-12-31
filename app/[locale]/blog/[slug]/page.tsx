@@ -1,29 +1,18 @@
 import { withMetadataPolicy } from '@/lib/metadata-policy';
-import ReadingTime from '@/components/ui/ReadingTime';
+import { ArticleHeading, ArticleByline } from '@/components/layout/ArticleHeading';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
+import { Link } from '@/i18n/routing';
 import { getTranslations } from 'next-intl/server';
-import { getBlogPost, getBlogSlugs, getRelatedPosts, getAllTags, getAllBlogPosts, formatDate } from '@/lib/blog';
-import { generateBlogAlternates, getFullUrl } from '@/lib/metadata';
+import { getBlogPost, getBlogSlugs, getRelatedPosts, getAllTags, getAllBlogPosts } from '@/lib/blog';
+import { generateBlogAlternates, getFullUrl, ogLocaleMap } from '@/lib/metadata';
 import { type Locale, locales } from '@/i18n/config';
 import { JsonLd, blogPostingJsonLd, breadcrumbJsonLd } from '@/lib/jsonld';
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://nostrwot.com';
-
-// Locale to OpenGraph locale format mapping
-const ogLocaleMap: Record<Locale, string> = {
-  en: 'en_US',
-  es: 'es_ES',
-  pt: 'pt_BR',
-  ru: 'ru_RU',
-  it: 'it_IT',
-  fr: 'fr_FR',
-  de: 'de_DE',
-};
 import { BlogContent, BlogCard, BlogSidebar, BlogPostWrapper } from '@/components/blog';
 import { ScrollReveal, Section } from '@/components/ui';
-import {ArticleLayout} from '@/components/layout/ArticleLayout';
+import { ArticleLayout } from '@/components/layout/ArticleLayout';
 import { BlogAuthorFollow } from '@/components/blog/BlogSidebar';
 import {NewsletterSection} from "@/components/layout/NewsletterSection";
 
@@ -48,11 +37,7 @@ async function pageMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const post = getBlogPost(slug, locale as Locale);
 
-  if (!post) {
-    return {
-      title: 'Post Not Found',
-    };
-  }
+  if (!post?.published) notFound();
 
   const title = post.seoTitle || post.title;
   const description = post.seoDescription || post.excerpt;
@@ -144,106 +129,46 @@ export default async function BlogPostPage({ params }: Props) {
                     }))}
                   />
         }>
-              {/* Article header */}
-              <header className="relative pb-8">
-                <div className="min-w-0">
+          <header className="relative pb-8">
+            <ArticleHeading post={post}>
+              <ArticleByline author={post.author} date={post.date} readingTime={post.readingTime} />
+            </ArticleHeading>
+          </header>
 
-                  <ScrollReveal animation="fade-up" delay={100} immediate>
-                    <div className="flex flex-wrap gap-2 mb-6">
-                      {post.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-3 py-1 text-sm font-medium bg-primary/10 text-primary rounded-full"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </ScrollReveal>
+          <BlogContent content={post.content} />
 
-                  <ScrollReveal animation="fade-up" delay={150} immediate>
-                    <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-6 leading-tight">
-                      {post.title}
-                    </h1>
-                  </ScrollReveal>
+          <BlogAuthorFollow authorSocials={post.author.socials} />
 
-                  <ScrollReveal animation="fade-up" delay={200} immediate>
-                    <p className="text-xl text-gray-600 dark:text-gray-400 mb-8">
-                      {post.excerpt}
-                    </p>
-                  </ScrollReveal>
-
-                  <ScrollReveal animation="fade-up" delay={250} immediate>
-                    <div className="flex items-center gap-4 pb-8 border-b border-gray-200 dark:border-gray-700">
-                      {post.author.avatar && (
-                        <Image
-                          src={post.author.avatar}
-                          alt={post.author.name}
-                          width={48}
-                          height={48}
-                          className="rounded-full"
-                        />
-                      )}
-                      <div>
-                        <p className="font-medium text-gray-900 dark:text-white">
-                          {post.author.name}
-                        </p>
-                        <div className="flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
-                          <time dateTime={post.date}>{formatDate(post.date, locale)}</time>
-                          <span>·</span>
-                          <ReadingTime value={post.readingTime} />
-                        </div>
-                      </div>
-                    </div>
-                  </ScrollReveal>
-                </div>
-              </header>
-
-              {/* Article body */}
-              <div className="min-w-0">
-                <div className="min-w-0">
-                  {/* Reading column */}
-                  <div className="min-w-0">
-                    <BlogContent content={post.content} />
-
-                    <BlogAuthorFollow authorSocials={post.author.socials} />
-
-                    {/* Author Box */}
-                    <ScrollReveal animation="fade-up">
-                      <div className="mt-12 flex items-start gap-6 bg-gray-50 dark:bg-gray-800/50 rounded-xl p-6 border border-gray-200 dark:border-gray-700/50">
-                        {post.author.avatar && (
-                          <Image
-                            src={post.author.avatar}
-                            alt={post.author.name}
-                            width={64}
-                            height={64}
-                            className="rounded-full flex-shrink-0"
-                          />
-                        )}
-                        <div>
-                          <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
-                            {t('writtenBy')}
-                          </p>
-                          <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                            {post.author.name}
-                          </p>
-                          {post.author.npub && (
-                            <a
-                              href={`https://nostrwot.com/profile/${post.author.npub}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-sm text-primary hover:underline mt-1 inline-block"
-                            >
-                              {t('viewOnNostr')}
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    </ScrollReveal>
-                  </div>
-
-                </div>
+          {/* Author Box */}
+          <ScrollReveal animation="fade-up">
+            <div className="mt-12 flex items-start gap-6 bg-gray-50 dark:bg-gray-800/50 rounded-xl p-6 border border-gray-200 dark:border-gray-700/50">
+              {post.author.avatar && (
+                <Image
+                  src={post.author.avatar}
+                  alt={post.author.name}
+                  width={64}
+                  height={64}
+                  className="rounded-full flex-shrink-0"
+                />
+              )}
+              <div>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
+                  {t('writtenBy')}
+                </p>
+                <p className="text-lg font-semibold text-gray-900 dark:text-white">
+                  {post.author.name}
+                </p>
+                {post.author.npub && (
+                  <Link
+                    href={`/profile/${post.author.npub}`}
+                    className="text-sm text-primary hover:underline mt-1 inline-block"
+                  >
+                    {t('viewOnNostr')}
+                  </Link>
+                )}
               </div>
+            </div>
+          </ScrollReveal>
         </ArticleLayout>
 
         {/* Related Posts */}

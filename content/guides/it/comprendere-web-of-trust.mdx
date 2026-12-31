@@ -1,7 +1,7 @@
 ---
 title: "Comprendere il Web of Trust"
-description: "Scopri come l'Estensione Nostr WoT costruisce il tuo grafo di fiducia, cosa significano hop e livelli di fiducia, e come i punteggi di fiducia ti aiutano a decidere di chi fidarti su Nostr."
-excerpt: "Il grafo di fiducia è il cuore dell'estensione. Impara cosa sono gli hop, come funzionano i punteggi di fiducia e cosa ti mostra la visualizzazione."
+description: "Scopri come Nostr WoT conta i passaggi tra account, come i percorsi influiscono sul punteggio e perché lo stesso profilo può avere risultati diversi."
+excerpt: "Se segui Anna e Anna segue Bruno, quanti passaggi ti separano da Bruno? Scopri i collegamenti che spiegano il punteggio di un profilo."
 date: "2026-03-11"
 author:
   name: "Leon Acosta"
@@ -14,73 +14,38 @@ tags:
   - "Grafo di Fiducia"
   - "Concetti"
 published: true
-seoTitle: "Comprendere il Web of Trust — Estensione Nostr WoT"
-seoDescription: "Scopri come l'Estensione Nostr WoT costruisce il tuo grafo di fiducia, cosa significano hop e livelli di fiducia, e come i punteggi di fiducia ti aiutano a decidere di chi fidarti su Nostr."
+seoTitle: "Come leggere il grafo di fiducia in Nostr WoT"
+seoDescription: "Scopri come Nostr WoT conta i passaggi tra account, come i percorsi influiscono sul punteggio e perché lo stesso profilo può avere risultati diversi."
 ogImage: "/images/illustrations/understanding-wot.webp"
 translationKey: "understanding-wot"
 difficulty: "beginner"
 order: 3
 ---
 
-Il Web of Trust è il concetto centrale dell'estensione. Invece di affidarsi a un'autorità centrale per dirti chi è affidabile, costruisci una rete di fiducia partendo dalle persone che già segui. Questa guida spiega come funziona quella rete e cosa ti mostra l'estensione.
+La funzione sperimentale Web of Trust di Nostr WoT parte dagli account che segui. Ogni punto del grafo rappresenta un account. Una linea da un account a un altro indica che il primo segue il secondo. Puoi seguire qualcuno per curiosità, interesse o disaccordo. Questo legame dice poco su chi controlla l’account.
 
-## Cosa Mostra il Grafo di Fiducia
+## Come contare i passaggi
 
-Quando apri l'estensione, il tuo grafo di fiducia è una mappa visiva delle tue connessioni sociali su Nostr. Al centro ci sei tu. Irradiandosi verso l'esterno ci sono le persone che segui, le persone che loro seguono, e così via. Ogni nodo è un'identità Nostr e ogni connessione è una relazione di follow.
+Ogni volta che passi da un account a un altro che questo segue, compi un salto, detto anche hop. La distanza è il numero di salti lungo il percorso più breve che il grafo trova a partire dal tuo account.
 
-{/* TODO: Screenshot della visualizzazione del grafo di fiducia con elementi etichettati */}
+- **Un salto.** Segui Anna direttamente.
+- **Due salti.** Anna segue Bruno. Se non segui Bruno, il percorso più breve per raggiungerlo passa per Anna.
+- **Tre salti.** Bruno segue Giulia. Se non esiste un percorso più breve, Giulia è a tre salti da te.
 
-Il grafo risponde a una domanda semplice: quanto è connessa questa persona a te? Qualcuno profondamente integrato nella tua rete sociale è probabilmente più affidabile di un account nuovo senza connessioni con nessuno che conosci.
-
-## Gli Hop Spiegati
-
-Gli hop misurano il percorso più breve tra te e un altro utente Nostr attraverso le relazioni di follow.
-
-### 1o Grado (1 Hop)
-
-Queste sono le persone che segui direttamente. Sono la tua cerchia di fiducia immediata. L'estensione assegna la massima fiducia a queste connessioni perché hai scelto esplicitamente di seguirle.
-
-### 2o Grado (2 Hop)
-
-Queste sono persone seguite dalle persone che segui. Potresti non conoscerle personalmente, ma qualcuno di cui ti fidi ha scelto di seguirle. Questo è un segnale forte — i tuoi amici garantiscono per loro seguendole.
-
-### 3o Grado (3 Hop)
-
-A tre passi da te. La connessione è più debole ma ancora presente. Questi utenti sono seguiti da qualcuno che è seguito da qualcuno che segui. A questa distanza, la fiducia è inferiore ma ancora significativa — specialmente se percorsi multipli ti connettono.
-
-{/* TODO: Diagramma che mostra connessioni di 1o, 2o e 3o grado che si irradiano da un nodo utente centrale */}
+![Il grafo si espande da un account e mostra i collegamenti su più livelli.](/images/guides/understanding-wot/wot-hops-visual.jpg)
 
 <Callout type="tip">
-Più percorsi indipendenti ti connettono a qualcuno, più alto è il suo punteggio di fiducia. Una persona raggiunta attraverso cinque diverse connessioni di 2o grado è più fidata di qualcuno raggiunto attraverso una singola connessione di 2o grado.
+Se inizi a seguire Giulia, la distanza scende a un salto quando il grafo si aggiorna. Per un’altra persona Giulia può essere ancora a tre salti.
 </Callout>
 
-## Come Funzionano i Punteggi di Fiducia
+## Che cosa cambia il punteggio?
 
-Ogni utente Nostr visibile nel tuo grafo di fiducia riceve un punteggio di fiducia. Questo punteggio non è una misura assoluta del carattere di una persona — è una misura di quanto è connessa alla tua rete specifica.
+Per impostazione predefinita, i percorsi brevi hanno un peso maggiore. Se due persone che segui seguono entrambe Bruno, la distanza rimane di due salti. Il secondo percorso può aumentare il punteggio entro il limite configurato. Modificando i pesi puoi ottenere un punteggio diverso a parità di collegamenti.
 
-Il punteggio dipende da diversi fattori:
+Se non appare alcun percorso, la ricerca potrebbe aver raggiunto il limite di profondità. Un elenco di account seguiti potrebbe mancare o essere obsoleto. Anche un account nuovo può trovarsi fuori dalla tua rete. Il grafo da solo non permette di stabilire se una persona sia affidabile.
 
-- **Distanza in hop** — connessioni più vicine ottengono punteggi più alti.
-- **Conteggio dei percorsi** — più percorsi tra te e l'utente significano un punteggio più alto.
-- **Posizione nella rete** — utenti seguiti da molti dei tuoi contatti diretti ottengono punteggi più alti rispetto a quelli connessi attraverso una singola catena.
+## Come usare i risultati in un’app
 
-L'estensione normalizza questi fattori in un punteggio che ti aiuta a prendere decisioni rapide. Quando incontri un profilo sconosciuto su un client Nostr, l'estensione può dirti se quella persona è nel tuo grafo di fiducia e quanto è forte la connessione.
+Le app compatibili possono mostrare la distanza sociale o usarla per ordinare e filtrare i post. Un filtro rigido può nascondere i post di persone che vorresti conoscere. Se un account familiare scompare, controlla chi segui e verifica i filtri.
 
-### Fasce di Punteggio
-
-Anche se le soglie esatte sono configurabili, una configurazione tipica funziona così:
-
-- **Alta fiducia** — contatti di 1o grado e utenti di 2o grado ben connessi.
-- **Media fiducia** — contatti di 2o grado con meno percorsi e alcuni utenti di 3o grado con connessioni multiple.
-- **Bassa fiducia** — contatti di 3o grado con connessioni deboli.
-- **Sconosciuto** — utenti senza percorso verso di te nel grafo di fiducia.
-
-{/* TODO: Screenshot del popup dell'estensione che mostra punteggi di fiducia per diversi profili */}
-
-## La Fiducia È Personale
-
-Il tuo Web of Trust è unico per te. Due persone avranno grafi di fiducia completamente diversi perché seguono persone diverse. Non esiste un punteggio di fiducia globale — il tuo grafo riflette la tua realtà sociale su Nostr, non un sistema di reputazione centralizzato. Fiducia decentralizzata significa che nessuna singola entità decide chi è affidabile. Lo decidete tu e la tua rete.
-
-## Cosa Fare Dopo?
-
-Pronto a personalizzare il modo in cui l'estensione calcola la fiducia? Vai a [Personalizzare le Impostazioni di Fiducia](/guides/personalizzare-fiducia). Oppure esplora il grafo di fiducia visivamente nel [WoT Playground](/guides/wot-playground).
+La modalità locale usa il grafo sul tuo dispositivo. Le modalità remota e ibrida possono inviare richieste al server Oracle configurato. Scopri come [personalizzare le impostazioni](/guides/customizing-trust) o [esplorare il grafo nel Playground](/guides/wot-playground).

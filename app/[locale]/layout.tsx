@@ -67,14 +67,18 @@ export default async function LocaleLayout({ children, params }: Props) {
   const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
             __html: `
               (function() {
                 let saved = null, manual = false;
-                try { saved = localStorage.getItem('theme'); manual = localStorage.getItem('theme-manual') === 'true'; } catch {}
+                try {
+                  saved = localStorage.getItem('theme');
+                  manual = localStorage.getItem('theme-manual') === 'true';
+                  if (localStorage.getItem('nostr-wot:pause-network') === '1') document.documentElement.dataset.motion = 'paused';
+                } catch {}
                 const valid = ['light', 'dark', 'system'].includes(saved) && (saved !== 'system' || manual);
                 const theme = valid ? saved : (location.pathname.split('/').includes('labs') ? 'dark' : 'system');
                 const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;

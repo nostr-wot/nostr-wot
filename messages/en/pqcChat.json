@@ -1,12 +1,12 @@
 {
   "meta": {
-    "title": "Post-quantum chat",
-    "description": "Send real post-quantum encrypted Nostr messages between two identities and inspect every event that goes over the wire."
+    "title": "Try experimental post-quantum chat on Nostr relays",
+    "description": "Send encrypted messages between two demo identities via public Nostr relays. Inspect each event to see what the relay stores and what the recipient reads."
   },
   "badge": "Live demo",
   "title": "Post-quantum chat",
   "subtitle": "Two identities, generated in your browser, exchanging real post-quantum encrypted messages over public Nostr relays.",
-  "liveNotice": "These are real events published to public relays. They are encrypted and use throwaway keys, but they are not simulated.",
+  "liveNotice": "The demo publishes key attestations and encrypted messages to public relays. Alice and Bob use demo keys stored in this browser. If you connect an extension, you’ll use your own identity. Keep sensitive information out of the chat.",
   "generating": "Generating two identities and deriving their post-quantum keys...",
   "alice": "Alice",
   "bob": "Bob",
@@ -61,9 +61,9 @@
   "status": {
     "publishing": "Publishing each identity's attestation, so the others can find its ML-KEM key…",
     "resolving": "Reading the keys back off the relays — nothing is sent until they are found there.",
-    "failed": "The attestations could not be found on any relay, so there is nothing to encrypt to. The page stops here rather than falling back to classic encryption.",
+    "failed": "The demo could not publish or retrieve both key attestations. Check your connection and try again.",
     "notPublished": "Not published yet.",
-    "startExplainer": "Nothing has been published yet. Starting publishes one kind:10203 attestation for each identity to the relays below — that is the only way anyone learns their ML-KEM key, and the only way to send without the page cheating by reading keys out of its own memory.",
+    "startExplainer": "Publish a kind 10203 attestation for each demo identity. The chat reads the public keys back from the relays before enabling messages.",
     "start": "Publish the attestations and start",
     "retry": "Try again",
     "startTitle": "Step 1 — register these identities",
@@ -116,7 +116,7 @@
       },
       "protects": {
         "q": "What does this actually protect?",
-        "a": "The confidentiality of messages sent from now on, permanently — including against someone archiving them today to decrypt later. It does not stop an attacker with a quantum computer from signing events as you, because events are still signed with secp256k1."
+        "a": "Hybrid encryption aims to protect new messages sent between compatible apps. It cannot change earlier messages or guarantee permanent confidentiality. Nostr events still use secp256k1 signatures."
       },
       "relays": {
         "q": "Do relays have to change?",

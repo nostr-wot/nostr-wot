@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { focusRing } from "./focus-ring";
 
 interface TooltipProps {
@@ -9,6 +9,7 @@ interface TooltipProps {
   children: ReactNode;
   className?: string;
   side?: "top" | "bottom";
+  align?: "start" | "center" | "end";
   /**
    * "self" wraps the children in a focusable span, for a trigger that is not
    * otherwise interactive, such as a status chip. "child" assumes the child is
@@ -31,12 +32,8 @@ interface TooltipProps {
  * `title` attribute, which never appears on touch devices and is inconsistently
  * surfaced by screen readers.
  *
- * JavaScript adds exactly one thing: Escape dismisses the bubble, which
- * WCAG 1.4.13 requires of any content shown on hover or focus. That cannot be
- * done in CSS, and a tooltip covering the thing you were trying to read with no
- * way to get rid of it is the problem the criterion exists for. The listener is
- * attached only while the tooltip is actually showing, so there is no
- * document-level handler sitting on every page.
+ * Escape dismisses the visible bubble. After a trigger wraps to another line,
+ * its preferred alignment may run off screen. Measure only the visible tip.
  *
  * The bubble stays `aria-hidden` with its text duplicated as screen-reader text
  * on the trigger, so a dismissed bubble never removes information from
@@ -49,10 +46,29 @@ interface TooltipProps {
  * clicks aimed at the content underneath. Since its text is already on the
  * trigger, there is nothing in the bubble a reader can only get by hovering it.
  */
-export function Tooltip({ label, children, className = "", side = "top", trigger = "self", announce = true }: TooltipProps) {
+export function Tooltip({ label, children, className = "", side = "top", align = "center", trigger = "self", announce = true }: TooltipProps) {
+  const anchor = { start: "left-0", center: "left-1/2 -translate-x-1/2", end: "right-0" }[align];
   const place = side === "top" ? "bottom-full mb-2" : "top-full mt-2";
   const [showing, setShowing] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+
+  const bubble = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const tip = bubble.current;
+    if (!tip || !showing || dismissed) return;
+    function position() {
+      if (!tip) return;
+      const box = tip.parentElement!.getBoundingClientRect();
+      const width = tip.offsetWidth;
+      const left = align === "start" ? box.left : align === "end" ? box.right - width : box.left + (box.width - width) / 2;
+      const clamped = Math.max(8, Math.min(left, document.documentElement.clientWidth - width - 8));
+      tip.style.marginLeft = `${clamped - left}px`;
+    }
+    position();
+    window.addEventListener("resize", position);
+    return () => window.removeEventListener("resize", position);
+  }, [align, showing, dismissed, label]);
 
   useEffect(() => {
     if (!showing || dismissed) return;
@@ -103,9 +119,10 @@ export function Tooltip({ label, children, className = "", side = "top", trigger
       {/* aria-hidden so the text is not announced twice, and pointer-events-none
           so the bubble never swallows a click aimed at whatever is beneath it. */}
       <span
+        ref={bubble}
         aria-hidden="true"
         {...(dismissed ? { style: { opacity: 0, visibility: 'hidden' as const } } : {})}
-        className={`pointer-events-none absolute left-1/2 z-30 w-max max-w-64 -translate-x-1/2 ${place} translate-y-1 scale-95 rounded-lg border border-gray-200 bg-white px-3 py-2 text-left text-xs font-normal normal-case leading-relaxed text-gray-600 opacity-0 shadow-xl transition duration-150 ease-out group-hover/tip:translate-y-0 group-hover/tip:scale-100 group-hover/tip:opacity-100 group-focus-within/tip:translate-y-0 group-focus-within/tip:scale-100 group-focus-within/tip:opacity-100 motion-reduce:transition-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300`}
+        className={`pointer-events-none hidden group-hover/tip:block group-focus-within/tip:block absolute ${anchor} z-30 w-max max-w-[min(16rem,70vw)] wrap-anywhere ${place} translate-y-1 scale-95 rounded-lg border border-gray-200 bg-white px-3 py-2 text-left text-xs font-normal normal-case leading-relaxed text-gray-600 opacity-0 shadow-xl transition duration-150 ease-out group-hover/tip:translate-y-0 group-hover/tip:scale-100 group-hover/tip:opacity-100 group-focus-within/tip:translate-y-0 group-focus-within/tip:scale-100 group-focus-within/tip:opacity-100 motion-reduce:transition-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300`}
       >
         {label}
       </span>

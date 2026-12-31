@@ -1,7 +1,7 @@
 ---
-title: "Entendendo a Web of Trust"
-description: "Descubra como o grafo de confianca funciona na extensao Nostr WoT. Aprenda sobre saltos, pontuacoes de confianca e como sua rede protege voce do spam."
-excerpt: "A Web of Trust e o sistema que determina em quem voce confia no Nostr. Entenda os conceitos de grafo, saltos e pontuacao de confianca."
+title: "Como funciona a Web of Trust"
+description: "Aprenda a contar os saltos entre contas do Nostr, veja como os caminhos afetam a pontuação e entenda por que um mesmo perfil pode ter resultados diferentes."
+excerpt: "Se você segue Ana e Ana segue Bruno, quantos saltos separam você de Bruno? Entenda as conexões que explicam a pontuação de um perfil."
 date: "2026-03-11"
 author:
   name: "Leon Acosta"
@@ -11,79 +11,41 @@ featuredImage: "/images/illustrations/understanding-wot.webp"
 previewImage: "/images/illustrations/understanding-wot.webp"
 tags:
   - "Web of Trust"
-  - "Grafo de Confianca"
+  - "Grafo de Confiança"
   - "Conceitos"
 published: true
-seoTitle: "Entendendo a Web of Trust — Grafo de Confianca"
-seoDescription: "Descubra como o grafo de confianca funciona na extensao Nostr WoT. Aprenda sobre saltos, pontuacoes de confianca e como sua rede protege voce do spam."
+seoTitle: "Como interpretar a rede de confiança no Nostr WoT"
+seoDescription: "Aprenda a contar os saltos entre contas do Nostr, veja como os caminhos afetam a pontuação e entenda por que um mesmo perfil pode ter resultados diferentes."
 ogImage: "/images/illustrations/understanding-wot.webp"
 translationKey: "understanding-wot"
 difficulty: "beginner"
 order: 3
 ---
 
-A Web of Trust e o coracao da extensao Nostr WoT. Em vez de depender de uma empresa para decidir quem e confiavel, voce constroi sua rede de confianca a partir das pessoas que segue. Este guia explica como funciona.
+O recurso experimental Web of Trust do Nostr WoT parte das contas que você segue. Cada ponto do grafo representa uma conta. Uma linha de uma conta para outra indica que a primeira segue a segunda. Você pode seguir alguém por curiosidade, interesse ou discordância. Esse vínculo diz pouco sobre quem controla a conta.
 
-## O Que e um Grafo de Confianca?
+## Como contar os saltos
 
-Um grafo de confianca e uma rede de conexoes entre pessoas. No Nostr, quando voce segue alguem, esta dizendo: "Confio nessa pessoa." Quando essa pessoa segue outras, ela transmite parte dessa confianca adiante. A extensao mapeia essas conexoes para criar seu grafo pessoal.
+Cada vez que você passa de uma conta para outra que ela segue, avança um salto. A distância corresponde ao número de saltos no caminho mais curto que o grafo encontra a partir da sua conta.
 
-Voce e o centro da sua propria rede. Duas pessoas diferentes podem ter grafos de confianca completamente diferentes.
+- **Um salto.** Você segue Ana diretamente.
+- **Dois saltos.** Ana segue Bruno. Se você não segue Bruno, o caminho mais curto até ele passa por Ana.
+- **Três saltos.** Bruno segue Júlia. Se não houver um caminho mais curto, Júlia está a três saltos de você.
 
-{/* TODO: Captura de tela do grafo de confianca visualizado na extensao */}
-
-## Como Funcionam os Saltos
-
-Saltos (hops) representam a distancia entre voce e outra pessoa no grafo. Veja como funciona:
-
-- **Salto 0** -- Voce mesmo.
-- **Salto 1** -- Pessoas que voce segue diretamente. Sao seus contatos de primeiro nivel.
-- **Salto 2** -- Pessoas que seus contatos de salto 1 seguem, mas que voce nao segue diretamente.
-- **Salto 3** -- Mais um nivel adiante. Sao contatos de contatos de contatos.
-
-Quanto mais perto alguem esta de voce em saltos, maior a confianca atribuida. Uma pessoa no salto 1 tem pontuacao muito maior do que alguem no salto 3.
+![O grafo se expande a partir de uma conta e mostra as conexões em camadas sucessivas.](/images/guides/understanding-wot/wot-hops-visual.jpg)
 
 <Callout type="tip">
-Por padrao, a extensao considera ate 3 saltos. Voce pode ajustar esse limite nas configuracoes de confianca para ampliar ou restringir sua rede.
+Se você começar a seguir Júlia, a distância cairá para um salto quando o grafo for atualizado. Para outra pessoa, Júlia ainda pode estar a três saltos.
 </Callout>
 
-## Pontuacao de Confianca
+## O que muda a pontuação?
 
-Cada pessoa no seu grafo recebe uma pontuacao de confianca (trust score). Essa pontuacao e calculada com base em varios fatores:
+Por padrão, os caminhos mais curtos têm mais peso. Se duas pessoas que você segue também seguem Bruno, ele continua a dois saltos de você. O segundo caminho pode aumentar a pontuação até o limite definido nas configurações. Você pode mudar os pesos e obter outra pontuação sem alterar as conexões.
 
-### Distancia em Saltos
+Se nenhum caminho aparecer, a busca pode ter atingido o limite de profundidade ou alguma lista de contas seguidas pode estar ausente ou desatualizada. Uma conta nova também pode estar fora da sua rede. O grafo por si só não permite saber se uma pessoa é confiável.
 
-O fator principal e a distancia. Pessoas no salto 1 recebem a pontuacao mais alta. A cada salto adicional, a pontuacao diminui significativamente.
+## Como usar os resultados em um aplicativo
 
-### Numero de Caminhos
+Aplicativos compatíveis podem mostrar a distância social ou usá-la para ordenar e filtrar publicações. Um filtro rigoroso pode ocultar publicações de pessoas que você gostaria de conhecer. Se uma conta conhecida desaparecer, confira quem você segue e revise os filtros.
 
-Se multiplas pessoas que voce segue tambem seguem uma mesma pessoa, isso reforga a confianca nela. Quanto mais caminhos independentes levam a alguem, maior a pontuacao.
-
-### Peso dos Intermediarios
-
-Nem todos os caminhos tem o mesmo peso. Se um intermediario tem alta confianca no seu grafo, as conexoes dele carregam mais peso do que as de alguem com pontuacao mais baixa.
-
-{/* TODO: Captura de tela mostrando a pontuacao de confianca de um perfil */}
-
-## Como a Extensao Usa a Confianca
-
-A extensao aplica as pontuacoes de confianca de varias formas praticas:
-
-- **Filtragem de conteudo** -- Sites Nostr compatIveis podem usar sua WoT para filtrar spam e mostrar apenas conteudo de pessoas dentro da sua rede de confianca.
-- **Aprovacao de permissoes** -- Voce pode configurar aprovacao automatica para solicitacoes de sites com alta confianca.
-- **Indicadores visuais** -- A extensao pode mostrar indicadores de confianca ao lado dos perfis que voce visualiza.
-
-## Construindo uma Rede Forte
-
-Para ter uma Web of Trust eficaz, siga estas praticas:
-
-- Siga pessoas que voce realmente conhece ou cujo conteudo voce valoriza.
-- Evite seguir contas em massa so para aumentar numeros. Isso dilui a qualidade do seu grafo.
-- Revise periodicamente sua lista de contatos e remova contas inativas ou que nao fazem mais sentido.
-- Uma rede menor e bem curada e mais util do que uma rede enorme e generica.
-
-{/* TODO: Video explicando o conceito de Web of Trust */}
-
-## O Que Vem a Seguir?
-
-Agora que voce entende os fundamentos, aprenda a [personalizar suas configuracoes de confianca](/guides/personalizar-confianca) para ajustar a formula ao seu estilo. Se quiser explorar seu grafo visualmente, confira o [Playground da Web of Trust](/guides/playground-wot).
+O modo local usa o grafo do seu dispositivo. Os modos remoto e híbrido podem enviar consultas ao servidor Oracle configurado. Aprenda a [personalizar as configurações](/guides/customizing-trust) ou [explore o grafo no Playground](/guides/wot-playground).

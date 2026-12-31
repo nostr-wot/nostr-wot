@@ -1,11 +1,11 @@
 {
   "meta": {
-    "title": "Datenschutzrichtlinie",
-    "description": "Wie Nostr WoT mit Ihren Daten umgeht: auf der Website, in der Browser-Extension, in der Nostr WoT App für iOS / Android und ihrer gehosteten Lightning-Wallet sowie in der Oracle-API."
+    "title": "So nutzt Nostr WoT Daten und schützt deine Schlüssel",
+    "description": "Erfahre, wie die Nostr WoT-Website, die Erweiterung, die Apps, die gehostete Lightning-Wallet und der Oracle-Server Daten nutzen und was lokal bleibt."
   },
   "hero": {
     "title": "Datenschutzrichtlinie",
-    "lastUpdated": "Zuletzt aktualisiert: November 2026"
+    "lastUpdated": "Zuletzt aktualisiert im Dezember 2026"
   },
   "intro": {
     "description": "Diese Datenschutzrichtlinie beschreibt, wie Nostr Web of Trust (\"wir\", \"uns\" oder \"unser\") Ihre Informationen erfasst, verwendet und schützt, wenn Sie unsere Website (nostrwot.com), unsere Browser-Extension (WoT Extension) und die Nostr WoT App für iOS / Android nutzen.",
@@ -30,12 +30,14 @@
       "description": "Wenn Sie unsere Website besuchen, können wir Folgendes erfassen:",
       "analytics": {
         "title": "Analysedaten:",
-        "description": "Wir verwenden Google Analytics, um zu verstehen, wie Besucher unsere Website nutzen. Dies umfasst anonymisierte Informationen wie besuchte Seiten, Verweildauer, Browsertyp, Gerätetyp und ungefähren geografischen Standort (auf Länderebene)."
+        "description": "Wir nutzen Ahrefs Web Analytics und, wenn aktiviert, Google Analytics, um zu verstehen, welche Seiten aufgerufen werden und wie die Website genutzt wird."
       },
       "contactForm": {
         "title": "Kontaktformulardaten:",
         "description": "Wenn Sie unser Kontaktformular absenden, erfassen wir Ihren Namen, Ihre E-Mail-Adresse, Organisation (falls angegeben) und den Nachrichteninhalt."
-      }
+      },
+      "newsletter": "Wenn du den Newsletter abonnierst, speichern wir deine E-Mail-Adresse und deine bevorzugte Sprache für den Versand.",
+      "forms": "TestFlight-Anfragen enthalten deine E-Mail-Adresse. Wenn du uns nach der Deinstallation Feedback gibst, erhalten wir deine Antworten und die freiwillig angegebene E-Mail-Adresse."
     },
     "howWeUse": {
       "title": "Wie wir Website-Daten verwenden",
@@ -53,12 +55,12 @@
   },
   "extension": {
     "title": "Browser-Extension-Datenschutz",
-    "intro": "Die WoT Extension wurde mit Datenschutz als Kernprinzip entwickelt. Hier ist, was Sie wissen müssen:",
+    "intro": "Die Erweiterung speichert lokale Signaturschlüssel in einem verschlüsselten Tresor im Browser. Bei einem externen Signer bleibt der Schlüssel dort. Je nach Wiederherstellungsoption kannst du eine verschlüsselte Sicherung auch beim Passkey-Anbieter, in einer Datei oder auf Relays ablegen.",
     "dataStorage": {
       "title": "Datenspeicherung",
       "pubkey": {
         "title": "Ihr pubkey:",
-        "description": "Wird lokal in Ihrem Browser gespeichert, um Ihre Position im sozialen Graphen zu identifizieren. Wird niemals an unsere Server gesendet."
+        "description": "Der öffentliche Schlüssel kennzeichnet dein Konto. Verbundene Websites können ihn anfordern. Bei Fernabfragen erhält ihn der ausgewählte Oracle-Server."
       },
       "configuration": {
         "title": "Konfiguration:",
@@ -66,26 +68,26 @@
       },
       "localGraph": {
         "title": "Lokaler Graph-Index:",
-        "description": "Im lokalen oder Hybrid-Modus werden Follow-Beziehungen in der IndexedDB Ihres Browsers gespeichert. Diese Daten verlassen niemals Ihr Gerät."
+        "description": "Im lokalen und hybriden Modus speichert der Browser, wer wem folgt. Berechtigte Websites können den Graphen abfragen."
       }
     },
     "operatingModes": {
       "title": "Betriebsmodi",
-      "description": "Die Extension bietet drei Betriebsmodi mit unterschiedlichen Datenschutzauswirkungen:",
+      "description": "Web of Trust ist optional. Wenn du es aktivierst, kannst du festlegen, wie die Erweiterung Graphabfragen beantwortet.",
       "local": {
         "title": "Lokaler Modus (Am privatesten)",
         "items": {
           "processedLocally": "Alle Abfragen werden lokal in Ihrem Browser verarbeitet",
           "fetchedDirectly": "Follow-Daten werden direkt von Nostr-Relays abgerufen",
-          "noDataSent": "Keine Daten werden an den WoT Oracle oder unsere Server gesendet",
-          "completelyPrivate": "Ihre Abfragen bleiben vollständig privat"
+          "noDataSent": "Abfragen des lokalen Graphen kontaktieren keinen Oracle-Server.",
+          "completelyPrivate": "Bei der Synchronisierung können Relays sehen, welche Kontaktlisten du anforderst."
         }
       },
       "remote": {
         "title": "Remote-Modus",
         "items": {
           "sentToOracle": "Abfragen werden an die WoT Oracle API gesendet, um die soziale Distanz zu berechnen",
-          "oracleSees": "Der Oracle sieht, welche pubkeys Sie abfragen (aber nicht Ihre Identität, es sei denn, Sie geben sie preis)",
+          "oracleSees": "Der Oracle-Server erhält deinen aktiven öffentlichen Schlüssel und die abgefragten öffentlichen Schlüssel.",
           "fasterResults": "Bietet schnellere Ergebnisse mit weniger lokalem Speicherbedarf",
           "selfHost": "Erwägen Sie einen selbstgehosteten Oracle für verbesserten Datenschutz"
         }
@@ -104,8 +106,8 @@
       "items": {
         "browsingHistory": "Wir erfassen oder übertragen Ihren Browserverlauf nicht",
         "ads": "Wir injizieren keine Werbung oder Tracking-Skripte",
-        "sellData": "Wir verkaufen oder teilen Ihre Daten nicht mit Dritten",
-        "privateKeys": "Wir speichern Ihre privaten Schlüssel nicht (wir haben keinen Zugang dazu)",
+        "sellData": "Wir verkaufen deine Daten nicht.",
+        "privateKeys": "Beim Signieren einer Anfrage erhält die anfragende Website deinen privaten Schlüssel nicht.",
         "telemetry": "Wir führen keine Analyse oder Telemetrie in der Extension durch"
       }
     },
@@ -213,20 +215,21 @@
     },
     "recaptcha": {
       "title": "Google reCAPTCHA",
-      "description": "Unser Kontaktformular verwendet Google reCAPTCHA v3 zur Spam-Prävention. Dieser Dienst kann Hardware- und Softwareinformationen erfassen. Siehe Googles",
+      "description": "Wenn Google reCAPTCHA v3 aktiviert ist, prüft der Dienst Kontaktanfragen und TestFlight-Anträge auf Spam. Dabei kann er Geräte- und Softwareinformationen erfassen. Siehe Googles",
       "privacyPolicy": "Datenschutzrichtlinie",
       "and": "und",
       "termsOfService": "Nutzungsbedingungen"
     },
     "resend": {
       "title": "Resend",
-      "description": "Wir verwenden Resend zur Verarbeitung von Kontaktformular-Einreichungen. Ihre Kontaktinformationen werden an Resend übermittelt, um E-Mails zuzustellen. Siehe Resends",
+      "description": "Resend übermittelt Newsletter, Kontaktanfragen, TestFlight-Anträge und Rückmeldungen zur Deinstallation. Der Dienst verarbeitet die für den Versand erforderlichen E-Mail-Adressen und Nachrichteninhalte. Siehe Resends",
       "privacyPolicy": "Datenschutzrichtlinie"
     },
     "nostrRelays": {
       "title": "Nostr-Relays",
-      "description": "Im lokalen Modus verbindet sich die Extension direkt mit Nostr-Relays, um Follow-Listen abzurufen. Dies sind öffentliche Nostr-Relays; ihre Datenverarbeitungspraktiken variieren. Die Extension ruft nur öffentliche Kind-3-Events (Follow-Listen) ab."
-    }
+      "description": "Die Erweiterung ruft unter anderem Kontaktlisten, Profile und Ereignisse für das Archiv von Relays ab. Deren Betreiber können Anfragen sehen und haben eigene Datenschutzregeln."
+    },
+    "ahrefs": "Ahrefs Web Analytics misst Besuche ohne Analyse-Cookies."
   },
   "dataRetention": {
     "title": "Datenspeicherung",

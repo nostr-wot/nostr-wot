@@ -1,8 +1,8 @@
 # Nostr Web of Trust
 
-> Nostr identity provider, NIP-07 signer, Lightning wallet, and Web of Trust browser extension. Manage keys, sign events, encrypt messages, send zaps, filter spam with trust scores, and send hybrid post-quantum encrypted direct messages.
+> Nostr WoT helps people sign in to compatible Nostr apps, review signing requests, manage accounts and connect a Lightning wallet.
 
-Nostr Web of Trust (WoT) is a browser extension and open-source ecosystem for Nostr. It provides a complete identity provider (NIP-07 signer), an encrypted key vault, a built-in Lightning wallet for zaps, a Web of Trust engine that scores trust based on social distance in the follow graph, and hybrid post-quantum encryption for direct messages.
+Nostr Web of Trust (Nostr WoT) includes a browser extension, an Android signer, an SDK and a self-hostable Oracle. Web of Trust is an optional tool for exploring follow relationships. A short path describes social proximity and does not certify a person.
 
 ## Brand and interface implementation
 
@@ -10,74 +10,71 @@ Nostr Web of Trust (WoT) is a browser extension and open-source ecosystem for No
 
 ## Products
 
+### Android signer
+
+- [Nostr WoT on Zapstore](https://zapstore.dev/apps/com.nostrwot.wallet) lets you manage accounts and approve signing requests from compatible Android apps.
+- [Pair your phone with the browser extension](https://nostrwot.com/guides/connect-nostr-signer) using Nostr Connect. Review permissions on your phone. The signing key stays with the signer.
+
 ### Browser Extension
-- **NIP-07 Signer**: Sign events and encrypt messages (NIP-04 & NIP-44) across any Nostr client
-- **Encrypted Vault**: AES-256-GCM encrypted key storage with auto-lock and secure backup
-- **Multi-Account**: HD derivation, watch-only, NIP-46 remote signer — switch identities instantly
-- **Lightning Wallet**: Built-in wallet for zaps with NWC, LNbits, or one-click quick setup
-- **Trust Scoring**: Configurable trust badges, custom scoring formulas, and spam filtering
-- **Privacy Modes**: Local-only, oracle, or hybrid computation modes
-- **Post-Quantum Keys**: ML-KEM-1024 and ML-DSA-87 derived from the existing BIP-39 seed, with attestation publishing and hybrid post-quantum DMs
-- **Supported Browsers**: Chrome, Brave, Edge, Opera, Firefox
+
+- **Accounts**. Create a local account with a supported passkey or recovery phrase, import keys, add a watch-only account or pair a NIP-46 remote signer. Watch-only accounts cannot sign.
+- **Signing**. Compatible websites use NIP-07 to request public keys, signatures and encryption. Users can review requests individually or save permission rules. A remote signer keeps its own identity key.
+- **Vault**. Local signing keys are encrypted. Choose a timed auto-lock and set up recovery before relying on a new account. A passkey provider accepting recovery data does not guarantee that it has synced to another device.
+- **Lightning**. Connect an NWC or LNbits wallet, or create a hosted wallet with Quick Setup. The hosted provider holds the funds. WebLN payment permissions are separate from signing permissions.
+- **Profile and relays**. Publish profile changes, read and write relay preferences and mute lists for compatible apps. Archive backs up events separately from identity keys.
+- **Web of Trust**. The experimental API is disabled by default. Local mode reads a synced graph. Remote and hybrid queries may send public keys to the configured Oracle.
+- **Installation**. See the [download page](https://nostrwot.com/download) for Chrome, Brave, Edge, Opera and Firefox. Browser packaging and version availability vary by channel.
 
 ### Post-Quantum Nostr
 
-Hybrid post-quantum encryption for Nostr direct messages, developed jointly by Nostr WoT and QuantaKrypto (https://quantakrypto.com), an applied post-quantum cryptography practice. It is a proposal, but an implemented and running one.
+Nostr WoT and [QuantaKrypto](https://quantakrypto.com) developed an experimental hybrid encryption proposal for new direct messages between compatible clients. It does not change previously sent messages or replace Nostr event signatures.
 
-- **Threat addressed**: "harvest now, decrypt later". NIP-44 derives its conversation key from secp256k1 ECDH, so encrypted events archived today become readable once secp256k1 falls. This is the only half of the quantum problem that can be fixed in advance — messages sent with post-quantum protection stay confidential permanently.
-- **Algorithms**: ML-KEM-1024 (FIPS 203) for encapsulation and ML-DSA-87 (FIPS 204) for proof of possession — NIST Category 5, the CNSA 2.0 parameter sets.
-- **Key derivation**: both key pairs are derived from the same BIP-39 seed as the secp256k1 key, as *siblings* rather than children, via domain-separated HKDF-SHA256 (`nip-pqc/v1/<alg>/<account>`). Breaking secp256k1 does not reveal the seed and therefore does not reveal the post-quantum keys. One mnemonic still restores everything. Derived keys require a 256-bit (24-word) seed.
-- **Hybrid, never bare**: the ML-KEM shared secret is combined with the classic NIP-44 conversation key through HKDF, so the result is never weaker than today's encryption even if a lattice scheme is later broken.
-- **Key discovery**: public keys are advertised in a `kind:10203` replaceable attestation event, counter-signed by the ML-DSA key so that advertising an unusable key is detectable. This kind is not a ratified NIP.
-- **Transport**: the payload rides inside unchanged NIP-44 and NIP-59 gift wrap, so relays need no changes and clients that have not implemented it are unaffected.
-- **Cost**: ~3 KB constant overhead per DM (about 2.4x a typical chat message), almost all of it the 1,568-byte ML-KEM ciphertext. The attestation is ~12 KB, published once per identity.
-- **Limits**: this protects confidentiality only. Events are still signed with secp256k1, so it does not prevent a quantum adversary from forging events.
-- **Reference library**: `@nostr-wot/pq` — https://github.com/nostr-wot/nostr-wot-sdk/tree/main/packages/pq
-- **Discussion**: https://github.com/nostr-protocol/nips/issues/1971
+- **Message format**. The proposed envelope combines an ML-KEM-1024 shared secret with the NIP-44 conversation key. Messages can travel inside NIP-59 gift wrapping. Message size depends on padding, content and wrapping layers.
+- **Recovery**. The extension can derive the additional keys from a 24-word recovery phrase. Independent imported keys require a separate backup.
+- **Key discovery**. The proposed replaceable event of kind 10203 advertises public keys. An ML-DSA-87 signature demonstrates control of the signing key. This event kind is a proposal.
+- [Reference implementation](https://github.com/nostr-wot/nostr-wot-sdk/tree/main/packages/pq)
+- [Protocol discussion](https://github.com/nostr-protocol/nips/issues/1971)
 
 ### News
 
 Ecosystem news at https://nostrwot.com/news, covering NIP changes, client releases, security disclosures, and adoption across the Nostr ecosystem. Entries are assembled by the Nostr WoT Newsroom from cited primary sources and published automatically, without individual human review — treat claims accordingly and prefer the linked primary source for anything load-bearing. There are two post types: a weekly digest (a round-up of the week's items) and a single story (one notable event). Every entry links its primary sources.
 
 ### WoT Oracle
-Self-hostable Rust backend for social graph queries with <1ms cached latency and 10,000+ queries/second.
+
+The self-hostable Rust service answers questions about indexed public follow lists. A missing path means the search found no route within the requested depth and available data. It does not establish that no connection exists.
 
 ### JavaScript SDK
 
-TypeScript SDK for Nostr profiles, feeds, follow distances, subscriptions and React. [Read the SDK task index](https://nostrwot.com/sdk/llms.txt).
-
-## Trust Score Formula
-
-```
-score = base x distance_weight x (1 + path_bonus)
-```
-
-Distance weights: 1 hop = 100%, 2 hops = 60%, 3 hops = 30%, 4+ hops = 10%
+Use `nostr-wot-sdk` for core application modules. [Find a task in the SDK index](https://nostrwot.com/sdk/llms.txt). The `@nostr-wot/wot` package provides Oracle queries, a local graph and optional React hooks.
 
 ## API Reference
 
 ### Browser Extension API
 
 ```javascript
-// Trust scoring
-await window.nostr.wot.getDistance(targetPubkey)
-await window.nostr.wot.getTrustScore(targetPubkey)
-await window.nostr.wot.isInWoT(targetPubkey)
+// Ask the NIP-07 signer for permission to read the public key.
+const pubkey = await window.nostr.getPublicKey()
+const signed = await window.nostr.signEvent(event)
 
-// NIP-07 signing
-await window.nostr.getPublicKey()
-await window.nostr.signEvent(event)
-await window.nostr.nip04.encrypt(pubkey, plaintext)
-await window.nostr.nip04.decrypt(pubkey, ciphertext)
-await window.nostr.nip44.encrypt(pubkey, plaintext)
-await window.nostr.nip44.decrypt(pubkey, ciphertext)
+// Optional features depend on the active signer and user settings.
+if (window.nostr.wot) {
+  const hops = await window.nostr.wot.getDistance(targetPubkey)
+  const score = await window.nostr.wot.getTrustScore(targetPubkey)
+  const inRange = await window.nostr.wot.isInMyWoT(targetPubkey, 2)
+}
 
-// Post-quantum encryption (opt-in, additive — existing 2-arg callers are untouched).
-// recipientKemKey is the recipient's base64 ML-KEM-1024 key from their kind:10203 attestation.
-await window.nostr.nip44.encrypt(pubkey, plaintext, { scheme: "pq", recipientKemKey })
-// decrypt takes no flag: the payload is self-describing, so the signer routes it
-await window.nostr.nip44.decrypt(pubkey, ciphertext)
+if (window.nostr.nip44?.schemes?.includes("pq")) {
+  // recipientKemKey is the base64 key from a verified recipient attestation.
+  const encrypted = await window.nostr.nip44.encrypt(targetPubkey, plaintext, {
+    scheme: "pq",
+    recipientKemKey,
+  })
+}
 ```
+
+### Post-Quantum Library
+
+For client integration, see the [attestation](https://nostrwot.com/docs/sdk/pq/attestations) and [hybrid message](https://nostrwot.com/docs/sdk/pq/hybrid-messages) examples. Prefer a signer that advertises support for the requested encryption scheme.
 
 ### Private messages
 
@@ -116,14 +113,15 @@ Public instance: `https://wot-oracle.mappingbitcoin.com`
 ## Pages
 
 - [Home](https://nostrwot.com): Project overview and introduction
-- [Features](https://nostrwot.com/features): Full feature breakdown — signer, wallet, trust scoring, privacy
-- [Download](https://nostrwot.com/download): Browser extension downloads for all browsers
+- [Features](https://nostrwot.com/features): Account setup, signing permissions, wallet connections and privacy
+- [Download](https://nostrwot.com/download): Browser extension downloads and source build instructions
 - [Oracle](https://nostrwot.com/oracle): WoT Oracle server details and self-hosting guide
-- [Post-Quantum Nostr](https://nostrwot.com/pqc): Hybrid post-quantum encryption — check whether an npub publishes post-quantum keys, and how they are derived
+- [Post-Quantum Nostr](https://nostrwot.com/pqc): Experimental hybrid encryption and public key lookup
 - [Post-Quantum Chat Demo](https://nostrwot.com/pqc/chat): Live demo of a post-quantum encrypted Nostr DM, with an event explorer
 - [Playground](https://nostrwot.com/playground): Interactive graph visualization and API testing
 - [Blog](https://nostrwot.com/blog): News and updates
-- [News](https://nostrwot.com/news): Automated ecosystem news — NIP changes, client releases, security disclosures, adoption
+- [News](https://nostrwot.com/news): Ecosystem news on NIPs, clients, security and adoption
+- [Help](https://nostrwot.com/help): Browser extension tasks, troubleshooting and video tutorials
 - [Guides](https://nostrwot.com/guides): Step-by-step tutorials
 - [About](https://nostrwot.com/about): Project background
 - [Contact](https://nostrwot.com/contact): Get in touch
@@ -139,7 +137,7 @@ Public instance: `https://wot-oracle.mappingbitcoin.com`
 
 - [Privacy Policy](https://nostrwot.com/privacy)
 - [Terms of Service](https://nostrwot.com/terms)
-- [Support](https://nostrwot.com/support): Help for the Nostr WoT iOS app, bug reports and data deletion
+- [Support](https://nostrwot.com/support): Help for the Nostr WoT Android and iOS apps, bug reports and data deletion
 - [Media Kit](https://nostrwot.com/media-kit)
 
 ## SDK package layout

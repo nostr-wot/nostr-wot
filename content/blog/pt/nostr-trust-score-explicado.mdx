@@ -1,7 +1,7 @@
 ---
-title: "Nostr Trust Score Explicado: Como a Confiança É Calculada"
-description: "Aprenda como o Nostr Web of Trust calcula pontuações de confiança usando distância social, follows mútuos, nós ponte e diversidade de caminhos."
-excerpt: "Pontuações de confiança vão além de uma simples verificação de follow. Aprenda exatamente como o Web of Trust calcula uma pontuação de 0 a 1 para qualquer pubkey do Nostr com base em distância, follows mútuos, contagem de caminhos e bônus de ponte."
+title: "Como funcionava um modelo de confiança do Nostr WoT"
+description: "Este exemplo de março de 2026 usava a distância social, as conexões mútuas e os caminhos entre contas do Nostr para estimar a proximidade delas. A API mudou."
+excerpt: "Em março de 2026, mostramos como as conexões entre contas afetavam a pontuação de confiança. Nunca use essa pontuação para autorizar pagamentos."
 date: "2026-03-12"
 author:
   name: "Leon Acosta"
@@ -20,11 +20,13 @@ tags:
   - "Nostr"
   - "Web of Trust"
 published: true
-seoTitle: "Nostr Trust Score Explicado: Como a Confiança É Calculada"
-seoDescription: "Guia detalhado sobre como o Nostr Web of Trust calcula pontuações de confiança. Entenda decaimento por distância, follows mútuos, bônus de ponte e diversidade de caminhos."
+seoTitle: "Como funcionava um modelo de confiança do Nostr WoT"
+seoDescription: "Este exemplo de março de 2026 usava a distância social, as conexões mútuas e os caminhos entre contas do Nostr para estimar a proximidade delas. A API mudou."
 ogImage: "/images/blog/trust-score/og.jpg"
 translationKey: "nostr-trust-score-explained"
 ---
+
+> **Nota da redação** A fórmula de bônus e os campos da API deste exemplo de março de 2026 estão desatualizados. A pontuação reflete conexões sociais. Nunca a use para autorizar zaps ou outros pagamentos. Na versão 0.8.25, [a API `window.nostr.wot`](https://github.com/nostr-wot/nostr-wot-extension/blob/v0.8.25/docs/wot.md#page-api) fica desativada até você ativar o Web of Trust no menu de recursos experimentais.
 
 Quando você usa a extensão Nostr Web of Trust, cada pubkey recebe uma **pontuação de confiança** entre 0 e 1. Mas o que esse número realmente significa? E como é calculado?
 

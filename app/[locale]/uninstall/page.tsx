@@ -9,7 +9,7 @@ import UninstallForm from './UninstallForm';
 async function pageMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations('uninstall');
-  return { title: t('title'), description: t('intro'), alternates: generateAlternates('/uninstall', locale as Locale) };
+  return { title: t('metaTitle'), description: t('metaDescription'), alternates: generateAlternates('/uninstall', locale as Locale) };
 }
 export const generateMetadata = withMetadataPolicy(pageMetadata);
 

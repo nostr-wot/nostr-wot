@@ -1,7 +1,7 @@
 ---
-title: "Trust Score di Nostr Spiegato: Come Viene Calcolata la Fiducia"
-description: "Scopri come il Web of Trust di Nostr calcola i trust score utilizzando distanza sociale, follow reciproci, nodi ponte e diversità dei percorsi."
-excerpt: "I trust score vanno oltre i semplici controlli binari dei follow. Scopri esattamente come il Web of Trust calcola un punteggio da 0 a 1 per qualsiasi pubkey Nostr, basandosi su distanza, follow reciproci, numero di percorsi e bonus per i nodi ponte."
+title: "Come Nostr WoT calcolava il punteggio di fiducia"
+description: "Questo esempio di marzo 2026 stimava la vicinanza tra due account Nostr in base a distanza sociale, follow reciproci e percorsi. Da allora l’API è cambiata."
+excerpt: "A marzo 2026 abbiamo mostrato come i legami tra gli account incidevano sul punteggio di fiducia. Non usarlo mai per autorizzare pagamenti."
 date: "2026-03-12"
 author:
   name: "Leon Acosta"
@@ -20,11 +20,13 @@ tags:
   - "Nostr"
   - "Web of Trust"
 published: true
-seoTitle: "Trust Score di Nostr Spiegato: Come Viene Calcolata la Fiducia"
-seoDescription: "Analisi approfondita di come il Web of Trust di Nostr calcola i trust score. Comprendi il decadimento per distanza, i follow reciproci, i bonus per i nodi ponte e il punteggio per diversità dei percorsi."
+seoTitle: "Come Nostr WoT calcolava il punteggio di fiducia"
+seoDescription: "Questo esempio di marzo 2026 stimava la vicinanza tra due account Nostr in base a distanza sociale, follow reciproci e percorsi. Da allora l’API è cambiata."
 ogImage: "/images/blog/trust-score/og.jpg"
 translationKey: "nostr-trust-score-explained"
 ---
+
+> **Nota della redazione** La formula dei bonus e i campi dell’API di questo esempio di marzo 2026 sono superati. Il punteggio descrive i legami sociali. Non usarlo mai per autorizzare zap o altri pagamenti. Nella versione 0.8.25, [l’API `window.nostr.wot`](https://github.com/nostr-wot/nostr-wot-extension/blob/v0.8.25/docs/wot.md#page-api) resta disattivata finché non attivi Web of Trust nel menu delle funzioni sperimentali.
 
 Quando utilizzi l'estensione Nostr Web of Trust, ogni pubkey riceve un **trust score** compreso tra 0 e 1. Ma cosa significa realmente quel numero? E come viene calcolato?
 

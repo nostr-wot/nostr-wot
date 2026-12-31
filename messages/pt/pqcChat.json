@@ -1,12 +1,12 @@
 {
   "meta": {
-    "title": "Chat pós-quântico",
-    "description": "Envie mensagens Nostr cifradas pós-quânticas reais entre duas identidades e inspecione cada evento que trafega pela rede."
+    "title": "Teste o chat pós-quântico experimental no Nostr",
+    "description": "Envie mensagens criptografadas entre duas contas de teste em relays públicos do Nostr. Veja cada evento, o que o relay armazena e o que o destinatário lê."
   },
   "badge": "Demo ao vivo",
   "title": "Chat pós-quântico",
   "subtitle": "Duas identidades, geradas no seu navegador, trocando mensagens cifradas pós-quânticas reais por relays públicos do Nostr.",
-  "liveNotice": "São eventos reais publicados em relays públicos. Estão cifrados e usam chaves descartáveis, mas não são simulados.",
+  "liveNotice": "A demonstração publica atestados de chaves e mensagens criptografadas em relays públicos. Alice e Bruno usam chaves de teste salvas neste navegador. Se conectar uma extensão, você usará sua própria identidade. Evite compartilhar informações sensíveis.",
   "generating": "Gerando duas identidades e derivando suas chaves pós-quânticas...",
   "alice": "Alice",
   "bob": "Bruno",
@@ -61,9 +61,9 @@
   "status": {
     "publishing": "Publicando a atestação de cada identidade para que as outras encontrem sua chave ML-KEM…",
     "resolving": "Lendo as chaves de volta dos relays — nada é enviado até encontrá-las lá.",
-    "failed": "As atestações não foram encontradas em nenhum relay, então não há para que cifrar. A página para aqui em vez de recorrer à cifragem clássica.",
+    "failed": "Não foi possível publicar ou recuperar os dois atestados. Confira sua conexão e tente novamente.",
     "notPublished": "Ainda não publicado.",
-    "startExplainer": "Nada foi publicado ainda. Começar publica uma atestação kind:10203 para cada identidade nos relays abaixo — é o único jeito de alguém conhecer sua chave ML-KEM, e o único de enviar sem a página trapacear lendo chaves da própria memória.",
+    "startExplainer": "Publique um atestado de tipo 10203 para cada identidade de teste. O chat lê as chaves públicas dos relays antes de habilitar as mensagens.",
     "start": "Publicar as atestações e começar",
     "retry": "Tentar de novo",
     "startTitle": "Passo 1 — registre estas identidades",
@@ -116,7 +116,7 @@
       },
       "protects": {
         "q": "O que isto protege de fato?",
-        "a": "A confidencialidade das mensagens enviadas de agora em diante, permanentemente — inclusive contra quem as arquive hoje para decifrar depois. Não impede que um atacante com computador quântico assine eventos no seu nome, porque os eventos continuam assinados com secp256k1."
+        "a": "A criptografia híbrida busca proteger novas mensagens entre aplicativos compatíveis. Ela não altera mensagens anteriores nem garante sigilo permanente. Os eventos Nostr continuam usando assinaturas secp256k1."
       },
       "relays": {
         "q": "Os relays precisam mudar?",

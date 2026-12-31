@@ -1,35 +1,11 @@
+import { sectionMetadata } from "@/components/docs/metadata";
+import { DocLinkCard } from "@/components/docs/DocLinkCard";
 import { IntegrationLinks } from '@/components/docs/IntegrationRecipes';
-import { withMetadataPolicy } from '@/lib/metadata-policy';
-import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { CodeBlock, TerminalBlock, InlineCode, ScrollReveal } from "@/components/ui";
-import { generateAlternates, generateOpenGraph, generateTwitter } from "@/lib/metadata";
-import { type Locale } from "@/i18n/config";
 
-type Props = {
-  params: Promise<{ locale: string }>;
-};
-
-async function pageMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations("docs");
-  const title = `${t("quickStart.title")} | ${t("meta.title")}`;
-  const description = t("labels.startDescription");
-
-  return {
-    title,
-    description,
-    alternates: generateAlternates("/docs/getting-started", locale as Locale),
-    openGraph: generateOpenGraph({
-      title,
-      description,
-      path: "/docs/getting-started",
-      locale: locale as Locale,
-    }),
-    twitter: generateTwitter({ title, description }),
-  };
-}
+export const generateMetadata = sectionMetadata("getting-started");
 
 export default async function GettingStartedPage() {
   const t = await getTranslations("docs");
@@ -111,7 +87,7 @@ console.log(public_mute_evidence.source_mute_list_known);`}
 
       <p>{t.rich("start.compatibilityDescription", { code: chunks => <InlineCode>{chunks}</InlineCode> })}</p>
 
-      <p>{t.rich("start.sdkDescription", { link0: chunks => <Link href="/docs/sdk#wot">{chunks}</Link>, code: chunks => <InlineCode>{chunks}</InlineCode> })}</p>
+      <p>{t.rich("start.sdkDescription", { link0: chunks => <Link href="/docs/sdk/wot/local-graph">{chunks}</Link>, code: chunks => <InlineCode>{chunks}</InlineCode> })}</p>
       </ScrollReveal>
 
       <ScrollReveal animation="fade-up" delay={250}>
@@ -131,33 +107,17 @@ console.log(public_mute_evidence.source_mute_list_known);`}
         <h2>{t("start.nextSteps")}</h2>
 
         <div className="not-prose grid md:grid-cols-3 gap-4 my-6">
-        <Link
-          href="/docs/extension"
-          className="block p-4 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 hover:border-primary transition-colors"
-        >
-          <h4 className="font-semibold mb-1">{t("start.extensionTitle")}</h4>
-          <p className="text-sm text-gray-600 dark:text-gray-400">{t("start.extensionDescription")}</p>
-        </Link>
-
-        <Link
-          href="/docs/sdk"
-          className="block p-4 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 hover:border-primary transition-colors"
-        >
-          <h4 className="font-semibold mb-1">{t("start.sdkTitle")}</h4>
-          <p className="text-sm text-gray-600 dark:text-gray-400">{t("start.sdkReferenceDescription")}</p>
-        </Link>
-
-        <Link
-          href="/docs/oracle"
-          className="block p-4 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 hover:border-primary transition-colors"
-        >
-          <h4 className="font-semibold mb-1">{t("start.oracleTitle")}</h4>
-          <p className="text-sm text-gray-600 dark:text-gray-400">{t("start.oracleReferenceDescription")}</p>
-        </Link>
+          <DocLinkCard href="/docs/extension" title={t("start.extensionTitle")}>
+            {t("start.extensionDescription")}
+          </DocLinkCard>
+          <DocLinkCard href="/docs/sdk" title={t("start.sdkTitle")}>
+            {t("start.sdkReferenceDescription")}
+          </DocLinkCard>
+          <DocLinkCard href="/docs/oracle" title={t("start.oracleTitle")}>
+            {t("start.oracleReferenceDescription")}
+          </DocLinkCard>
         </div>
       </ScrollReveal>
     </article>
   );
 }
-
-export const generateMetadata = withMetadataPolicy(pageMetadata);

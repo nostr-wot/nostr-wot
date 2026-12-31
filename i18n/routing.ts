@@ -1,3 +1,4 @@
+import { createElement, type ComponentProps } from 'react';
 import { defineRouting } from 'next-intl/routing';
 import { createNavigation } from 'next-intl/navigation';
 import { locales, defaultLocale } from './config';
@@ -13,5 +14,12 @@ export const routing = defineRouting({
   alternateLinks: false,
 });
 
-export const { Link, redirect, usePathname, useRouter, getPathname } =
+export const { Link: LocalizedLink, redirect, usePathname, useRouter, getPathname } =
   createNavigation(routing);
+
+// Mark link navigations explicitly. Local history changes (filters, search)
+// must not capture the page or interrupt typing.
+const navigation = ['navigate'];
+export function Link(props: ComponentProps<typeof LocalizedLink>) {
+  return createElement(LocalizedLink, { transitionTypes: navigation, ...props });
+}

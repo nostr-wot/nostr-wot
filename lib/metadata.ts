@@ -6,7 +6,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://nostrwot.com';
 
 
 // Locale to OpenGraph locale format mapping
-const ogLocaleMap: Record<Locale, string> = {
+export const ogLocaleMap: Record<Locale, string> = {
   en: 'en_US',
   es: 'es_ES',
   pt: 'pt_BR',

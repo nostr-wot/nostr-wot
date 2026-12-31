@@ -1,7 +1,7 @@
 ---
-title: "Zaps et approbation automatique"
-description: "Apprenez comment l'extension Nostr WoT agit comme un fournisseur WebLN pour le zapping, et comment configurer les seuils d'approbation automatique pour des micropaiements sans friction."
-excerpt: "Zappez des notes sans changer d'application. Apprenez comment WebLN fonctionne dans l'extension et comment l'approbation automatique rend les petits zaps instantanes."
+title: "Envoyer des zaps et limiter les paiements automatiques"
+description: "Découvrez comment vérifier un zap, connecter un portefeuille Lightning et régler le plafond des paiements automatiques commun à tous les sites sur 24 heures."
+excerpt: "Découvrez comment vérifier un zap, connecter un portefeuille Lightning et régler le plafond des paiements automatiques commun à tous les sites sur 24 heures."
 date: "2026-03-11"
 author:
   name: "Leon Acosta"
@@ -14,89 +14,30 @@ tags:
   - "Lightning"
   - "WebLN"
 published: true
-seoTitle: "Zaps et approbation automatique — Guide de l'extension Nostr WoT"
-seoDescription: "Apprenez comment l'extension Nostr WoT agit comme un fournisseur WebLN pour le zapping, et comment configurer les seuils d'approbation automatique pour des micropaiements sans friction."
+seoTitle: "Envoyer des zaps et fixer un plafond avec Nostr WoT"
+seoDescription: "Découvrez comment vérifier un zap, connecter un portefeuille Lightning et régler le plafond des paiements automatiques commun à tous les sites sur 24 heures."
 ogImage: "/images/illustrations/zapping-auto-approve.webp"
 translationKey: "zapping-auto-approve"
 difficulty: "beginner"
 order: 6
 ---
 
-Le zapping est l'une des meilleures parties de Nostr — vous voyez une super note, vous envoyez quelques sats, la personne est recompensee. L'extension rend cela fluide en agissant comme un fournisseur WebLN, et l'approbation automatique va encore plus loin en supprimant l'etape de confirmation pour les petits montants.
+Un zap est un paiement Lightning à un utilisateur de Nostr. Une application compatible avec WebLN peut demander à l’extension Nostr WoT de payer une facture avec votre portefeuille connecté.
 
-## Qu'est-ce que WebLN ?
+## Envoyer un zap
 
-WebLN est un standard qui permet aux sites web de demander des paiements Lightning via une extension de navigateur. Quand un client Nostr veut envoyer un zap, il appelle `window.webln.sendPayment()` et l'extension s'occupe du reste.
+1. Déverrouillez l’extension et [connectez un portefeuille Lightning](/guides/setting-up-wallet). Vérifiez le compte et le portefeuille actifs.
+2. Ouvrez une note dans une application compatible, sélectionnez l’éclair et choisissez un montant en sats.
+3. Si l’extension demande confirmation, vérifiez le site, le montant et la destination avant d’approuver. Si WebLN est indisponible, vérifiez les [autorisations du site](/guides/site-permissions) et rechargez la page.
 
-Vous n'avez rien a configurer pour que WebLN fonctionne. Une fois votre portefeuille connecte, l'extension s'enregistre automatiquement comme fournisseur WebLN pour tous les sites que vous visitez.
+## Régler le plafond des paiements automatiques
 
-{/* TODO: Screenshot of a Nostr client's zap button with the extension popup showing the payment request */}
+Ouvrez **Portefeuille → Paramètres → Approbation automatique**, saisissez le maximum en sats et enregistrez. Avec **0**, chaque paiement WebLN exige une confirmation.
 
-## Comment fonctionne le zapping
-
-Voici le flux quand vous zappez une note sur un client Nostr :
-
-1. Vous cliquez sur le bouton zap d'une note et choisissez un montant.
-2. Le client Nostr cree une facture Lightning et l'envoie a l'extension via WebLN.
-3. L'extension vous affiche une popup de confirmation avec le montant, le destinataire et la note zappee.
-4. Vous cliquez sur **Approuver**, l'extension paie la facture depuis votre portefeuille connecte.
-5. L'evenement de zap est publie sur Nostr, et le destinataire le voit.
-
-L'ensemble du processus se deroule dans votre navigateur. Pas besoin de basculer vers une application de portefeuille separee, pas de copie de factures.
-
-{/* TODO: Screenshot of the zap confirmation popup showing amount and recipient details */}
+Un montant positif limite à la fois chaque paiement automatique et le total de tous les sites sur les dernières 24 heures. Les tentatives qui ont échoué ou dont le résultat reste incertain comptent aussi.
 
 <Callout type="tip">
-Si vous voyez « Aucun fournisseur WebLN trouve » sur un client Nostr, assurez-vous que l'extension est deverrouillee et qu'un portefeuille est connecte. Certains clients peuvent necessiter un rafraichissement de la page pour detecter le fournisseur.
+Si le plafond est de 100 sats et que 80 sont déjà comptabilisés, une demande de 30 sats exige une confirmation, même sur un autre site. D’autres contrôles peuvent également exiger votre accord.
 </Callout>
 
-## Configurer l'approbation automatique
-
-Pour les zappeurs frequents, confirmer chaque zap de 21 sats devient fastidieux. L'approbation automatique vous permet de definir un seuil — tout zap egal ou inferieur a ce montant passe automatiquement sans popup.
-
-### Configurer le seuil
-
-1. Cliquez sur l'icone de l'extension et allez dans l'onglet **Portefeuille**.
-2. Ouvrez les **Parametres**.
-3. Trouvez le champ **Seuil d'approbation automatique**.
-4. Entrez le montant souhaite en sats. Par exemple, `100` signifie que tout zap de 100 sats ou moins est approuve automatiquement.
-5. Enregistrez. Le parametre prend effet immediatement.
-
-{/* TODO: Screenshot of the auto-approve threshold setting */}
-
-### Comment ca fonctionne
-
-Quand un site demande un paiement via WebLN :
-
-- Si le montant est egal ou inferieur a votre seuil, l'extension le paie silencieusement. Pas de popup, pas d'interruption.
-- Si le montant est superieur a votre seuil, vous voyez la popup de confirmation normale.
-- Si l'approbation automatique est definie a `0`, chaque paiement necessite une approbation manuelle.
-
-Cela signifie que vous pouvez parcourir votre fil, zapper librement les notes avec de petits montants et ne jamais interrompre votre flux. Les paiements plus importants necessitent toujours votre approbation explicite pour des raisons de securite.
-
-### Comportement par site
-
-L'approbation automatique respecte les [permissions par site](/guides/site-permissions) de l'extension. Si un site n'a pas la permission WebLN, l'approbation automatique ne s'applique pas — le site ne peut pas du tout demander de paiements.
-
-## Surveiller vos zaps
-
-Chaque zap, qu'il soit approuve automatiquement ou confirme manuellement, apparait dans votre historique de transactions dans l'onglet Portefeuille. Vous pouvez verifier ce qui a ete envoye, a qui et quand.
-
-{/* TODO: Screenshot of the transaction history showing several zap entries */}
-
-Si vous remarquez des paiements auto-approuves inattendus, baissez votre seuil ou revoquez la permission WebLN du site.
-
-## Seuils recommandes
-
-- **21 sats** — le micro-zap classique de Nostr. Conservateur et sur.
-- **100 sats** — couvre la plupart du zapping occasionnel.
-- **500 sats** — pour les utilisateurs assidus qui zappent frequemment.
-- **0 sats** — desactive completement l'approbation automatique.
-
-<Callout type="tip">
-Commencez avec un seuil bas et augmentez-le une fois que vous etes a l'aise avec le flux. Vous pouvez le modifier a tout moment depuis les parametres du portefeuille.
-</Callout>
-
-## Et ensuite ?
-
-Si vous avez configure votre portefeuille avec la Configuration rapide, vous pouvez [reclamer votre propre adresse Lightning](/guides/lightning-address). Pour controler quels sites peuvent demander des paiements, consultez les [permissions par site](/guides/site-permissions).
+En cas de doute, vérifiez l’historique avant de réessayer. Pour recevoir des zaps, apprenez à [configurer une adresse Lightning](/guides/lightning-address).

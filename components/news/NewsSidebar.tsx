@@ -2,9 +2,12 @@
 
 import { newsPath } from '@/lib/news-path.mjs';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
+import { SearchIcon } from '@/components/icons';
+import { ArticleDate } from '@/components/layout/ArticleCard';
+import { matchesArticle } from '@/lib/blog-filters';
 import { Link, useRouter } from '@/i18n/routing';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 
 interface SearchableNewsPost {
   slug: string;
@@ -20,18 +23,9 @@ interface NewsSidebarProps {
     slug: string;
     publishedAt: string;
     title: string;
-    date: string;
   }[];
   currentTag?: string;
   allPosts?: SearchableNewsPost[]; // For autocomplete search
-}
-
-function SearchIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className || "w-5 h-5"} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-    </svg>
-  );
 }
 
 export function NewsSidebar({
@@ -40,36 +34,16 @@ export function NewsSidebar({
   currentTag,
   allPosts = []
 }: NewsSidebarProps) {
-  const locale = useLocale();
   const t = useTranslations('news.sidebar');
   const tRelated = useTranslations('news');
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
-  const searchRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const query = searchQuery.toLowerCase();
-  const suggestions = query.trim().length >= 2
-    ? allPosts.filter(post =>
-        post.title.toLowerCase().includes(query) ||
-        post.excerpt.toLowerCase().includes(query) ||
-        post.tags.some(tag => tag.toLowerCase().includes(query)),
-      ).slice(0, 5)
+  const query = searchQuery.trim();
+  const suggestions = query.length >= 2
+    ? allPosts.filter(post => matchesArticle(post, query)).slice(0, 5)
     : [];
-
-  // Close suggestions when clicking outside
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
-        setShowSuggestions(false);
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (!showSuggestions || suggestions.length === 0) return;
@@ -82,17 +56,6 @@ export function NewsSidebar({
       case 'ArrowUp':
         e.preventDefault();
         setSelectedIndex(prev => (prev > 0 ? prev - 1 : -1));
-        break;
-      case 'Enter':
-        e.preventDefault();
-        if (selectedIndex >= 0 && suggestions[selectedIndex]) {
-          router.push(newsPath(suggestions[selectedIndex]));
-          setShowSuggestions(false);
-          setSearchQuery('');
-        } else if (searchQuery.trim()) {
-          router.push(`/news?q=${encodeURIComponent(searchQuery.trim())}`);
-          setShowSuggestions(false);
-        }
         break;
       case 'Escape':
         setShowSuggestions(false);
@@ -108,16 +71,31 @@ export function NewsSidebar({
   };
 
   return (
-    <aside className="space-y-6">
+    <div className="space-y-6">
       {/* Search */}
       <div className="bg-white dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700/50 p-5">
-        <h3 className="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider mb-4">
+        <label htmlFor="news-sidebar-search" className="mb-4 block text-sm font-semibold uppercase tracking-wider text-gray-900 dark:text-white">
           {t('search')}
-        </h3>
-        <div ref={searchRef} className="relative">
+        </label>
+        <form
+          className="relative"
+          role="search"
+          onBlur={event => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node)) setShowSuggestions(false);
+          }}
+          onSubmit={event => {
+            event.preventDefault();
+            if (showSuggestions && suggestions[selectedIndex]) {
+              handleSuggestionClick(suggestions[selectedIndex]);
+            } else if (query) {
+              router.push(`/news?q=${encodeURIComponent(query)}`);
+              setShowSuggestions(false);
+            }
+          }}
+        >
           <input
-            ref={inputRef}
-            type="text"
+            id="news-sidebar-search"
+            type="search"
             placeholder={t('searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => {
@@ -129,7 +107,7 @@ export function NewsSidebar({
             onKeyDown={handleKeyDown}
             className="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-sm text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-colors"
           />
-          <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+          <div aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
             <SearchIcon className="w-4 h-4" />
           </div>
 
@@ -138,6 +116,7 @@ export function NewsSidebar({
             <div className="absolute z-50 w-full mt-2 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-lg overflow-hidden">
               {suggestions.map((post, index) => (
                 <button
+                  type="button"
                   key={post.slug}
                   onClick={() => handleSuggestionClick(post)}
                   className={`w-full px-4 py-3 text-left transition-colors ${
@@ -165,7 +144,7 @@ export function NewsSidebar({
               )}
             </div>
           )}
-        </div>
+        </form>
       </div>
 
       {/* Tags */}
@@ -208,18 +187,14 @@ export function NewsSidebar({
                 <h4 className="text-sm font-medium text-gray-900 dark:text-white group-hover:text-primary transition-colors line-clamp-2">
                   {post.title}
                 </h4>
-                <time className="text-xs text-gray-500 dark:text-gray-400 mt-1 block">
-                  {new Date(post.date).toLocaleDateString(locale, {
-                    year: 'numeric',
-                    month: 'short',
-                    day: 'numeric',
-                  })}
-                </time>
+                <span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">
+                  <ArticleDate date={post.publishedAt} month="short" />
+                </span>
               </Link>
             ))}
           </div>
         </div>
       )}
-    </aside>
+    </div>
   );
 }

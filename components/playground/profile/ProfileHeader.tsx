@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { GraphNode, NodeProfile } from "@/lib/graph/types";
 import { formatPubkey } from "@/lib/graph/transformers";
@@ -38,11 +38,7 @@ export default function ProfileHeader({
     }
   };
 
-  const displayName = useMemo(
-    () =>
-      profile?.displayName || profile?.name || node.label || u("unknown"),
-    [profile, node.label]
-  );
+  const displayName = profile?.displayName || profile?.name || node.label || u("unknown");
 
   const avatarUrl = node.picture || profile?.picture;
 

@@ -1,0 +1,67 @@
+.scene {
+  --paper: #fffefa;
+  --edges: #e9e5ff;
+  --cover: #6366f1;
+  --ridge: #dfdaff;
+  --snow: #fffefa;
+  --bank: #a5b4fc;
+  --grass: #d4f4e9;
+  --pine: #7ed5be;
+  --route: #5047cb;
+  --hair-edge: #30284f;
+  display: block;
+  width: 100%;
+  height: auto;
+  color: #413971;
+}
+
+:global(.dark) .scene {
+  --paper: #222443;
+  --edges: #474477;
+  --cover: #5753d2;
+  --ridge: #454474;
+  --snow: #a5b4fc;
+  --bank: #696bb9;
+  --grass: #2a615e;
+  --pine: #35887f;
+  --route: #e8e3ff;
+  --hair-edge: #aaa6ea;
+  color: #d9d6ff;
+}
+
+.marker {
+  stroke-dasharray: 0.01 100;
+  stroke-dashoffset: -53;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marker { animation: travel 6.5s ease-in-out infinite; }
+  .flag {
+    transform-origin: 370px 76px;
+    animation: flutter 2.8s ease-in-out infinite alternate;
+  }
+  .clouds { animation: drift 9s ease-in-out infinite alternate; }
+  .sun { animation: rise 6.5s ease-in-out infinite alternate; }
+}
+
+
+@keyframes travel {
+  0% { stroke-dashoffset: 0; opacity: 0; }
+  6%, 88% { opacity: 1; }
+  92%, 100% { stroke-dashoffset: -99.99; opacity: 0; }
+}
+
+@keyframes flutter {
+  from { transform: skewY(-5deg) scaleX(0.88); }
+  to { transform: skewY(5deg); }
+}
+
+@keyframes drift {
+  from { transform: translateX(-8px); }
+  to { transform: translateX(10px); }
+}
+
+@keyframes rise {
+  from { transform: translateY(8px); }
+  to { transform: translateY(-4px); }
+}
