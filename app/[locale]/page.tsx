@@ -10,11 +10,10 @@ import { AccordionList, focusRing, PageHero, Section } from "@/components/ui";
 import { type Locale } from "@/i18n/config";
 import { Link } from "@/i18n/routing";
 import { guideHref } from "@/lib/guides";
-import { breadcrumbJsonLd, faqJsonLd, JsonLd } from "@/lib/jsonld";
+import { breadcrumbJsonLd, faqJsonLd, JsonLd, projectOrganizationJsonLd } from "@/lib/jsonld";
 import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl } from "@/lib/metadata";
 import { withMetadataPolicy } from "@/lib/metadata-policy";
 import { getAllNews } from "@/lib/news";
-import { socialLinks } from "@/lib/social-links";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -50,9 +49,11 @@ export default async function Home({ params }: Props) {
     t.raw("faq.items.isItPrivate"),
     t.raw("faq.items.howDoesWalletWork"),
     t.raw("faq.items.whatAreTrustAssertions"),
+    t.raw("faq.items.project"),
   ];
 
   const url = getFullUrl("/", locale);
+  const project = projectOrganizationJsonLd(t("faq.items.project.answer"));
   const navigation = [
     ["/download", common("nav.download")],
     ["/features", common("nav.features")],
@@ -65,15 +66,11 @@ export default async function Home({ params }: Props) {
   return (
     <>
       <JsonLd data={[
-        {
-          "@context": "https://schema.org", "@type": "Organization",
-          name: "Nostr Web of Trust", alternateName: "Nostr WoT", url,
-          logo: "https://nostrwot.com/icon-512.png", description: t("meta.description"),
-          sameAs: socialLinks.map(({ href }) => href),
-        },
+        { "@context": "https://schema.org", ...project },
         {
           "@context": "https://schema.org", "@type": "WebSite",
           name: "Nostr Web of Trust", url, description: t("meta.description"),
+          publisher: { "@id": project["@id"] },
           potentialAction: {
             "@type": "SearchAction",
             target: `${getFullUrl("/news", locale)}?q={search_term_string}`,

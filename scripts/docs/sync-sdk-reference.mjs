@@ -8,6 +8,8 @@ const sdk = process.argv[2];
 if (!sdk) throw new Error('Usage: node scripts/docs/sync-sdk-reference.mjs /path/to/sdk');
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], {cwd:sdk, encoding:'utf8'}).trim();
 const read = path => readFileSync(resolve(sdk, path), 'utf8');
+const leadership = readFileSync('public/llms.txt', 'utf8').match(/^## Project leadership\n\n.+$/m)?.[0];
+if (!leadership) throw new Error('Missing project leadership section in public/llms.txt');
 const manifest = JSON.parse(readFileSync('scripts/docs/sdk-reference-topics.json', 'utf8'));
 const result = {revision, topics:{}};
 for (const topic of manifest) {
@@ -51,7 +53,8 @@ writeFileSync(registry, inventory);
 writeFileSync('data/docs/sdk-reference.json', JSON.stringify(result, null, 2) + '\n');
 writeFileSync('data/docs/sdk-v4.json', JSON.stringify(catalog, null, 2) + '\n');
 mkdirSync('public/sdk', {recursive:true});
-for (const file of ['llms.txt', 'sdk.json', 'exports.json', ...catalog.tasks.map(t => t.id + '.md')]) {
+writeFileSync('public/sdk/llms.txt', read('docs/generated/llms.txt').trimEnd() + '\n\n' + leadership + '\n');
+for (const file of ['sdk.json', 'exports.json', ...catalog.tasks.map(t => t.id + '.md')]) {
   copyFileSync(resolve(sdk, 'docs/generated', file), 'public/sdk/' + file);
 }
 const sourceUrl = 'https://github.com/nostr-wot/nostr-wot-sdk/blob/' + revision + '/docs/agents.md';

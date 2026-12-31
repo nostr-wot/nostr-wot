@@ -106,7 +106,7 @@ Import shared controls from `@/components/ui` and icons from `@/components/icons
 | Action | `Button`, `variant="primary\|secondary\|outline\|ghost\|white\|white-outline"`, `size="sm\|md\|lg"` | Use `type="button"` for non-submit actions. No built-in `loading` prop. |
 | Internal CTA | `LinkButton`, `href` | Locale-aware. Also supports `white` and `white-outline`. |
 | External CTA | `ExternalLinkButton`, `href` | Opens a new tab with `noopener noreferrer`; also has white variants. |
-| Page introduction | `PageHero`, `title`, `subtitle`, `variant="standard\|compact\|showcase\|chapter\|directory\|inset"`, `align="left\|center"`, optional `artwork` | Pass an optional action or credit as children. |
+| Page introduction | `PageHero`, `title`, `subtitle`, `variant="standard\|compact\|showcase\|chapter\|directory\|inset"`, `align="left\|center"`, optional `artwork` | The subtitle accepts text and inline links. Pass an optional action or credit as children. |
 | General surface | `Card`, `variant="default\|interactive\|gradient"`, `padding`, `gradient` | Interactive appearance does not create link/button semantics. |
 | Feature summary | `FeatureCard`, `icon`, `title`, `description`, optional `iconBg` | Larger rounded surface used in the media kit. |
 | Status | `Badge`, `variant="primary\|success\|warning\|error\|neutral"`, `size` | Include text; check contrast. |

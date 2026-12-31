@@ -2,7 +2,7 @@ import { ViewTransition, type ReactNode } from "react";
 
 interface PageHeroProps {
   title: ReactNode;
-  subtitle: string;
+  subtitle: ReactNode;
   variant?: "standard" | "compact" | "showcase" | "chapter" | "directory" | "inset";
   align?: "center" | "left";
   artwork?: ReactNode;

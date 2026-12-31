@@ -10,7 +10,7 @@ import { Link } from "@/i18n/routing";
 import { guideHref } from "@/lib/guides";
 import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl } from "@/lib/metadata";
 import { withMetadataPolicy } from "@/lib/metadata-policy";
-import { JsonLd } from "@/lib/jsonld";
+import { JsonLd, projectLeads, projectOrganizationJsonLd } from "@/lib/jsonld";
 
 type Props = {
   params: Promise<{ locale: Locale }>;
@@ -50,6 +50,11 @@ const resources = [
 ] as const;
 
 const textLink = `rounded font-medium text-primary-dark hover:underline dark:text-indigo-300 ${focusRing}`;
+const leadLink = {
+  className: `${textLink} underline decoration-current/40 underline-offset-4 hover:decoration-current`,
+  target: "_blank",
+  rel: "noopener noreferrer",
+};
 
 export default async function AboutPage({ params }: Props) {
   const { locale } = await params;
@@ -63,11 +68,7 @@ export default async function AboutPage({ params }: Props) {
     "description": t("meta.description"),
     "url": getFullUrl("/about", locale),
     "inLanguage": locale,
-    "mainEntity": {
-      "@type": "Organization",
-      "name": "Nostr Web of Trust",
-      "url": "https://nostrwot.com",
-    },
+    "mainEntity": projectOrganizationJsonLd(t("meta.description")),
   };
 
   return (
@@ -76,18 +77,15 @@ export default async function AboutPage({ params }: Props) {
       <main>
         <PageHero
           title={t("hero.title")}
-          subtitle={t("hero.subtitle")}
+          subtitle={t.rich("hero.subtitle", {
+            leon: name => <a href={projectLeads.leon.url} {...leadLink}>{name}</a>,
+            fabricio: name => <a href={projectLeads.fabricio.url} {...leadLink}>{name}</a>,
+          })}
           align="left"
           network="hub"
           artwork={<NetworkHub />}
         >
           <SignerActions />
-          <p className="mt-5 text-sm text-gray-600 dark:text-gray-400">
-            {t("hero.founder")}{" "}
-            <a href="https://leonacosta.com" target="_blank" rel="noopener noreferrer" className={textLink}>
-              Leon Acosta
-            </a>
-          </p>
         </PageHero>
 
         <nav aria-label={nav("guides")} className="border-y border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
