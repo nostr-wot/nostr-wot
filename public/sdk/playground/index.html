@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Follow distance playground | Nostr WoT SDK</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true" fill="currentColor">
+      <path d="M7 25L19 7L31 25Z" fill="none" stroke="currentColor" stroke-width="3.5"/>
+      <circle cx="7" cy="25" r="6"/><circle cx="19" cy="7" r="6"/><circle cx="31" cy="25" r="6"/>
+    </svg>
+    Nostr WoT SDK <span>Local playground</span>
+  </header>
+  <main>
+    <h1>How far does a follow go?</h1>
+    <p>Alice follows Bob. Bob follows Carol. Change the search depth to see whose notes appear in Alice’s feed.</p>
+    <div class="layout">
+      <section aria-label="Follow network">
+        <div class="network">
+          <svg viewBox="0 0 440 260" role="img" aria-label="Alice follows Bob, who follows Carol.">
+            <defs>
+              <pattern id="paper" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1" fill="currentColor" opacity=".23"/></pattern>
+              <marker id="tip" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5 0 5Z" fill="currentColor"/></marker>
+            </defs>
+            <rect width="440" height="260" fill="url(#paper)"/>
+            <g fill="none" stroke="currentColor" stroke-width="3" marker-end="url(#tip)">
+              <path d="M93 147 Q122 81 177 76"/>
+              <path class="second" d="M257 76 Q318 78 347 143"/>
+            </g>
+            <g class="person" transform="translate(74 178)">
+              <circle r="34" fill="#5346c6"/><text y="9">A</text><text y="60">Alice · You</text>
+            </g>
+            <g class="person" transform="translate(220 72)">
+              <circle r="34" fill="#08786e"/><text y="9">B</text><text y="60">Bob</text>
+            </g>
+            <g class="person second" transform="translate(366 178)">
+              <circle r="34" fill="#b44a2c"/><text y="9">C</text><text y="60">Carol</text>
+            </g>
+          </svg>
+        </div>
+        <fieldset>
+          <legend>Search depth</legend>
+          <label><input type="radio" name="depth" value="1">1 hop</label>
+          <label><input type="radio" name="depth" value="2" checked>2 hops</label>
+        </fieldset>
+        <label class="toggle"><input type="checkbox" id="outage">Simulate an outage</label>
+      </section>
+      <section aria-live="polite" aria-atomic="true">
+        <h2>Alice’s feed</h2>
+        <div id="feed"></div>
+        <p id="explanation"></p>
+        <details><summary>Inspect the SDK response</summary><pre></pre></details>
+      </section>
+    </div>
+  </main>
+  <footer>Sample profiles and notes. All queries run in memory on this device.</footer>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -45,7 +45,7 @@ The self-hostable Rust service answers questions about indexed public follow lis
 
 ### JavaScript SDK
 
-Use `nostr-wot-sdk` for core application modules. The `@nostr-wot/wot` package provides Oracle queries, a local graph and optional React hooks.
+Use `nostr-wot-sdk` for core application modules. [Find a task in the SDK index](https://nostrwot.com/sdk/llms.txt). The `@nostr-wot/wot` package provides Oracle queries, a local graph and optional React hooks.
 
 ## API Reference
 
@@ -76,14 +76,22 @@ if (window.nostr.nip44?.schemes?.includes("pq")) {
 
 For client integration, see the [attestation](https://nostrwot.com/docs/sdk/pq/attestations) and [hybrid message](https://nostrwot.com/docs/sdk/pq/hybrid-messages) examples. Prefer a signer that advertises support for the requested encryption scheme.
 
-### JavaScript SDK
+### Private messages
 
-```javascript
-import { WoT } from "@nostr-wot/wot"
+Use a signer with @nostr-wot/dm. Never request a raw secret key. Send each NIP-17 envelope only to the recipient’s kind 10050 inbox relays. Stop if no inbox is available. A relay acknowledgement does not prove delivery. See [NIP-17](https://github.com/nostr-protocol/nips/blob/master/17.md#publishing).
 
-const wot = new WoT({ myPubkey, maxHops: 2 })
-const hops = await wot.getDistance(targetPubkey) // number or null
-```
+### JavaScript SDK v4
+
+Check the installed major with `npm ls nostr-wot-sdk`. For v4 use `createClient` from `nostr-wot-sdk`. Choose an explicit local graph or Oracle. An Oracle sees the public keys you ask about. Handle found, unreached and unavailable separately. Close the client after use.
+
+- [Build a feed filter and handle an unavailable graph](https://nostrwot.com/blog/nostr-wot-sdk-v4)
+- [Run the offline two-hop example](https://nostrwot.com/sdk/quickstart.md)
+- [Find a recipe by task](https://nostrwot.com/sdk/llms.txt)
+- [Configure the CLI and read-only MCP server](https://nostrwot.com/sdk/agents.md)
+- [Read the MCP server manifest](https://raw.githubusercontent.com/nostr-wot/nostr-wot-sdk/main/server.json)
+- [Check runtime exports by package](https://nostrwot.com/sdk/exports.json)
+- [Read the versioned JSON catalog](https://nostrwot.com/sdk/sdk.json)
+- [Migrate existing imports](https://github.com/nostr-wot/nostr-wot-sdk/blob/main/docs/package-migration.md)
 
 ### Oracle REST API
 
@@ -134,7 +142,7 @@ Public instance: `https://wot-oracle.mappingbitcoin.com`
 
 ## SDK package layout
 
-Eight maintained packages: nostr-wot-sdk (data, relay, signer clients, uploads, storage), @nostr-wot/identity (accounts, vault, permissions, signing, bunker), @nostr-wot/wot (Oracle and local graph), @nostr-wot/dm, @nostr-wot/wallet, @nostr-wot/auth, @nostr-wot/ui and @nostr-wot/pq. Old scoped module packages remain compatibility wrappers. Install the owning package and import its documented subpath.
+Eight maintained packages: nostr-wot-sdk (data, relay, signer clients, uploads, storage), @nostr-wot/identity (accounts, vault, permissions, signing, bunker), @nostr-wot/wot (Oracle and local graph), @nostr-wot/dm, @nostr-wot/wallet, @nostr-wot/auth, @nostr-wot/ui and @nostr-wot/pq. Previously published compatibility packages are retired. Install the owning package and import its documented subpath.
 
 - [Package chooser and migration](https://nostrwot.com/docs/sdk)
 - [Core application modules](https://nostrwot.com/docs/sdk/core)

@@ -3,12 +3,13 @@ import {notFound} from 'next/navigation';
 import {getTranslations} from 'next-intl/server';
 import {Link} from '@/i18n/routing';
 import type {Locale} from '@/i18n/config';
-import {sdkInstallCommand, sdkPackages} from '@/lib/sdk-docs.mjs';
+import {sdkPackages} from '@/lib/sdk-docs.mjs';
 import {getFullUrl} from '@/lib/metadata';
 import {docMetadata} from './metadata';
 import {sdkDocCopy} from './sdkDocCopy';
 import {breadcrumbJsonLd, JsonLd} from '@/lib/jsonld';
 import {TerminalBlock} from '@/components/ui';
+import {packageInstall} from './sdk-guide';
 import {DocTopicCards} from './DocTopicCards';
 import {SdkTopicContent} from './SdkTopicContent';
 type Params={params:Promise<{locale:string}>};
@@ -37,7 +38,7 @@ export async function SdkDocPage({path,params}:Params & {path:string}) {
     {topic?<SdkTopicContent id={topic.id}/>:<>
       <p className="lead">{description}</p>
       <h2>{t('packageDocs.install')}</h2>
-      <TerminalBlock commands={[sdkInstallCommand(pkg.slug)]} />
+      <TerminalBlock commands={[packageInstall(pkg.name)]} />
       <p>{t('packageDocs.installNote')}</p>
       <h2>{t('packageDocs.topics')}</h2>
       <DocTopicCards topics={pkg.topics}/>

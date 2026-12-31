@@ -115,3 +115,23 @@ export async function fetchThread(rootId: string): Promise<ThreadResult> {
   const totalReactions = Object.values(reactionByNote).reduce((a, b) => a + b, 0);
   return { replies, totalReactions };
 }
+
+/** Filter only a complete local graph response. Missing data is not a negative lookup. */
+export function rankReplies(
+  replies: ThreadReply[],
+  metrics: ReadonlyMap<string, { hops: number | null }> | null,
+  showAll: boolean,
+) {
+  if (!metrics || replies.some(({ pubkey }) => !metrics.has(pubkey))) {
+    return { sortedReplies: replies, outsideWotCount: 0 };
+  }
+  const inside: ThreadReply[] = [];
+  const outside: ThreadReply[] = [];
+  for (const reply of replies) {
+    if (metrics.get(reply.pubkey)?.hops == null) outside.push(reply);
+    else inside.push(reply);
+  }
+  const hops = (reply: ThreadReply) => metrics.get(reply.pubkey)!.hops!;
+  inside.sort((a, b) => hops(a) - hops(b));
+  return { sortedReplies: showAll ? [...inside, ...outside] : inside, outsideWotCount: outside.length };
+}

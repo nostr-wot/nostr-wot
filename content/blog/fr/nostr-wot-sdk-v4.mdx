@@ -1,0 +1,78 @@
+---
+title: "Filtrer les réponses à deux sauts avec Nostr WoT SDK v4"
+description: "Créez un filtre à deux sauts pour votre fil Nostr en TypeScript. Testez un graphe local, gérez les échecs de requête et connectez un agent au serveur MCP en lecture seule."
+excerpt: "Alice suit Bob, qui suit Carol. Alice devrait-elle voir la réponse de Carol si le graphe devient inaccessible ? Testez les trois résultats possibles avec le nouveau client TypeScript."
+date: "2026-12-30"
+author:
+  name: "Leon Acosta"
+  avatar: "/authors/leon-profile.jpg"
+  npub: "npub1gxdhmu9swqduwhr6zptjy4ya693zp3ql28nemy4hd97kuufyrqdqwe5zfk"
+  socials:
+    linkedin: "leonacosta"
+    instagram: "leonacosta.now"
+    twitter: "leonacosta_"
+    github: "leonacostaok"
+featuredImage: "/images/blog/nostr-wot-sdk-v4/featured.svg"
+previewImage: "/images/blog/nostr-wot-sdk-v4/preview.svg"
+tags:
+  - "Nostr"
+  - "Web of Trust"
+  - "TypeScript"
+  - "SDK"
+  - "MCP"
+published: true
+seoTitle: "Nostr WoT SDK v4 avec Web of Trust, TypeScript et MCP"
+seoDescription: "Testez un graphe Nostr local, filtrez votre fil à deux sauts en TypeScript et lancez le serveur MCP en lecture seule. Voyez comment gérer une panne."
+ogImage: "/images/blog/nostr-wot-sdk-v4/og.jpg"
+translationKey: "nostr-wot-sdk-v4"
+---
+
+Alice suit Bob. Bob suit Carol. Carol répond à une note qui apparaît dans le fil d’Alice. Alice veut voir les réponses des personnes qui se trouvent à deux sauts d’elle au maximum. Que doit faire l’application si elle perd l’accès au graphe des abonnements ?
+
+Si l’application masque la réponse quand la requête échoue, un incident réseau dicte une décision de modération. Avec [Nostr WoT SDK v4](/fr/docs/sdk), le client vous indique s’il a trouvé un chemin, si la recherche a atteint sa limite ou si la requête a échoué. Votre application décide de ce qu’elle affiche.
+
+## Essayez une recherche à deux sauts
+
+Avec Node.js 24, exécutez cette commande dans un terminal. Une fois le paquet installé, la démo utilise un graphe local. Vous n’avez besoin ni de clé ni de relais.
+
+```sh
+npx -y nostr-wot-sdk@4 demo --json
+```
+
+Vérifiez que le résultat indique `found` et une distance de deux sauts. Pour modifier la limite, exécutez `npm install nostr-wot-sdk@4` dans un répertoire vide, puis enregistrez ce code dans `quickstart.mts`.
+
+```ts
+import { createClient } from 'nostr-wot-sdk';
+import { demoGraph } from 'nostr-wot-sdk/testing';
+
+const { source, alice, carol } = demoGraph();
+const client = createClient({ trust: source });
+try {
+  const result = await client.trust.distance({ from: alice, to: carol, maxHops: 2 });
+  console.log(result.status === 'found' ? `${result.hops} hops` : result.status);
+} finally {
+  client.close();
+}
+```
+
+Exécutez `node quickstart.mts`. Vous verrez `2 hops`. Réglez ensuite `maxHops` sur `1` et relancez la commande. Le résultat passe à `unreached` alors que Carol figure toujours dans le graphe.
+
+## Que devrait voir Alice ?
+
+- **`found`** signifie qu’un chemin respecte la limite fixée. Affichez la réponse de Carol et la distance qui la sépare d’Alice. L’existence de ce chemin ne dit rien de la véracité des propos de Carol.
+- **`unreached`** signifie que la recherche n’a trouvé aucun chemin dans la limite fixée. Si Alice a activé un filtre, laissez-la déplier la discussion pour voir les autres réponses.
+- **`unavailable`** signifie que la requête a échoué. Laissez la réponse visible et proposez de réessayer. [Simulez une panne](/sdk/outage.md) pour tester ce cas.
+
+Pour traiter toute une discussion, [regroupez les auteurs dans une seule requête](/sdk/batch.md). Les résultats suivent l’ordre des auteurs transmis, même si certains se répètent. Choisissez votre source de données avec soin. Un oracle distant peut voir les deux clés publiques d’une requête de distance. Un relais peut voir quels profils vous demandez.
+
+## Reprenez cet exemple avec un agent
+
+Le SDK inclut un serveur MCP en lecture seule. Suivez les instructions de [configuration du client](/sdk/agents.md) pour le lancer avec `mcp --demo`. Demandez à votre agent de comparer les résultats d’une recherche entre Alice et Carol avec une limite d’un saut, puis de deux sauts. Dans cet exemple, la clé publique d’Alice est composée de 64 lettres `a` et celle de Carol de 64 lettres `c`.
+
+L’agent peut rechercher des exemples, consulter un profil et vérifier une ou plusieurs distances. L’application hôte choisit les relais ou les oracles à contacter pour les données réelles. Les outils ne permettent ni de signer, ni de publier, ni d’effectuer un paiement.
+
+## Migrer une application vers la version 4
+
+Commencez par exécuter `npm ls nostr-wot-sdk`. Si votre application importe la classe `WoT` depuis la racine du paquet, importez-la désormais depuis `@nostr-wot/wot` et ajoutez ce paquet comme dépendance directe. Pour une nouvelle intégration, utilisez `createClient` de `nostr-wot-sdk` et importez les hooks React depuis `nostr-wot-sdk/react`.
+
+Consultez le [guide de migration](https://github.com/nostr-wot/nostr-wot-sdk/blob/main/docs/package-migration.md) pour connaître les autres changements d’importation ou [essayez le fil interactif](/sdk/playground/index.html) avant de modifier votre application.

@@ -22,8 +22,8 @@
       "description": "Déployez le proxy LNbits et configurez l’authentification NIP-98 pour que l’extension Nostr WoT crée des portefeuilles et adresses Lightning sur le serveur."
     },
     "sdk": {
-      "title": "Paquets, exemples et migration du SDK Nostr WoT",
-      "description": "Choisissez un paquet TypeScript pour la connexion à Nostr, les messages privés, les relais ou les paiements. Voyez les exemples et mettez à jour vos imports."
+      "title": "SDK Nostr WoT v4 pour les applis TypeScript et React",
+      "description": "Essayez le SDK Nostr WoT en TypeScript ou React. Mesurez la distance entre deux personnes hors ligne, cherchez un profil par npub et testez un fil Nostr."
     },
     "packages": {
       "core": {
@@ -66,8 +66,6 @@
       "Consultez la documentation de l’API en anglais avec des exemples et des liens vers le code du SDK."
     ],
     "topicDescriptions": {
-      "setup": "Configurez NostrSdkProvider pour partager les relais et l’état de session dans React. Utilisez myPubkey pour définir le compte de départ des requêtes Oracle.",
-      "data": "Chargez les profils, notes et réactions Nostr avec des fonctions ou des hooks React. Configurez les relais par défaut et suivez la mise à jour du cache.",
       "relay": "Utilisez RelayPool avec votre transport pour suivre les notes Nostr. Configurez les URL des relais, recevez les événements et fermez l’abonnement à la fin.",
       "signers": "Obtenez la clé publique et signez un événement avec une extension NIP-07. Connectez un signataire distant NIP-46 et réutilisez-le durant toute la session.",
       "uploads": "Envoyez un fichier sur un serveur Blossom avec nostr-wot-sdk. Signez la requête, vérifiez l’URL, le hachage et la taille puis utilisez le lien dans une note.",
@@ -76,8 +74,7 @@
       "lifecycle": "Connectez les relais une fois par session. Demandez l’accord pour signer, déchiffrer et payer. Distinguez les requêtes en attente, refusées ou en échec.",
       "payments": "Envoyez un zap à une adresse Lightning avec WebLN. Apprenez à demander l’autorisation, trouver le point d’accès LNURL et signer un événement de type 9734.",
       "http-auth": "Configurez quatre routes avec @nostr-wot/auth et appelez loginWithSigner dans le navigateur. Vérifiez l’événement NIP-98 côté serveur pour ouvrir la session.",
-      "ui": "Intégrez LoginButton et useSession dans React. Partagez la session avec NostrSdkProvider et proposez la connexion par extension ou signataire distant NIP-46.",
-      "wot": "Créez un graphe local des abonnements Nostr et mesurez les distances avec @nostr-wot/wot. Voyez les chemins et comparez les requêtes locales à l’API Oracle."
+      "compatibility": "Interrogez l’Oracle par HTTP avec deux clés publiques et une limite de sauts. Vérifiez le statut HTTP et choisissez une source de confiance dans le SDK."
     }
   },
   "landing": {
@@ -113,7 +110,7 @@
     "setup": "Configuration",
     "sdkIntegration": "Intégration SDK",
     "sdkSetup": "Configuration et options",
-    "sdkPackages": "Paquets",
+    "sdkPackages": "Démarrage rapide du SDK",
     "sdkData": "Couche de données",
     "sdkRelay": "Gestion des relais",
     "sdkUi": "Interface de connexion",
@@ -188,31 +185,30 @@
     }
   },
   "sdk": {
-    "title": "Référence du SDK",
+    "title": "Créer une application Nostr avec le SDK v4",
+    "description": "Essayez le SDK Nostr WoT en TypeScript ou React. Mesurez la distance entre deux personnes hors ligne, cherchez un profil par npub et testez un fil Nostr.",
     "packagesTitle": "Paquets publiés",
     "packagesDescription": "Huit paquets regroupés selon les besoins de votre application. Ouvrez un paquet puis choisissez une tâche pour consulter son exemple et ses détails d’intégration.",
     "package": "Paquet",
     "version": "Version",
     "installTitle": "Installation",
-    "setupTitle": "Configuration du fournisseur",
-    "setupDescription": "NostrSdkProvider combine la configuration des données, la session et le contexte WoT optionnel. Fournissez explicitement myPubkey pour les requêtes Oracle ; la connexion ne définit pas automatiquement la racine des requêtes WoT.",
-    "dataTitle": "Couche de données",
-    "dataDescription": "Les fonctions autonomes récupèrent profils, notes, fils, abonnements et interactions. Les hooks React ajoutent un cache qui renvoie les données stockées tout en les revalidant. Les fonctions de données partagent leur propre pool de connexions.",
+    "setupTitle": "Afficher la distance de confiance avec React",
+    "setupDescription": "Passez un client à NostrProvider. Dans une application React avec un élément d’identifiant root, useTrustDistance lit le graphe local et met à jour la vue.",
+    "dataTitle": "Rechercher un profil Nostr par npub",
+    "dataDescription": "Lisez le profil de Bob avec client.profiles.get. La démo répond en mémoire. Pour des données réelles, retirez transport et indiquez les URL de vos relais.",
     "relayTitle": "Gestion des relais",
     "relayDescription": "RelayPool encapsule un transport PoolLike compatible fourni par votre application. Configurez urls, utilisez subscribe avec onEvent/onEose et fermez les abonnements une fois terminé. Un adaptateur de relais créé séparément ne se connecte pas automatiquement au fournisseur de données.",
-    "uiTitle": "Interface de connexion",
-    "uiDescription": "LoginButton et useSession partagent la session de NostrSdkProvider. Les méthodes incluent NIP-07, NIP-46, la génération et l’importation de clés. Installez directement le paquet UI pour importer ses composants et ses styles.",
-    "wotTitle": "Distances du réseau de confiance",
-    "wotDescription": "WoT interroge l’Oracle par défaut. getDistance renvoie un nombre ou null ; isInMyWoT renvoie un booléen. getDetails fournit les sauts, un nombre de chemins et des informations optionnelles sur les intermédiaires et les abonnements mutuels. Utilisez des clés publiques hexadécimales valides de 64 caractères.",
-    "migrationTitle": "Requêtes locales et distantes",
-    "migrationDescription": "Passez graph.asWoTSource() à WoT pour exécuter getDistance, isInMyWoT et filterByWoT en local. Les autres méthodes, dont getDetails, interrogent toujours Oracle.",
+    "uiTitle": "Ajouter un bouton de connexion Nostr",
+    "uiDescription": "Placez LoginButton dans NostrProvider. Le bouton et useSession partagent une session. La clé publique apparaît à la connexion et disparaît à la déconnexion.",
+    "wotTitle": "Interroger un graphe local de contacts Nostr",
+    "wotDescription": "Mesurez le plus court chemin entre deux clés publiques Nostr. Passez le graphe local et sa racine à createClient. Les requêtes locales évitent l’Oracle.",
     "oracleLink": "Référence de l’API Oracle",
     "previous": "API de l’extension",
     "next": "API Oracle",
-    "compatibilityTitle": "Compatibilité avec Oracle",
-    "compatibilityDescription": "La version 3 de @nostr-wot/wot utilise GET /distance et POST /distance/batch. Une erreur HTTP 404 indique une route API introuvable. Vérifiez l’URL de base.",
-    "localTitle": "Exemple de graphe local",
-    "localDescription": "Chargez et parcourez un graphe local avant de transmettre sa source à WoT. L’exemple React reçoit ce graphe préparé et utilise useIsInWoT ; useWoT demande aussi getDetails à l’Oracle. @nostr-wot/wot/graph possède sa propre API getScore, distincte de l’API de score supprimée de WoT.",
+    "compatibilityTitle": "Interroger l’Oracle en HTTP",
+    "compatibilityDescription": "La requête HTTP transmet les deux clés publiques et le nombre maximal de sauts à l’Oracle choisi. Vérifiez le statut HTTP avant de lire hops. Le client SDK exige une source de confiance explicite.",
+    "localTitle": "Créer un graphe dans le navigateur",
+    "localDescription": "Utilisez des clés publiques hexadécimales. Le navigateur charge les contacts depuis IndexedDB et demande les listes actualisées aux relais indiqués, qui voient ces requêtes.",
     "passkeys": {
       "title": "Passkeys et récupération",
       "description": "@nostr-wot/identity/vault gère les coffres portables, la récupération chiffrée, les fournisseurs et les relais pour les applications web et natives.",
@@ -232,7 +228,7 @@
     },
     "purpose": "Utilisation",
     "roles": {
-      "sdk": "Profils, notes, connexions aux relais, clients de signature, fichiers et stockage.",
+      "sdk": "Un client pour les profils, notes, requêtes de confiance, signatures et publications",
       "data": "Profils, notes et caches partagés",
       "relay": "Connexions, requêtes et abonnements aux relais",
       "vault": "Coffre chiffré et récupération par passkey",
@@ -240,7 +236,7 @@
       "blossom": "Téléversement, réplication et suppression",
       "dm": "Messages privés, boîte de réception et hooks",
       "wallet": "Zaps, WebLN, NWC et validation des reçus",
-      "wot": "Requêtes de confiance sur une source fournie",
+      "wot": "Indexation locale du graphe et requêtes avancées à l’Oracle",
       "graph": "Indexation et parcours du graphe local",
       "ui": "Contrôles de connexion et interface de session",
       "auth": "Connexion NIP-98 et sessions serveur",
@@ -251,6 +247,28 @@
       "signer-core": "Orchestration partagée des signatures",
       "storage": "Adaptateurs de persistance",
       "identity": "Comptes, coffres chiffrés, permissions, approbations de signature et hébergement de signataires distants."
+    },
+    "metaTitle": "SDK Nostr WoT v4 pour les applis TypeScript et React",
+    "start": "Commencez avec un client et un graphe de démonstration. Le premier exemple fonctionne sans compte, sans outil de signature et sans connexion à un relais.",
+    "firstTask": "Mesurer la distance entre deux profils",
+    "run": "Installez le SDK, enregistrez l’exemple sous <code>{filename}</code> et lancez <code>{run}</code> avec Node.js 24.",
+    "result": "Alice suit Bob et Bob suit Carol. L’exemple affiche <code>2 hops</code>. Passez <code>maxHops</code> à 1 pour obtenir <code>unreached</code>.",
+    "play": "Tester le fil",
+    "app": "Voir le code sur GitHub",
+    "tasks": "Que voulez-vous créer ensuite ?",
+    "agents": "Ressources pour les agents de développement",
+    "reactResult": "Conservez le même client à chaque rendu. L’application appelle client.close() après le démontage de la racine.",
+    "profileResult": "L’exemple affiche <code>Bob</code>. Un profil absent renvoie <code>null</code>. Si aucun relais ne répond, gérez l’erreur séparément.",
+    "trustResult": "<code>found</code> indique le nombre de sauts. <code>unreached</code> signifie que le graphe ne contient aucun chemin dans la limite fixée. Avec <code>unavailable</code>, la source n’a pas pu répondre.",
+    "headings": {
+      "core": "Créer un client Nostr en TypeScript",
+      "identity": "Gérer les comptes et les signataires",
+      "dm": "Messages privés avec NIP-17",
+      "wallet": "Paiements Lightning avec NWC",
+      "auth": "Authentification avec NIP-98",
+      "ui": "Composants React de connexion Nostr",
+      "wot": "Graphes de contacts et requêtes à l’Oracle",
+      "pq": "Clés et messages post-quantiques Nostr"
     }
   },
   "extensionApi": {
@@ -296,7 +314,7 @@
     "oracleDescription": "Pour les applications côté serveur. Aucune extension requise chez l’utilisateur. Utilisez notre serveur public ou hébergez votre propre instance.",
     "oracleLink": "Documentation de l’API de l’Oracle →",
     "sdkTitle": "SDK JavaScript",
-    "sdkDescription": "Paquets TypeScript pour les données Nostr, les relais, la connexion et les requêtes de graphe local. Consultez les notes de compatibilité de l’API avant d’utiliser les requêtes WoT distantes.",
+    "sdkDescription": "Mesurez la distance entre contacts hors ligne, chargez un profil Nostr et créez un fil avec TypeScript ou React.",
     "sdkLink": "Documentation du SDK →",
     "exampleTitle": "Exemple rapide",
     "exampleDescription": "Interrogez directement l’API de l’Oracle v0.3.1. Remplacez ces clés d’exemple par vos propres clés publiques hexadécimales de 64 caractères :",
@@ -368,8 +386,8 @@
     "mutesDescription": "La distance de suivi et les observations publiques de mise en sourdine de kind-10000 sont des indices distincts. L’API ne les combine pas en score numérique et ne déchiffre pas les entrées privées de mise en sourdine. Les listes inconnues et celles sans entrées publiques sont des états différents. Définissez explicitement la politique de votre application.",
     "curlTitle": "Utiliser cURL",
     "compatibilityTitle": "Compatibilité du SDK",
-    "compatibilityDescription": "<code>@nostr-wot/wot</code> v3 prend en charge cette API Oracle. HTTP 404 indique une erreur de l’API. Une réponse réussie avec hops à null indique qu’aucun chemin n’a été trouvé à la profondeur demandée.",
-    "sdkDescription": "Consultez les <link0>exemples de graphes locaux</link0> pour utiliser <code>WotGraph</code> avec React.",
+    "compatibilityDescription": "Le client v4 utilise la source choisie. Indiquez l’URL de l’Oracle dans <code>trust.oracle</code> pour les requêtes distantes. Utilisez <code>trust.local</code> et <code>trust.root</code> pour les recherches sur l’appareil.",
+    "sdkDescription": "Essayez l’<link0>exemple du graphe local</link0> et vérifiez le statut du résultat avant d’afficher la distance.",
     "nextSteps": "Étapes suivantes",
     "extensionTitle": "API de l’extension",
     "extensionDescription": "Référence complète de l’extension de navigateur",
@@ -550,10 +568,10 @@
   },
   "packageDocs": {
     "title": "Choisir un paquet",
-    "intro": "Huit paquets regroupés selon les besoins de votre application. Ouvrez un paquet puis choisissez une tâche pour consulter son exemple et ses détails d’intégration.",
+    "intro": "Commencez par nostr-wot-sdk. Ajoutez un paquet si vous avez besoin de messages privés, de paiements ou d’un graphe local.",
     "topics": "Rubriques",
-    "migration": "Migration des anciens paquets",
-    "migrationIntro": "Les onze anciens noms restent des adaptateurs de compatibilité. Remplacez leurs imports par les chemins ci-dessous. Installez le paquet, pas son sous-chemin. Les anciennes versions restent disponibles.",
+    "migration": "Migrer vers le SDK v4",
+    "migrationIntro": "Remplacez les anciens imports par ces chemins et installez le paquet correspondant. Le guide décrit aussi createClient et le nouveau fournisseur React.",
     "old": "Ancien paquet",
     "new": "Nouvel import",
     "reference": "Référence API",

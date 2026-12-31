@@ -8,7 +8,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { nip19 } from "nostr-tools";
 import { NostrNote } from "@/lib/graph/types";
 import type { ParentRef } from "@/lib/client/noteEnrichments";
-import { useEngagement } from "nostr-wot-sdk/react";
+import { useEngagement } from "@/hooks/useNostrData";
 
 interface NoteCardProps {
   note: NostrNote;

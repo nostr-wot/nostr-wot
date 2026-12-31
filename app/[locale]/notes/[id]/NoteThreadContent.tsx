@@ -5,13 +5,13 @@ import { formatRelativeTime } from "@/lib/relative-time";
 import Image from "next/image";
 import { Link } from "@/i18n/routing";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useWoTContext } from "nostr-wot-sdk/react";
+import { useCallback, useMemo, useState } from "react";
+import { TrustConnection, useLocalTrust } from "@/components/playground/profile/LocalTrust";
 import { hexToNpub } from "@/lib/graph/transformers";
 import { buildNeventFromEvent } from "@/lib/server/fetchNostrEvent";
 import type { ServerNostrEvent } from "@/lib/server/fetchNostrEvent";
-import { fetchThread, type ThreadReply } from "@/lib/client/threadFetch";
-import { useEngagement, useEngagementBatch } from "nostr-wot-sdk/react";
+import { fetchThread, rankReplies, type ThreadReply } from "@/lib/client/threadFetch";
+import { useEngagement, useEngagementBatch } from "@/hooks/useNostrData";
 
 type AuthorMeta = {
   pubkey: string;
@@ -107,9 +107,9 @@ function ReplyCard({ reply }: { reply: ThreadReply }) {
   const npub = hexToNpub(reply.pubkey);
 
   return (
-    <article className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden hover:border-primary/40 dark:hover:border-primary/40 transition-colors">
+    <article className="relative bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden hover:border-primary/40 dark:hover:border-primary/40 transition-colors">
       <Link href={`/notes/${reply.nevent}`} className="block p-4">
-        <header className="flex items-center gap-3 mb-3">
+        <header className="flex items-center gap-3 mb-3 pe-16">
           {reply.author?.picture ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -130,13 +130,6 @@ function ReplyCard({ reply }: { reply: ThreadReply }) {
               {formatRelativeTime(reply.createdAt, locale)}
             </span>
           </div>
-          <Link
-            href={`/profile/${npub}`}
-            className="text-xs text-gray-400 hover:text-primary transition-colors"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {u("profile")}
-          </Link>
         </header>
 
         {text && (
@@ -168,6 +161,9 @@ function ReplyCard({ reply }: { reply: ThreadReply }) {
           <span>{reply.reactionCount}</span>
         </div>
       </Link>
+      <Link href={`/profile/${npub}`} className="absolute end-4 top-6 text-xs text-gray-400 hover:text-primary transition-colors">
+        {u("profile")}
+      </Link>
     </article>
   );
 }
@@ -182,7 +178,6 @@ export default function NoteThreadContent({
   const u = useTranslations("ui");
   const locale = useLocale();
   const t = useTranslations("notes");
-  const { wot, isReady: isWotReady } = useWoTContext();
 
   const { text, images } = useMemo(() => parseContent(event.content), [event.content]);
   const authorName = authorDisplay(author, event.pubkey);
@@ -199,7 +194,8 @@ export default function NoteThreadContent({
   const [thread, setThread] = useState<ThreadReply[] | null>(null);
   const [loadingThread, setLoadingThread] = useState(false);
   const [showAll, setShowAll] = useState(false);
-  const [trustByPubkey, setTrustByPubkey] = useState<Record<string, number | null>>({});
+  const targets = useMemo(() => [...new Set(thread?.map((reply) => reply.pubkey))], [thread]);
+  const trust = useLocalTrust(targets);
 
   // Kick engagement fetch for the main note immediately on mount so the
   // footer shows live counts even before the user clicks "Load full thread".
@@ -217,49 +213,11 @@ export default function NoteThreadContent({
     }
   }, [event.id]);
 
-  // Resolve trust scores once we have replies and a wot instance
-  useEffect(() => {
-    if (!thread || !isWotReady || !wot || thread.length === 0) return;
-    const pubkeys = [...new Set(thread.map((r) => r.pubkey))];
-    const missing = pubkeys.filter((p) => !(p in trustByPubkey));
-    if (missing.length === 0) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await wot.getDistanceBatch(missing);
-        if (cancelled) return;
-        const next: Record<string, number | null> = {};
-        for (const p of missing) {
-          next[p] = res[p] ?? null;
-        }
-        setTrustByPubkey((prev) => ({ ...prev, ...next }));
-      } catch {
-        // ignore — fall back to non-WoT view
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [thread, isWotReady, wot, trustByPubkey]);
-
-  const sortedReplies = useMemo(() => {
-    if (!thread) return [];
-    if (!isWotReady) return thread;
-    const inWot: ThreadReply[] = [];
-    const outWot: ThreadReply[] = [];
-    for (const r of thread) {
-      const dist = trustByPubkey[r.pubkey];
-      if (typeof dist === "number") inWot.push(r);
-      else outWot.push(r);
-    }
-    inWot.sort((a, b) => (trustByPubkey[a.pubkey] ?? 99) - (trustByPubkey[b.pubkey] ?? 99));
-    return showAll ? [...inWot, ...outWot] : inWot;
-  }, [thread, isWotReady, trustByPubkey, showAll]);
-
-  const wotMode = isWotReady && thread !== null;
-  const outsideWotCount = wotMode
-    ? thread!.filter((r) => typeof trustByPubkey[r.pubkey] !== "number").length
-    : 0;
+  const { sortedReplies, outsideWotCount } = useMemo(
+    () => rankReplies(thread ?? [], trust.metrics, showAll),
+    [thread, trust.metrics, showAll],
+  );
+  const wotMode = !!trust.metrics;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -382,6 +340,7 @@ export default function NoteThreadContent({
                     </>
                   )}
                 </span>
+                <TrustConnection trust={trust} />
                 {wotMode && outsideWotCount > 0 && (
                   <button
                     onClick={() => setShowAll((v) => !v)}

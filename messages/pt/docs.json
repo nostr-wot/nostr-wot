@@ -22,8 +22,8 @@
       "description": "Instale o proxy LNbits e configure a autenticação NIP-98 para que a extensão Nostr WoT possa criar carteiras e endereços Lightning no seu próprio servidor."
     },
     "sdk": {
-      "title": "Pacotes, exemplos e migração do SDK do Nostr WoT",
-      "description": "Escolha um pacote TypeScript para login no Nostr, mensagens privadas, relays ou pagamentos. Veja exemplos de instalação e atualize as importações do SDK."
+      "title": "SDK do Nostr WoT v4 para apps TypeScript e React",
+      "description": "Teste o SDK do Nostr WoT em TypeScript ou React. Meça a distância entre duas pessoas offline, busque um perfil por npub e explore um feed Nostr funcional."
     },
     "packages": {
       "core": {
@@ -66,8 +66,6 @@
       "Consulte a documentação da API em inglês, com exemplos de código e links para o código do SDK."
     ],
     "topicDescriptions": {
-      "setup": "Configure NostrSdkProvider para compartilhar relays e o estado da sessão no React. Use myPubkey para definir a conta de origem das consultas ao Oracle.",
-      "data": "Busque perfis, notas e interações do Nostr com funções ou hooks do React. Configure os relays padrão e saiba como os resultados em cache são atualizados.",
       "relay": "Use RelayPool com seu próprio transporte para assinar notas do Nostr. Configure as URLs dos relays, receba eventos e encerre a assinatura ao terminar.",
       "signers": "Obtenha a chave pública e assine um evento com uma extensão NIP-07. Veja como conectar um assinador remoto NIP-46 e reutilizá-lo durante a sessão ativa.",
       "uploads": "Envie um arquivo a um servidor Blossom com nostr-wot-sdk. Assine a solicitação, confira a URL, o hash e o tamanho e use a URL em um perfil ou uma nota.",
@@ -76,8 +74,7 @@
       "lifecycle": "Inicie conexões com relays uma vez por sessão. Peça permissão para assinar, descriptografar e pagar e diferencie pedidos pendentes, recusados e com erro.",
       "payments": "Envie um zap para um endereço Lightning com WebLN. Veja como pedir autorização, localizar o endpoint LNURL e assinar a solicitação de zap com um evento 9734.",
       "http-auth": "Configure quatro rotas com @nostr-wot/auth e chame loginWithSigner no navegador. Verifique o evento NIP-98 no servidor para iniciar a sessão do usuário.",
-      "ui": "Integre LoginButton e useSession ao React. Compartilhe a sessão com NostrSdkProvider e permita o login com uma extensão ou um assinador remoto NIP-46.",
-      "wot": "Crie um grafo local de contatos Nostr e meça distâncias entre contas com @nostr-wot/wot. Analise os caminhos e compare as consultas locais com o Oracle."
+      "compatibility": "Consulte o Oracle por HTTP com duas chaves públicas e um limite de saltos. Confira o status da resposta e escolha uma fonte de confiança no cliente do SDK."
     }
   },
   "landing": {
@@ -113,7 +110,7 @@
     "setup": "Configuração",
     "sdkIntegration": "Integração SDK",
     "sdkSetup": "Config. e Opções",
-    "sdkPackages": "Pacotes",
+    "sdkPackages": "Início rápido do SDK",
     "sdkData": "Camada de Dados",
     "sdkRelay": "Gestão de Relays",
     "sdkUi": "Interface de Login",
@@ -188,31 +185,30 @@
     }
   },
   "sdk": {
-    "title": "Referência do SDK",
+    "title": "Crie um app Nostr com o SDK v4",
+    "description": "Teste o SDK do Nostr WoT em TypeScript ou React. Meça a distância entre duas pessoas offline, busque um perfil por npub e explore um feed Nostr funcional.",
     "packagesTitle": "Pacotes publicados",
     "packagesDescription": "Oito pacotes, agrupados pelo que sua aplicação precisa. Abra um pacote e escolha uma tarefa para ver o exemplo e os detalhes de integração.",
     "package": "Pacote",
     "version": "Versão",
     "installTitle": "Instalação",
-    "setupTitle": "Configuração do provedor",
-    "setupDescription": "NostrSdkProvider combina configuração de dados, estado da sessão e contexto WoT opcional. Forneça myPubkey explicitamente para consultas ao Oracle; o login não define automaticamente a raiz das consultas WoT.",
-    "dataTitle": "Camada de dados",
-    "dataDescription": "Funções independentes buscam perfis, notas, conversas, seguimentos e interações. Os hooks React adicionam um cache que retorna dados armazenados enquanto os revalida. As funções de dados compartilham seu próprio pool de conexões.",
+    "setupTitle": "Mostre a distância de confiança no React",
+    "setupDescription": "Passe o mesmo cliente ao NostrProvider. Em um app React com um elemento de id root, useTrustDistance consulta o grafo local e atualiza a interface.",
+    "dataTitle": "Busque um perfil Nostr por npub",
+    "dataDescription": "Leia o perfil de Bob com client.profiles.get. A demo responde na memória. Para ler dados reais, remova transport e defina os endereços dos seus relays.",
     "relayTitle": "Gestão de relays",
     "relayDescription": "RelayPool envolve um transporte PoolLike compatível fornecido pela aplicação. Configure urls, use subscribe com onEvent/onEose e feche as assinaturas ao terminar. Um wrapper de relay criado separadamente não se conecta automaticamente ao provedor de dados.",
-    "uiTitle": "Interface de login",
-    "uiDescription": "LoginButton e useSession compartilham a sessão de NostrSdkProvider. Os métodos incluem NIP-07, NIP-46, geração e importação de chaves. Instale o pacote UI diretamente para importar seus componentes e estilos.",
-    "wotTitle": "Distâncias da rede de confiança",
-    "wotDescription": "WoT consulta o Oracle por padrão. getDistance retorna um número ou null; isInMyWoT retorna um booleano. getDetails fornece saltos, uma contagem numérica de caminhos e informações opcionais sobre conexões intermediárias e seguimentos mútuos. Use chaves públicas hexadecimais válidas de 64 caracteres.",
-    "migrationTitle": "Consultas locais e remotas",
-    "migrationDescription": "Passe graph.asWoTSource() para WoT para executar getDistance, isInMyWoT e filterByWoT localmente. Os demais métodos, inclusive getDetails, ainda consultam o Oracle.",
+    "uiTitle": "Adicione um botão de login Nostr",
+    "uiDescription": "Coloque LoginButton dentro de NostrProvider. O botão e useSession compartilham a mesma sessão. A chave pública aparece ao entrar e desaparece ao sair.",
+    "wotTitle": "Consulte um grafo local de contatos Nostr",
+    "wotDescription": "Meça o caminho mais curto entre duas chaves públicas Nostr. Passe o grafo local e sua raiz a createClient. As consultas locais nunca recorrem ao Oracle.",
     "oracleLink": "Referência da API Oracle",
     "previous": "API da extensão",
     "next": "API Oracle",
-    "compatibilityTitle": "Compatibilidade com Oracle",
-    "compatibilityDescription": "A versão 3 de @nostr-wot/wot usa GET /distance e POST /distance/batch. HTTP 404 indica que a rota não existe. Confira a URL base do Oracle definida no SDK.",
-    "localTitle": "Exemplo de grafo local",
-    "localDescription": "Carregue e rastreie um grafo local antes de passar sua fonte ao WoT. O exemplo React recebe esse grafo preparado e usa useIsInWoT; useWoT também solicita getDetails ao Oracle. @nostr-wot/wot/graph tem sua própria API getScore, separada da API de pontuação removida do WoT.",
+    "compatibilityTitle": "Consulte o Oracle via HTTP",
+    "compatibilityDescription": "Uma consulta HTTP direta envia as duas chaves públicas e o limite de saltos ao Oracle escolhido. Verifique o status HTTP antes de ler hops. O cliente do SDK exige uma fonte de confiança explícita.",
+    "localTitle": "Crie um grafo no navegador",
+    "localDescription": "Use chaves públicas hexadecimais. O navegador carrega os contatos do IndexedDB e solicita as listas atualizadas aos relays indicados, que podem ver essas consultas.",
     "passkeys": {
       "title": "Passkeys e recuperação",
       "description": "@nostr-wot/identity/vault fornece cofres portáteis, dados criptografados de recuperação e coordenação com provedores e relays para aplicativos web e nativos.",
@@ -232,7 +228,7 @@
     },
     "purpose": "Finalidade",
     "roles": {
-      "sdk": "Perfis, notas, conexões com relays, clientes de assinatura, arquivos e armazenamento.",
+      "sdk": "Um cliente para perfis, notas, confiança, assinatura e publicação",
       "data": "Perfis, notas e caches compartilhados",
       "relay": "Conexões, consultas e assinaturas de relays",
       "vault": "Cofre cifrado e recuperação por passkey",
@@ -240,7 +236,7 @@
       "blossom": "Upload, espelhamento e remoção de arquivos",
       "dm": "Mensagens privadas, caixa de entrada e hooks",
       "wallet": "Zaps, WebLN, NWC e validação de recibos",
-      "wot": "Consultas de confiança sobre uma fonte de dados",
+      "wot": "Indexação local do grafo e consultas avançadas ao Oracle",
       "graph": "Índice e navegação do grafo local",
       "ui": "Controles de login e interface de sessão",
       "auth": "Login NIP-98 e sessões no servidor",
@@ -251,6 +247,28 @@
       "signer-core": "Coordenação compartilhada de assinaturas",
       "storage": "Adaptadores de persistência",
       "identity": "Contas, cofres criptografados, permissões, aprovações de assinatura e hospedagem de assinadores remotos."
+    },
+    "metaTitle": "SDK do Nostr WoT v4 para apps TypeScript e React",
+    "start": "Comece com um cliente e um grafo de exemplo. Você pode executar o primeiro exemplo sem conta, assinador ou conexão com um relay.",
+    "firstTask": "Meça a distância entre dois perfis",
+    "run": "Instale o SDK, salve o exemplo como <code>{filename}</code> e execute <code>{run}</code> com Node.js 24.",
+    "result": "Alice segue Bob e Bob segue Carol. O exemplo imprime <code>2 hops</code>. Altere <code>maxHops</code> para 1 para ver <code>unreached</code>.",
+    "play": "Teste o feed",
+    "app": "Ver o app no GitHub",
+    "tasks": "O que você quer criar agora?",
+    "agents": "Recursos para agentes de programação",
+    "reactResult": "Mantenha o mesmo cliente entre renderizações. O app deve chamar client.close() após desmontar a raiz.",
+    "profileResult": "O exemplo imprime <code>Bob</code>. Um perfil ausente retorna <code>null</code>. Se nenhum relay responder, trate o erro separadamente.",
+    "trustResult": "<code>found</code> inclui a quantidade de saltos. <code>unreached</code> indica que o grafo não contém um caminho dentro do limite. Com <code>unavailable</code>, a fonte não conseguiu responder.",
+    "headings": {
+      "core": "Crie um cliente Nostr em TypeScript",
+      "identity": "Gerencie contas e assinadores",
+      "dm": "Mensagens privadas com NIP-17",
+      "wallet": "Pagamentos Lightning com NWC",
+      "auth": "Autenticação com NIP-98",
+      "ui": "Componentes React de login Nostr",
+      "wot": "Grafos de contatos e consultas ao Oracle",
+      "pq": "Chaves e mensagens pós-quânticas Nostr"
     }
   },
   "extensionApi": {
@@ -296,7 +314,7 @@
     "oracleDescription": "Para aplicações de servidor. Não requer uma extensão do utilizador. Use o nosso servidor público ou aloje a sua própria instância.",
     "oracleLink": "Documentação da API do Oracle →",
     "sdkTitle": "SDK JavaScript",
-    "sdkDescription": "Pacotes TypeScript para dados Nostr, relays, início de sessão e consultas do grafo local. Consulte as notas de compatibilidade da API antes de usar consultas WoT remotas.",
+    "sdkDescription": "Meça a distância entre contatos offline, carregue um perfil Nostr e crie um feed com TypeScript ou React.",
     "sdkLink": "Documentação do SDK →",
     "exampleTitle": "Exemplo rápido",
     "exampleDescription": "Consulte diretamente a API do Oracle v0.3.1. Substitua estas chaves de exemplo pelas suas próprias chaves públicas hexadecimais de 64 caracteres:",
@@ -368,8 +386,8 @@
     "mutesDescription": "A distância de seguimento e as observações públicas de silenciamento kind-10000 são indícios separados. A API não os combina numa pontuação numérica nem desencripta entradas privadas de silenciamento. Listas de silenciamento desconhecidas e listas sem entradas públicas são estados diferentes. Defina explicitamente a política da sua aplicação.",
     "curlTitle": "Usar cURL",
     "compatibilityTitle": "Compatibilidade do SDK",
-    "compatibilityDescription": "<code>@nostr-wot/wot</code> v3 é compatível com a API do Oracle acima. HTTP 404 é um erro de API. Uma resposta bem-sucedida com hops igual a null indica que nenhum caminho foi encontrado dentro do limite de saltos.",
-    "sdkDescription": "Veja os <link0>exemplos de grafos locais</link0> para usar <code>WotGraph</code> com React.",
+    "compatibilityDescription": "O cliente v4 usa a fonte escolhida. Defina <code>trust.oracle</code> com a URL do Oracle para consultas remotas. Use <code>trust.local</code> e <code>trust.root</code> para consultas no dispositivo.",
+    "sdkDescription": "Teste o <link0>exemplo do grafo local</link0> e confira o estado do resultado antes de mostrar a distância.",
     "nextSteps": "Próximos passos",
     "extensionTitle": "API da extensão",
     "extensionDescription": "Referência completa da extensão do navegador",
@@ -550,10 +568,10 @@
   },
   "packageDocs": {
     "title": "Escolha um pacote",
-    "intro": "Oito pacotes, agrupados pelo que sua aplicação precisa. Abra um pacote e escolha uma tarefa para ver o exemplo e os detalhes de integração.",
+    "intro": "Comece com nostr-wot-sdk. Adicione um pacote quando precisar de mensagens privadas, pagamentos ou um grafo local.",
     "topics": "Tópicos",
-    "migration": "Migração dos pacotes anteriores",
-    "migrationIntro": "Os onze nomes anteriores continuam como adaptadores de compatibilidade. Substitua os imports pelos caminhos abaixo. Instale o pacote, não o subcaminho. As versões anteriores continuam disponíveis.",
+    "migration": "Migrar para o SDK v4",
+    "migrationIntro": "Substitua as importações antigas pelos caminhos abaixo. Instale o pacote de cada caminho. O guia também explica createClient e o novo provedor React.",
     "old": "Pacote anterior",
     "new": "Novo import",
     "reference": "Referência da API",

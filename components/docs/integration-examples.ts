@@ -1,4 +1,4 @@
-import { sdkInstallCommand } from "@/lib/sdk-docs.mjs";
+import {sdkInstall} from "@/lib/sdk-docs.mjs";
 interface IntegrationExample {
   id: string;
   install?: string;
@@ -10,8 +10,8 @@ export type IntegrationArea = 'sdk' | 'extension';
 export const integrationExamples: Record<IntegrationArea, IntegrationExample[]> = {
   sdk: [
     {
-      id: 'signers', install: sdkInstallCommand("core"),
-      reference: 'https://github.com/nostr-wot/nostr-wot-sdk/tree/main/packages/signers',
+      id: 'signers', install: sdkInstall('nostr-wot-sdk', 'nostr-tools'),
+      reference: 'https://github.com/nostr-wot/nostr-wot-sdk/blob/main/docs/modules/signers.md',
       code: `import { Nip07Signer, isNip07Available } from "nostr-wot-sdk/signers";
 
 // Call from a browser button handler, not during server rendering.
@@ -28,7 +28,7 @@ export async function signNote(content: string) {
 }`,
     },
     {
-      id: 'messages', install: sdkInstallCommand("dm", { core: true }),
+      id: 'messages', install: sdkInstall('@nostr-wot/dm', 'nostr-wot-sdk', 'nostr-tools'),
       reference: 'https://github.com/nostr-wot/nostr-wot-sdk/tree/main/packages/dm',
       code: `import { buildChatMessage, sealAndGiftWrap, unwrapGiftWrap } from "@nostr-wot/dm";
 import type { NostrSigner } from "nostr-wot-sdk/signers";
@@ -46,7 +46,7 @@ export async function readMessage(signer: NostrSigner, wrap: Parameters<typeof u
 }`,
     },
     {
-      id: 'payments', install: sdkInstallCommand("wallet", { core: true }),
+      id: 'payments', install: sdkInstall('@nostr-wot/wallet', 'nostr-wot-sdk', 'nostr-tools'),
       reference: 'https://github.com/nostr-wot/nostr-wot-sdk/tree/main/packages/wallet',
       code: `import { isWebLNAvailable, zapViaWebLN } from "@nostr-wot/wallet";
 import { Nip07Signer } from "nostr-wot-sdk/signers";
@@ -62,7 +62,7 @@ export async function sendZap(recipientPubkey: string, lightningAddress: string)
 }`,
     },
     {
-      id: 'http-auth', install: sdkInstallCommand("auth"),
+      id: 'http-auth', install: sdkInstall('@nostr-wot/auth', 'nostr-wot-sdk', 'nostr-tools'),
       reference: 'https://github.com/nostr-wot/nostr-wot-sdk/tree/main/packages/auth',
       code: `// Server only: lib/auth.ts
 import { createAuthService } from "@nostr-wot/auth";
@@ -85,11 +85,11 @@ export const handlers = createNextHandlers(createAuthService({
 // Separate browser module, called by a login button:
 // import { loginWithSigner } from "@nostr-wot/auth/client";
 // import { Nip07Signer } from "nostr-wot-sdk/signers";
-// await loginWithSigner({ baseUrl: "/api/auth", signer: new Nip07Signer() });`,
+// await loginWithSigner({ baseUrl: window.location.origin + "/api/auth", signer: new Nip07Signer() });`,
     },
     {
-      id: 'uploads', install: sdkInstallCommand("core"),
-      reference: 'https://github.com/nostr-wot/nostr-wot-sdk/tree/main/packages/blossom',
+      id: 'uploads', install: sdkInstall('nostr-wot-sdk', 'nostr-tools'),
+      reference: 'https://github.com/nostr-wot/nostr-wot-sdk/blob/main/docs/modules/blossom.md',
       code: `import { uploadToBlossom } from "nostr-wot-sdk/blossom";
 import { Nip07Signer } from "nostr-wot-sdk/signers";
 

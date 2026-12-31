@@ -1,8 +1,61 @@
 {
-  "generatedAt": "2026-12-30T04:26:51.244Z",
+  "generatedAt": "2026-12-31T01:29:51.381Z",
   "locales": {
     "en": {
       "posts": [
+        {
+          "slug": "nostr-wot-sdk-v4",
+          "title": "Nostr WoT SDK v4: how far away is a reply?",
+          "description": "Build a two-hop Nostr feed filter in TypeScript. Try a local graph, handle missing data and connect an agent to the read-only MCP server.",
+          "excerpt": "Alice follows Bob. Bob follows Carol. Should Alice see Carol’s reply if the graph goes offline? Try all three outcomes with the new TypeScript client.",
+          "date": "2026-12-30T00:00:00.000Z",
+          "author": {
+            "name": "Leon Acosta",
+            "avatar": "/authors/leon-profile.jpg",
+            "npub": "npub1gxdhmu9swqduwhr6zptjy4ya693zp3ql28nemy4hd97kuufyrqdqwe5zfk",
+            "socials": {
+              "linkedin": "leonacosta",
+              "instagram": "leonacosta.now",
+              "twitter": "leonacosta_",
+              "github": "leonacostaok"
+            }
+          },
+          "featuredImage": "/images/blog/nostr-wot-sdk-v4/featured.svg",
+          "previewImage": "/images/blog/nostr-wot-sdk-v4/preview.svg",
+          "tags": [
+            "Nostr",
+            "Web of Trust",
+            "TypeScript",
+            "SDK",
+            "MCP"
+          ],
+          "published": true,
+          "readingTime": "3 min read",
+          "locale": "en",
+          "translationKey": "nostr-wot-sdk-v4",
+          "translations": {
+            "en": "nostr-wot-sdk-v4",
+            "es": "nostr-wot-sdk-v4",
+            "pt": "nostr-wot-sdk-v4",
+            "ru": "nostr-wot-sdk-v4",
+            "it": "nostr-wot-sdk-v4",
+            "fr": "nostr-wot-sdk-v4",
+            "de": "nostr-wot-sdk-v4"
+          },
+          "availableLocales": [
+            "en",
+            "es",
+            "pt",
+            "ru",
+            "it",
+            "fr",
+            "de"
+          ],
+          "seoTitle": "Nostr WoT SDK v4: Web of Trust in TypeScript and MCP",
+          "seoDescription": "Try a two-hop Nostr graph locally. Build a TypeScript feed filter, handle an unavailable graph and run the read-only MCP server.",
+          "ogImage": "/images/blog/nostr-wot-sdk-v4/og.jpg",
+          "content": "\nAlice follows Bob. Bob follows Carol. Carol replies to a note in Alice’s feed. Alice wants to see replies from people within two hops of her. What should the app do if it loses access to the follow graph?\n\nIf a failed lookup hides the reply, a network problem has just made a moderation decision. In [Nostr WoT SDK v4](/docs/sdk), the client tells you whether it found a path, reached your search limit or couldn’t complete the lookup. Your app decides what to show.\n\n## Try a two-hop lookup\n\nWith Node.js 24, run this in a terminal. The demo uses a local graph after installation. You don’t need a key or a relay.\n\n```sh\nnpx -y nostr-wot-sdk@4 demo --json\n```\n\nLook for `found` and a distance of two hops. To change the limit yourself, run `npm install nostr-wot-sdk@4` in an empty directory and save this as `quickstart.mts`.\n\n```ts\nimport { createClient } from 'nostr-wot-sdk';\nimport { demoGraph } from 'nostr-wot-sdk/testing';\n\nconst { source, alice, carol } = demoGraph();\nconst client = createClient({ trust: source });\ntry {\n  const result = await client.trust.distance({ from: alice, to: carol, maxHops: 2 });\n  console.log(result.status === 'found' ? `${result.hops} hops` : result.status);\n} finally {\n  client.close();\n}\n```\n\nRun `node quickstart.mts`. You’ll see `2 hops`. Now change `maxHops` to `1` and run it again. The result changes to `unreached` even though Carol is still in the graph.\n\n## What should Alice see?\n\n- **`found`** means a path fits the limit. Show Carol’s reply with its distance. A follow path alone says nothing about the accuracy of her post.\n- **`unreached`** means this search found no path within the limit. If Alice selected a filter, let her expand the thread to see the remaining replies.\n- **`unavailable`** means the lookup failed. Keep the reply visible and offer a retry. [Simulate an outage](/sdk/outage.md) to test that branch.\n\nFor a full thread, [check authors in a batch](/sdk/batch.md). The results keep the input order, including repeated authors. Pick the data source deliberately. A remote Oracle can see both ends of a distance query. A relay can see which profiles you request.\n\n## Give an agent the same example\n\nThe SDK includes a read-only MCP server. Use the [client configuration](/sdk/agents.md) to start it with `mcp --demo`. Ask your agent to compare Alice’s distance to Carol at one and two hops. In this fixture their public keys are 64 copies of `a` and `c`, respectively.\n\nThe agent can search examples, look up a profile and check one or several distances. The host chooses any live relay or Oracle. The tools have no signing, publishing or payment capability.\n\n## Moving an existing app to v4\n\nStart with `npm ls nostr-wot-sdk`. If your app imports the `WoT` class from the package root, move that import to `@nostr-wot/wot` and add it as a direct dependency. For new integrations, use `createClient` from `nostr-wot-sdk` and import React hooks from `nostr-wot-sdk/react`.\n\nFollow the [migration guide](https://github.com/nostr-wot/nostr-wot-sdk/blob/main/docs/package-migration.md) for the other import changes, or [try the interactive feed](/sdk/playground/index.html) before editing your app.\n"
+        },
         {
           "slug": "local-signing-over-wifi-and-bluetooth",
           "title": "A local bridge between your browser and your Nostr signer",
@@ -673,6 +726,7 @@
         "Feature",
         "Identity",
         "Lightning",
+        "MCP",
         "NIP",
         "NIP-46",
         "Nostr",
@@ -681,10 +735,12 @@
         "Playground",
         "Post-Quantum",
         "Protocol",
+        "SDK",
         "SEO",
         "Signing",
         "Themes",
         "Trust Score",
+        "TypeScript",
         "Visualization",
         "Wallet",
         "Web of Trust",
@@ -693,6 +749,59 @@
     },
     "es": {
       "posts": [
+        {
+          "slug": "nostr-wot-sdk-v4",
+          "title": "¿A cuántos saltos está quien responde? Pruébalo con Nostr WoT SDK v4",
+          "description": "Crea en TypeScript un filtro de dos saltos para tu feed de Nostr. Prueba un grafo local, gestiona las consultas fallidas y conecta un agente al servidor MCP de solo lectura.",
+          "excerpt": "Alice sigue a Bob y Bob sigue a Carol. Si el grafo deja de estar disponible, ¿debería Alice ver la respuesta de Carol? Prueba los tres resultados con el nuevo cliente de TypeScript.",
+          "date": "2026-12-30T00:00:00.000Z",
+          "author": {
+            "name": "Leon Acosta",
+            "avatar": "/authors/leon-profile.jpg",
+            "npub": "npub1gxdhmu9swqduwhr6zptjy4ya693zp3ql28nemy4hd97kuufyrqdqwe5zfk",
+            "socials": {
+              "linkedin": "leonacosta",
+              "instagram": "leonacosta.now",
+              "twitter": "leonacosta_",
+              "github": "leonacostaok"
+            }
+          },
+          "featuredImage": "/images/blog/nostr-wot-sdk-v4/featured.svg",
+          "previewImage": "/images/blog/nostr-wot-sdk-v4/preview.svg",
+          "tags": [
+            "Nostr",
+            "Web of Trust",
+            "TypeScript",
+            "SDK",
+            "MCP"
+          ],
+          "published": true,
+          "readingTime": "4 min read",
+          "locale": "es",
+          "translationKey": "nostr-wot-sdk-v4",
+          "translations": {
+            "en": "nostr-wot-sdk-v4",
+            "es": "nostr-wot-sdk-v4",
+            "pt": "nostr-wot-sdk-v4",
+            "ru": "nostr-wot-sdk-v4",
+            "it": "nostr-wot-sdk-v4",
+            "fr": "nostr-wot-sdk-v4",
+            "de": "nostr-wot-sdk-v4"
+          },
+          "availableLocales": [
+            "en",
+            "es",
+            "pt",
+            "ru",
+            "it",
+            "fr",
+            "de"
+          ],
+          "seoTitle": "Nostr WoT SDK v4 con Web of Trust, TypeScript y MCP",
+          "seoDescription": "Prueba un grafo de Nostr local, filtra tu feed en TypeScript por distancia de dos saltos y conecta un agente al servidor MCP de solo lectura.",
+          "ogImage": "/images/blog/nostr-wot-sdk-v4/og.jpg",
+          "content": "\nAlice sigue a Bob. Bob sigue a Carol. Carol responde a una nota que aparece en el feed de Alice. Alice quiere ver las respuestas de quienes estén a dos saltos de ella como máximo. ¿Qué debe hacer la aplicación si pierde el acceso al grafo que indica quién sigue a quién?\n\nSi la aplicación oculta la respuesta cuando falla la consulta, un problema de red termina decidiendo qué ve Alice. Con [Nostr WoT SDK v4](/es/docs/sdk), el cliente te indica si encontró un camino, si alcanzó el límite de búsqueda o si no pudo completar la consulta. Tu aplicación decide qué mostrar.\n\n## Prueba una consulta de dos saltos\n\nCon Node.js 24, ejecuta este comando en la terminal. Una vez instalado el paquete, la demostración usa un grafo local. No necesitas ninguna clave ni conectarte a un relay.\n\n```sh\nnpx -y nostr-wot-sdk@4 demo --json\n```\n\nBusca `found` y una distancia de dos saltos en el resultado. Para cambiar el límite, ejecuta `npm install nostr-wot-sdk@4` en un directorio vacío y guarda este código en `quickstart.mts`.\n\n```ts\nimport { createClient } from 'nostr-wot-sdk';\nimport { demoGraph } from 'nostr-wot-sdk/testing';\n\nconst { source, alice, carol } = demoGraph();\nconst client = createClient({ trust: source });\ntry {\n  const result = await client.trust.distance({ from: alice, to: carol, maxHops: 2 });\n  console.log(result.status === 'found' ? `${result.hops} hops` : result.status);\n} finally {\n  client.close();\n}\n```\n\nEjecuta `node quickstart.mts`. Verás `2 hops`. Ahora cambia `maxHops` a `1` y vuelve a ejecutar el archivo. El resultado pasa a ser `unreached` aunque Carol sigue en el grafo.\n\n## ¿Qué debería ver Alice?\n\n- **`found`** indica que hay un camino dentro del límite. Muestra la respuesta de Carol y la distancia. Que exista ese camino no dice nada sobre la veracidad de lo que escribió.\n- **`unreached`** indica que la búsqueda no encontró ningún camino dentro del límite. Si Alice activó un filtro, dale la opción de ampliar el hilo para ver las demás respuestas.\n- **`unavailable`** indica que la consulta falló. Mantén la respuesta visible y ofrece la opción de volver a intentarlo. [Simula una interrupción del servicio](/sdk/outage.md) para probar este caso.\n\nPara consultar un hilo completo, [agrupa a los autores en una sola consulta](/sdk/batch.md). Los resultados conservan el orden de entrada, incluso si algún autor se repite. Elige la fuente de datos con cuidado. Un oráculo remoto puede ver las dos claves públicas de una consulta de distancia. Un relay puede ver qué perfiles solicitas.\n\n## Prueba el mismo ejemplo con un agente\n\nEl SDK incluye un servidor MCP de solo lectura. Usa la [configuración del cliente](/sdk/agents.md) para iniciarlo con `mcp --demo`. Pídele a tu agente que consulte la distancia entre Alice y Carol primero con un límite de un salto y luego con dos, y que compare los resultados. En este ejemplo, la clave pública de Alice es la letra `a` repetida 64 veces y la de Carol es la letra `c` repetida 64 veces.\n\nEl agente puede buscar ejemplos, consultar un perfil y comprobar una o varias distancias. La aplicación que ejecuta al agente elige qué relays u oráculos usar para consultar datos reales. Las herramientas no permiten firmar, publicar ni hacer pagos.\n\n## Migra una aplicación existente a la versión 4\n\nEmpieza con `npm ls nostr-wot-sdk`. Si tu aplicación importa la clase `WoT` desde la raíz del paquete, cambia la importación para que use `@nostr-wot/wot` y añade ese paquete como dependencia directa. Para integraciones nuevas, usa `createClient` de `nostr-wot-sdk` e importa los hooks de React desde `nostr-wot-sdk/react`.\n\nConsulta la [guía de migración](https://github.com/nostr-wot/nostr-wot-sdk/blob/main/docs/package-migration.md) para ver los demás cambios en las importaciones o [prueba el feed interactivo](/sdk/playground/index.html) antes de modificar tu aplicación.\n"
+        },
         {
           "slug": "local-signing-over-wifi-and-bluetooth",
           "title": "Un puente local entre tu navegador y tu firmador de Nostr",
@@ -1282,6 +1391,7 @@
         "Funcionalidad",
         "Identidad",
         "Lightning",
+        "MCP",
         "NIP-46",
         "Nostr",
         "Nostr Connect",
@@ -1289,9 +1399,11 @@
         "Playground",
         "Post-Quantum",
         "Protocolo",
+        "SDK",
         "SEO",
         "Themes",
         "Trust Score",
+        "TypeScript",
         "Visualización",
         "Wallet",
         "Web of Trust",
@@ -1300,6 +1412,59 @@
     },
     "pt": {
       "posts": [
+        {
+          "slug": "nostr-wot-sdk-v4",
+          "title": "Como filtrar respostas a até dois saltos com o Nostr WoT SDK v4",
+          "description": "Crie um filtro de dois saltos para o feed do Nostr em TypeScript. Teste um grafo local, trate falhas nas consultas e conecte um agente ao servidor MCP somente para leitura.",
+          "excerpt": "Alice segue Bob e Bob segue Carol. Se o grafo ficar indisponível, Alice deve ver a resposta de Carol? Teste os três resultados possíveis com o novo cliente em TypeScript.",
+          "date": "2026-12-30T00:00:00.000Z",
+          "author": {
+            "name": "Leon Acosta",
+            "avatar": "/authors/leon-profile.jpg",
+            "npub": "npub1gxdhmu9swqduwhr6zptjy4ya693zp3ql28nemy4hd97kuufyrqdqwe5zfk",
+            "socials": {
+              "linkedin": "leonacosta",
+              "instagram": "leonacosta.now",
+              "twitter": "leonacosta_",
+              "github": "leonacostaok"
+            }
+          },
+          "featuredImage": "/images/blog/nostr-wot-sdk-v4/featured.svg",
+          "previewImage": "/images/blog/nostr-wot-sdk-v4/preview.svg",
+          "tags": [
+            "Nostr",
+            "Web of Trust",
+            "TypeScript",
+            "SDK",
+            "MCP"
+          ],
+          "published": true,
+          "readingTime": "3 min read",
+          "locale": "pt",
+          "translationKey": "nostr-wot-sdk-v4",
+          "translations": {
+            "en": "nostr-wot-sdk-v4",
+            "es": "nostr-wot-sdk-v4",
+            "pt": "nostr-wot-sdk-v4",
+            "ru": "nostr-wot-sdk-v4",
+            "it": "nostr-wot-sdk-v4",
+            "fr": "nostr-wot-sdk-v4",
+            "de": "nostr-wot-sdk-v4"
+          },
+          "availableLocales": [
+            "en",
+            "es",
+            "pt",
+            "ru",
+            "it",
+            "fr",
+            "de"
+          ],
+          "seoTitle": "Nostr WoT SDK v4 com Web of Trust, TypeScript e MCP",
+          "seoDescription": "Teste um grafo local do Nostr, filtre seu feed por dois saltos em TypeScript, trate falhas de consulta e execute o servidor MCP somente para leitura.",
+          "ogImage": "/images/blog/nostr-wot-sdk-v4/og.jpg",
+          "content": "\nAlice segue Bob. Bob segue Carol. Carol responde a uma nota que aparece no feed de Alice. Alice quer ver as respostas de quem está a no máximo dois saltos dela. O que o aplicativo deve fazer se perder o acesso ao grafo que mostra quem segue quem?\n\nSe o aplicativo ocultar a resposta quando a consulta falhar, um problema de rede acaba decidindo o que Alice pode ver. Com o [Nostr WoT SDK v4](/pt/docs/sdk), o cliente informa se encontrou um caminho, se atingiu o limite da busca ou se não conseguiu concluir a consulta. Seu aplicativo decide o que mostrar.\n\n## Teste uma consulta de dois saltos\n\nCom o Node.js 24, execute este comando no terminal. Depois da instalação, a demonstração usa um grafo local. Você não precisa de chave nem de relay.\n\n```sh\nnpx -y nostr-wot-sdk@4 demo --json\n```\n\nConfira se o resultado mostra `found` e uma distância de dois saltos. Para mudar o limite, execute `npm install nostr-wot-sdk@4` em um diretório vazio e salve este código em `quickstart.mts`.\n\n```ts\nimport { createClient } from 'nostr-wot-sdk';\nimport { demoGraph } from 'nostr-wot-sdk/testing';\n\nconst { source, alice, carol } = demoGraph();\nconst client = createClient({ trust: source });\ntry {\n  const result = await client.trust.distance({ from: alice, to: carol, maxHops: 2 });\n  console.log(result.status === 'found' ? `${result.hops} hops` : result.status);\n} finally {\n  client.close();\n}\n```\n\nExecute `node quickstart.mts`. Você verá `2 hops`. Agora altere `maxHops` para `1` e execute o comando novamente. O resultado muda para `unreached`, embora Carol continue no grafo.\n\n## O que Alice deve ver?\n\n- **`found`** indica que existe um caminho dentro do limite. Mostre a resposta de Carol e a distância até ela. A existência desse caminho não diz nada sobre a veracidade do que Carol escreveu.\n- **`unreached`** indica que a busca não encontrou um caminho dentro do limite. Se Alice ativou um filtro, dê a ela a opção de expandir a conversa para ver as demais respostas.\n- **`unavailable`** indica que a consulta falhou. Mantenha a resposta visível e ofereça a opção de tentar novamente. [Simule uma falha no serviço](/sdk/outage.md) para testar esse caso.\n\nPara verificar uma conversa inteira, [consulte os autores em lote](/sdk/batch.md). Os resultados seguem a ordem de entrada, mesmo quando um autor aparece mais de uma vez. Escolha a fonte de dados com cuidado. Um oráculo remoto pode ver as duas chaves públicas de uma consulta de distância. Um relay pode ver quais perfis você solicita.\n\n## Use o mesmo exemplo com um agente\n\nO SDK inclui um servidor MCP somente para leitura. Siga as instruções de [configuração do cliente](/sdk/agents.md) para iniciá-lo com `mcp --demo`. Peça ao agente que consulte a distância entre Alice e Carol primeiro com um limite de um salto e depois com dois, e compare os resultados. Neste exemplo, a chave pública de Alice é a letra `a` repetida 64 vezes e a de Carol é a letra `c` repetida 64 vezes.\n\nO agente pode buscar exemplos, consultar um perfil e verificar uma ou mais distâncias. O aplicativo que executa o agente escolhe quais relays ou oráculos consultar para obter dados reais. As ferramentas não permitem assinar, publicar nem fazer pagamentos.\n\n## Migre um aplicativo para a versão 4\n\nComece com `npm ls nostr-wot-sdk`. Se o aplicativo importa a classe `WoT` da raiz do pacote, passe a importá-la de `@nostr-wot/wot` e adicione esse pacote como dependência direta. Para novas integrações, use `createClient` de `nostr-wot-sdk` e importe os hooks do React de `nostr-wot-sdk/react`.\n\nConsulte o [guia de migração](https://github.com/nostr-wot/nostr-wot-sdk/blob/main/docs/package-migration.md) para conferir as outras mudanças nas importações ou [experimente o feed interativo](/sdk/playground/index.html) antes de alterar seu aplicativo.\n"
+        },
         {
           "slug": "local-signing-over-wifi-and-bluetooth",
           "title": "Uma ponte local entre seu navegador e seu assinador Nostr",
@@ -1891,6 +2056,7 @@
         "Identidade",
         "Incorporáveis",
         "Lightning",
+        "MCP",
         "NIP-46",
         "Nostr",
         "Nostr Connect",
@@ -1898,9 +2064,11 @@
         "Playground",
         "Post-Quantum",
         "Protocolo",
+        "SDK",
         "SEO",
         "Themes",
         "Trust Score",
+        "TypeScript",
         "Visualização",
         "Web of Trust",
         "Widgets"
@@ -1908,6 +2076,59 @@
     },
     "ru": {
       "posts": [
+        {
+          "slug": "nostr-wot-sdk-v4",
+          "title": "Nostr WoT SDK v4: сколько шагов до автора ответа?",
+          "description": "Создайте фильтр ленты Nostr на TypeScript с радиусом в два шага. Проверьте обработку сбоев на локальном графе и подключите агента к MCP-серверу для чтения.",
+          "excerpt": "Алиса подписана на Боба, а Боб на Кэрол. Показывать ли Алисе ответ Кэрол, если граф недоступен? Проверьте все три варианта с новым клиентом на TypeScript.",
+          "date": "2026-12-30T00:00:00.000Z",
+          "author": {
+            "name": "Leon Acosta",
+            "avatar": "/authors/leon-profile.jpg",
+            "npub": "npub1gxdhmu9swqduwhr6zptjy4ya693zp3ql28nemy4hd97kuufyrqdqwe5zfk",
+            "socials": {
+              "linkedin": "leonacosta",
+              "instagram": "leonacosta.now",
+              "twitter": "leonacosta_",
+              "github": "leonacostaok"
+            }
+          },
+          "featuredImage": "/images/blog/nostr-wot-sdk-v4/featured.svg",
+          "previewImage": "/images/blog/nostr-wot-sdk-v4/preview.svg",
+          "tags": [
+            "Nostr",
+            "Web of Trust",
+            "TypeScript",
+            "SDK",
+            "MCP"
+          ],
+          "published": true,
+          "readingTime": "3 min read",
+          "locale": "ru",
+          "translationKey": "nostr-wot-sdk-v4",
+          "translations": {
+            "en": "nostr-wot-sdk-v4",
+            "es": "nostr-wot-sdk-v4",
+            "pt": "nostr-wot-sdk-v4",
+            "ru": "nostr-wot-sdk-v4",
+            "it": "nostr-wot-sdk-v4",
+            "fr": "nostr-wot-sdk-v4",
+            "de": "nostr-wot-sdk-v4"
+          },
+          "availableLocales": [
+            "en",
+            "es",
+            "pt",
+            "ru",
+            "it",
+            "fr",
+            "de"
+          ],
+          "seoTitle": "Nostr WoT SDK v4: Web of Trust на TypeScript и MCP",
+          "seoDescription": "Проверьте поиск в два шага на локальном графе Nostr. Создайте фильтр ленты на TypeScript, обработайте сбой и запустите MCP-сервер в режиме чтения.",
+          "ogImage": "/images/blog/nostr-wot-sdk-v4/og.jpg",
+          "content": "\nАлиса подписана на Боба, а Боб на Кэрол. Кэрол отвечает на заметку в ленте Алисы. Алиса хочет видеть ответы тех, до кого от неё не больше двух шагов по графу подписок. Что делать приложению, если оно потеряет доступ к графу?\n\nЕсли при сбое запроса приложение скрывает ответ, то решение о модерации фактически принимает сеть. Клиент [Nostr WoT SDK v4](/ru/docs/sdk) сообщает, удалось ли найти путь, достигнут ли предел поиска или запрос не удалось завершить. Приложение само решает, что показать.\n\n## Попробуйте поиск в два шага\n\nВыполните в терминале следующую команду с Node.js 24. После установки демоверсия использует локальный граф. Ключ и подключение к релею не понадобятся.\n\n```sh\nnpx -y nostr-wot-sdk@4 demo --json\n```\n\nВ результате вы увидите `found` и расстояние в два шага. Чтобы изменить предел поиска, выполните `npm install nostr-wot-sdk@4` в пустой папке и сохраните этот код в файле `quickstart.mts`.\n\n```ts\nimport { createClient } from 'nostr-wot-sdk';\nimport { demoGraph } from 'nostr-wot-sdk/testing';\n\nconst { source, alice, carol } = demoGraph();\nconst client = createClient({ trust: source });\ntry {\n  const result = await client.trust.distance({ from: alice, to: carol, maxHops: 2 });\n  console.log(result.status === 'found' ? `${result.hops} hops` : result.status);\n} finally {\n  client.close();\n}\n```\n\nВыполните `node quickstart.mts`. Вы увидите `2 hops`. Теперь задайте для `maxHops` значение `1` и снова запустите скрипт. Результат изменится на `unreached`, хотя Кэрол по-прежнему есть в графе.\n\n## Что показать Алисе?\n\n- **`found`** означает, что найден путь в пределах заданного числа шагов. Покажите ответ Кэрол и расстояние до неё. Сами по себе подписки ничего не говорят о достоверности её сообщения.\n- **`unreached`** означает, что в заданных пределах поиск не нашёл пути. Если Алиса включила фильтр, дайте ей возможность развернуть ветку обсуждения и увидеть остальные ответы.\n- **`unavailable`** означает, что запрос завершился ошибкой. Оставьте ответ на экране и предложите повторить запрос. [Смоделируйте сбой](/sdk/outage.md), чтобы проверить этот сценарий.\n\nДля целой ветки обсуждения [проверьте нескольких авторов одним запросом](/sdk/batch.md). Результаты сохраняют исходный порядок, даже если автор встречается несколько раз. Внимательно выбирайте источник данных. Удалённый сервис Oracle может видеть оба профиля, расстояние между которыми вы запрашиваете. Релей может видеть, какие профили вы запрашиваете.\n\n## Предложите агенту тот же пример\n\nВ SDK входит MCP-сервер, который работает только в режиме чтения. Используйте [настройки клиента](/sdk/agents.md), чтобы запустить его с параметрами `mcp --demo`. Попросите агента сравнить расстояние от Алисы до Кэрол при ограничении сначала в один шаг, а затем в два. В этом примере открытый ключ Алисы состоит из 64 символов `a`, а ключ Кэрол из 64 символов `c`.\n\nАгент может искать примеры, запрашивать профиль и проверять одно или несколько расстояний. Для работы с реальными данными хост выбирает релей или сервис Oracle. Инструменты не позволяют подписывать и публиковать события или проводить платежи.\n\n## Как перевести существующее приложение на v4\n\nСначала выполните `npm ls nostr-wot-sdk`. Если приложение импортирует класс `WoT` из корня пакета, смените источник импорта на `@nostr-wot/wot` и добавьте этот пакет в прямые зависимости. Для новых интеграций используйте `createClient` из `nostr-wot-sdk`, а хуки React импортируйте из `nostr-wot-sdk/react`.\n\nОстальные изменения импортов описаны в [руководстве по миграции](https://github.com/nostr-wot/nostr-wot-sdk/blob/main/docs/package-migration.md). Прежде чем менять приложение, можно [попробовать интерактивную ленту](/sdk/playground/index.html).\n"
+        },
         {
           "slug": "local-signing-over-wifi-and-bluetooth",
           "title": "Локальный мост между браузером и подписывающим приложением Nostr",
@@ -2490,14 +2711,17 @@
         "Bluetooth",
         "Cryptography",
         "Lightning",
+        "MCP",
         "NIP-46",
         "Nostr",
         "Nostr Connect",
         "Nostr WoT",
         "Playground",
         "Post-Quantum",
+        "SDK",
         "SEO",
         "Themes",
+        "TypeScript",
         "Web of Trust",
         "Анонс",
         "Виджеты",
@@ -2514,6 +2738,59 @@
     },
     "it": {
       "posts": [
+        {
+          "slug": "nostr-wot-sdk-v4",
+          "title": "Nostr WoT SDK v4: quanti salti ti separano da chi risponde?",
+          "description": "Filtra il feed Nostr a due salti in TypeScript. Prova un grafo locale, gestisci i dati mancanti e collega un agente al server MCP in sola lettura.",
+          "excerpt": "Alice segue Bob. Bob segue Carol. Alice dovrebbe vedere la risposta di Carol se il grafo non è disponibile? Prova i tre possibili esiti con il nuovo client TypeScript.",
+          "date": "2026-12-30T00:00:00.000Z",
+          "author": {
+            "name": "Leon Acosta",
+            "avatar": "/authors/leon-profile.jpg",
+            "npub": "npub1gxdhmu9swqduwhr6zptjy4ya693zp3ql28nemy4hd97kuufyrqdqwe5zfk",
+            "socials": {
+              "linkedin": "leonacosta",
+              "instagram": "leonacosta.now",
+              "twitter": "leonacosta_",
+              "github": "leonacostaok"
+            }
+          },
+          "featuredImage": "/images/blog/nostr-wot-sdk-v4/featured.svg",
+          "previewImage": "/images/blog/nostr-wot-sdk-v4/preview.svg",
+          "tags": [
+            "Nostr",
+            "Web of Trust",
+            "TypeScript",
+            "SDK",
+            "MCP"
+          ],
+          "published": true,
+          "readingTime": "3 min read",
+          "locale": "it",
+          "translationKey": "nostr-wot-sdk-v4",
+          "translations": {
+            "en": "nostr-wot-sdk-v4",
+            "es": "nostr-wot-sdk-v4",
+            "pt": "nostr-wot-sdk-v4",
+            "ru": "nostr-wot-sdk-v4",
+            "it": "nostr-wot-sdk-v4",
+            "fr": "nostr-wot-sdk-v4",
+            "de": "nostr-wot-sdk-v4"
+          },
+          "availableLocales": [
+            "en",
+            "es",
+            "pt",
+            "ru",
+            "it",
+            "fr",
+            "de"
+          ],
+          "seoTitle": "Nostr WoT SDK v4: Web of Trust con TypeScript e MCP",
+          "seoDescription": "Prova una ricerca a due salti su un grafo Nostr locale. Filtra il feed in TypeScript, gestisci le interruzioni e avvia il server MCP in sola lettura.",
+          "ogImage": "/images/blog/nostr-wot-sdk-v4/og.jpg",
+          "content": "\nAlice segue Bob. Bob segue Carol. Carol risponde a una nota nel feed di Alice. Alice vuole vedere le risposte di chi si trova a non più di due salti da lei. Cosa dovrebbe fare l’app se perde l’accesso al grafo dei follow?\n\nSe l’app nasconde la risposta quando una richiesta fallisce, un problema di rete ha appena preso una decisione di moderazione. Con [Nostr WoT SDK v4](/it/docs/sdk), il client ti dice se ha trovato un percorso, se ha raggiunto il limite di ricerca o se non ha potuto completare la richiesta. La tua app decide cosa mostrare.\n\n## Prova una ricerca a due salti\n\nCon Node.js 24, esegui questo comando nel terminale. Dopo l’installazione, la demo usa un grafo locale. Non ti servono né una chiave né un relay.\n\n```sh\nnpx -y nostr-wot-sdk@4 demo --json\n```\n\nNel risultato cerca `found` e una distanza di due salti. Per cambiare il limite, esegui `npm install nostr-wot-sdk@4` in una cartella vuota e salva questo codice in `quickstart.mts`.\n\n```ts\nimport { createClient } from 'nostr-wot-sdk';\nimport { demoGraph } from 'nostr-wot-sdk/testing';\n\nconst { source, alice, carol } = demoGraph();\nconst client = createClient({ trust: source });\ntry {\n  const result = await client.trust.distance({ from: alice, to: carol, maxHops: 2 });\n  console.log(result.status === 'found' ? `${result.hops} hops` : result.status);\n} finally {\n  client.close();\n}\n```\n\nEsegui `node quickstart.mts`. Vedrai `2 hops`. Ora imposta `maxHops` su `1` ed esegui di nuovo lo script. Il risultato diventa `unreached` anche se Carol è ancora nel grafo.\n\n## Cosa dovrebbe vedere Alice?\n\n- **`found`** indica che esiste un percorso entro il limite. Mostra la risposta di Carol insieme alla distanza. Sapere chi segue chi non basta per stabilire se ciò che scrive Carol è corretto.\n- **`unreached`** indica che la ricerca non ha trovato alcun percorso entro il limite. Se Alice ha scelto un filtro, permettile di espandere la discussione per vedere le altre risposte.\n- **`unavailable`** indica che la richiesta è fallita. Lascia visibile la risposta e offri la possibilità di riprovare. [Simula un’interruzione](/sdk/outage.md) per verificare questo caso.\n\nPer un’intera discussione, [controlla più autori con una sola richiesta](/sdk/batch.md). I risultati rispettano l’ordine in cui invii i profili, anche quando un autore compare più volte. Scegli con cura la fonte dei dati. Un Oracle remoto può vedere entrambi i profili di cui chiedi la distanza. Un relay può vedere quali profili richiedi.\n\n## Proponi lo stesso esempio a un agente\n\nL’SDK include un server MCP in sola lettura. Usa la [configurazione del client](/sdk/agents.md) per avviarlo con `mcp --demo`. Chiedi al tuo agente di confrontare la distanza tra Alice e Carol impostando il limite prima a un salto e poi a due. Nei dati di esempio, le chiavi pubbliche di Alice e Carol sono formate rispettivamente da 64 caratteri `a` e 64 caratteri `c`.\n\nL’agente può cercare esempi, consultare un profilo e verificare una o più distanze. Per le richieste in tempo reale, è l’host a scegliere il relay o l’Oracle. Gli strumenti non consentono di firmare, pubblicare o effettuare pagamenti.\n\n## Migrare un’app esistente alla v4\n\nInizia con `npm ls nostr-wot-sdk`. Se la tua app importa la classe `WoT` dalla radice del pacchetto, importala da `@nostr-wot/wot` e aggiungi questo pacchetto come dipendenza diretta. Per le nuove integrazioni usa `createClient` da `nostr-wot-sdk` e importa gli hook di React da `nostr-wot-sdk/react`.\n\nConsulta la [guida alla migrazione](https://github.com/nostr-wot/nostr-wot-sdk/blob/main/docs/package-migration.md) per le altre modifiche agli import oppure [prova il feed interattivo](/sdk/playground/index.html) prima di modificare la tua app.\n"
+        },
         {
           "slug": "local-signing-over-wifi-and-bluetooth",
           "title": "Un ponte locale tra il browser e il firmatario Nostr",
@@ -3103,6 +3380,7 @@
         "Incorporabili",
         "Istruzione",
         "Lightning",
+        "MCP",
         "NIP-46",
         "Nostr",
         "Nostr Connect",
@@ -3110,9 +3388,11 @@
         "Playground",
         "Post-Quantum",
         "Protocollo",
+        "SDK",
         "SEO",
         "Themes",
         "Trust Score",
+        "TypeScript",
         "Visualizzazione",
         "Wallet",
         "Web of Trust",
@@ -3121,6 +3401,59 @@
     },
     "fr": {
       "posts": [
+        {
+          "slug": "nostr-wot-sdk-v4",
+          "title": "Filtrer les réponses à deux sauts avec Nostr WoT SDK v4",
+          "description": "Créez un filtre à deux sauts pour votre fil Nostr en TypeScript. Testez un graphe local, gérez les échecs de requête et connectez un agent au serveur MCP en lecture seule.",
+          "excerpt": "Alice suit Bob, qui suit Carol. Alice devrait-elle voir la réponse de Carol si le graphe devient inaccessible ? Testez les trois résultats possibles avec le nouveau client TypeScript.",
+          "date": "2026-12-30T00:00:00.000Z",
+          "author": {
+            "name": "Leon Acosta",
+            "avatar": "/authors/leon-profile.jpg",
+            "npub": "npub1gxdhmu9swqduwhr6zptjy4ya693zp3ql28nemy4hd97kuufyrqdqwe5zfk",
+            "socials": {
+              "linkedin": "leonacosta",
+              "instagram": "leonacosta.now",
+              "twitter": "leonacosta_",
+              "github": "leonacostaok"
+            }
+          },
+          "featuredImage": "/images/blog/nostr-wot-sdk-v4/featured.svg",
+          "previewImage": "/images/blog/nostr-wot-sdk-v4/preview.svg",
+          "tags": [
+            "Nostr",
+            "Web of Trust",
+            "TypeScript",
+            "SDK",
+            "MCP"
+          ],
+          "published": true,
+          "readingTime": "3 min read",
+          "locale": "fr",
+          "translationKey": "nostr-wot-sdk-v4",
+          "translations": {
+            "en": "nostr-wot-sdk-v4",
+            "es": "nostr-wot-sdk-v4",
+            "pt": "nostr-wot-sdk-v4",
+            "ru": "nostr-wot-sdk-v4",
+            "it": "nostr-wot-sdk-v4",
+            "fr": "nostr-wot-sdk-v4",
+            "de": "nostr-wot-sdk-v4"
+          },
+          "availableLocales": [
+            "en",
+            "es",
+            "pt",
+            "ru",
+            "it",
+            "fr",
+            "de"
+          ],
+          "seoTitle": "Nostr WoT SDK v4 avec Web of Trust, TypeScript et MCP",
+          "seoDescription": "Testez un graphe Nostr local, filtrez votre fil à deux sauts en TypeScript et lancez le serveur MCP en lecture seule. Voyez comment gérer une panne.",
+          "ogImage": "/images/blog/nostr-wot-sdk-v4/og.jpg",
+          "content": "\nAlice suit Bob. Bob suit Carol. Carol répond à une note qui apparaît dans le fil d’Alice. Alice veut voir les réponses des personnes qui se trouvent à deux sauts d’elle au maximum. Que doit faire l’application si elle perd l’accès au graphe des abonnements ?\n\nSi l’application masque la réponse quand la requête échoue, un incident réseau dicte une décision de modération. Avec [Nostr WoT SDK v4](/fr/docs/sdk), le client vous indique s’il a trouvé un chemin, si la recherche a atteint sa limite ou si la requête a échoué. Votre application décide de ce qu’elle affiche.\n\n## Essayez une recherche à deux sauts\n\nAvec Node.js 24, exécutez cette commande dans un terminal. Une fois le paquet installé, la démo utilise un graphe local. Vous n’avez besoin ni de clé ni de relais.\n\n```sh\nnpx -y nostr-wot-sdk@4 demo --json\n```\n\nVérifiez que le résultat indique `found` et une distance de deux sauts. Pour modifier la limite, exécutez `npm install nostr-wot-sdk@4` dans un répertoire vide, puis enregistrez ce code dans `quickstart.mts`.\n\n```ts\nimport { createClient } from 'nostr-wot-sdk';\nimport { demoGraph } from 'nostr-wot-sdk/testing';\n\nconst { source, alice, carol } = demoGraph();\nconst client = createClient({ trust: source });\ntry {\n  const result = await client.trust.distance({ from: alice, to: carol, maxHops: 2 });\n  console.log(result.status === 'found' ? `${result.hops} hops` : result.status);\n} finally {\n  client.close();\n}\n```\n\nExécutez `node quickstart.mts`. Vous verrez `2 hops`. Réglez ensuite `maxHops` sur `1` et relancez la commande. Le résultat passe à `unreached` alors que Carol figure toujours dans le graphe.\n\n## Que devrait voir Alice ?\n\n- **`found`** signifie qu’un chemin respecte la limite fixée. Affichez la réponse de Carol et la distance qui la sépare d’Alice. L’existence de ce chemin ne dit rien de la véracité des propos de Carol.\n- **`unreached`** signifie que la recherche n’a trouvé aucun chemin dans la limite fixée. Si Alice a activé un filtre, laissez-la déplier la discussion pour voir les autres réponses.\n- **`unavailable`** signifie que la requête a échoué. Laissez la réponse visible et proposez de réessayer. [Simulez une panne](/sdk/outage.md) pour tester ce cas.\n\nPour traiter toute une discussion, [regroupez les auteurs dans une seule requête](/sdk/batch.md). Les résultats suivent l’ordre des auteurs transmis, même si certains se répètent. Choisissez votre source de données avec soin. Un oracle distant peut voir les deux clés publiques d’une requête de distance. Un relais peut voir quels profils vous demandez.\n\n## Reprenez cet exemple avec un agent\n\nLe SDK inclut un serveur MCP en lecture seule. Suivez les instructions de [configuration du client](/sdk/agents.md) pour le lancer avec `mcp --demo`. Demandez à votre agent de comparer les résultats d’une recherche entre Alice et Carol avec une limite d’un saut, puis de deux sauts. Dans cet exemple, la clé publique d’Alice est composée de 64 lettres `a` et celle de Carol de 64 lettres `c`.\n\nL’agent peut rechercher des exemples, consulter un profil et vérifier une ou plusieurs distances. L’application hôte choisit les relais ou les oracles à contacter pour les données réelles. Les outils ne permettent ni de signer, ni de publier, ni d’effectuer un paiement.\n\n## Migrer une application vers la version 4\n\nCommencez par exécuter `npm ls nostr-wot-sdk`. Si votre application importe la classe `WoT` depuis la racine du paquet, importez-la désormais depuis `@nostr-wot/wot` et ajoutez ce paquet comme dépendance directe. Pour une nouvelle intégration, utilisez `createClient` de `nostr-wot-sdk` et importez les hooks React depuis `nostr-wot-sdk/react`.\n\nConsultez le [guide de migration](https://github.com/nostr-wot/nostr-wot-sdk/blob/main/docs/package-migration.md) pour connaître les autres changements d’importation ou [essayez le fil interactif](/sdk/playground/index.html) avant de modifier votre application.\n"
+        },
         {
           "slug": "local-signing-over-wifi-and-bluetooth",
           "title": "Un pont local entre votre navigateur et votre signataire Nostr",
@@ -3708,6 +4041,7 @@
         "Identite",
         "Intégrables",
         "Lightning",
+        "MCP",
         "NIP-46",
         "Nostr",
         "Nostr Connect",
@@ -3716,10 +4050,12 @@
         "Portefeuille",
         "Post-Quantum",
         "Protocole",
+        "SDK",
         "SEO",
         "Signature",
         "Themes",
         "Trust Score",
+        "TypeScript",
         "Visualisation",
         "Web of Trust",
         "Widgets",
@@ -3728,6 +4064,59 @@
     },
     "de": {
       "posts": [
+        {
+          "slug": "nostr-wot-sdk-v4",
+          "title": "Nostr WoT SDK v4: Wie viele Hops bis zu Carols Antwort?",
+          "description": "Filtern Sie Ihren Nostr-Feed in TypeScript auf zwei Hops. Testen Sie fehlende Daten am lokalen Graphen und verbinden Sie einen Agenten mit dem MCP-Server.",
+          "excerpt": "Alice folgt Bob. Bob folgt Carol. Soll Alice Carols Antwort sehen, wenn der Graph ausfällt? Probieren Sie alle drei Ergebnisse mit dem neuen TypeScript-Client aus.",
+          "date": "2026-12-30T00:00:00.000Z",
+          "author": {
+            "name": "Leon Acosta",
+            "avatar": "/authors/leon-profile.jpg",
+            "npub": "npub1gxdhmu9swqduwhr6zptjy4ya693zp3ql28nemy4hd97kuufyrqdqwe5zfk",
+            "socials": {
+              "linkedin": "leonacosta",
+              "instagram": "leonacosta.now",
+              "twitter": "leonacosta_",
+              "github": "leonacostaok"
+            }
+          },
+          "featuredImage": "/images/blog/nostr-wot-sdk-v4/featured.svg",
+          "previewImage": "/images/blog/nostr-wot-sdk-v4/preview.svg",
+          "tags": [
+            "Nostr",
+            "Web of Trust",
+            "TypeScript",
+            "SDK",
+            "MCP"
+          ],
+          "published": true,
+          "readingTime": "3 min read",
+          "locale": "de",
+          "translationKey": "nostr-wot-sdk-v4",
+          "translations": {
+            "en": "nostr-wot-sdk-v4",
+            "es": "nostr-wot-sdk-v4",
+            "pt": "nostr-wot-sdk-v4",
+            "ru": "nostr-wot-sdk-v4",
+            "it": "nostr-wot-sdk-v4",
+            "fr": "nostr-wot-sdk-v4",
+            "de": "nostr-wot-sdk-v4"
+          },
+          "availableLocales": [
+            "en",
+            "es",
+            "pt",
+            "ru",
+            "it",
+            "fr",
+            "de"
+          ],
+          "seoTitle": "Nostr WoT SDK v4: Web of Trust mit TypeScript und MCP",
+          "seoDescription": "Testen Sie zwei Hops im lokalen Nostr-Graphen. Bauen Sie einen TypeScript-Filter, behandeln Sie Ausfälle und starten Sie den MCP-Server im Lesemodus.",
+          "ogImage": "/images/blog/nostr-wot-sdk-v4/og.jpg",
+          "content": "\nAlice folgt Bob. Bob folgt Carol. Carol antwortet auf einen Beitrag in Alices Feed. Alice möchte Antworten von Personen sehen, die höchstens zwei Hops von ihr entfernt sind. Wie soll sich die App verhalten, wenn sie den Graphen der Folgebeziehungen nicht mehr abrufen kann?\n\nBlendet die App die Antwort bei einer fehlgeschlagenen Abfrage aus, hat ein Netzwerkfehler über die Moderation entschieden. Der Client von [Nostr WoT SDK v4](/de/docs/sdk) meldet, ob er einen Pfad gefunden, die Suchgrenze erreicht oder die Abfrage nicht abgeschlossen hat. Ihre App entscheidet, was sie anzeigt.\n\n## Eine Suche über zwei Hops ausprobieren\n\nFühren Sie diesen Befehl mit Node.js 24 im Terminal aus. Nach der Installation nutzt die Demo einen lokalen Graphen. Sie brauchen weder einen Schlüssel noch ein Relay.\n\n```sh\nnpx -y nostr-wot-sdk@4 demo --json\n```\n\nIn der Ausgabe sollten Sie `found` und einen Abstand von zwei Hops sehen. Um die Grenze selbst zu ändern, führen Sie in einem leeren Verzeichnis `npm install nostr-wot-sdk@4` aus und speichern Sie den folgenden Code als `quickstart.mts`.\n\n```ts\nimport { createClient } from 'nostr-wot-sdk';\nimport { demoGraph } from 'nostr-wot-sdk/testing';\n\nconst { source, alice, carol } = demoGraph();\nconst client = createClient({ trust: source });\ntry {\n  const result = await client.trust.distance({ from: alice, to: carol, maxHops: 2 });\n  console.log(result.status === 'found' ? `${result.hops} hops` : result.status);\n} finally {\n  client.close();\n}\n```\n\nFühren Sie `node quickstart.mts` aus. Die Ausgabe lautet `2 hops`. Setzen Sie nun `maxHops` auf `1` und führen Sie das Skript erneut aus. Das Ergebnis wechselt zu `unreached`, obwohl Carol weiterhin im Graphen vorkommt.\n\n## Was soll Alice sehen?\n\n- **`found`** bedeutet, dass ein Pfad innerhalb der Grenze liegt. Zeigen Sie Carols Antwort zusammen mit dem Abstand an. Wer wem folgt, sagt allein nichts darüber aus, ob Carols Beitrag stimmt.\n- **`unreached`** bedeutet, dass die Suche innerhalb der Grenze keinen Pfad gefunden hat. Wenn Alice einen Filter gewählt hat, sollte sie den Thread aufklappen können, um die übrigen Antworten zu sehen.\n- **`unavailable`** bedeutet, dass die Abfrage fehlgeschlagen ist. Lassen Sie die Antwort sichtbar und bieten Sie einen erneuten Versuch an. [Simulieren Sie einen Ausfall](/sdk/outage.md), um diesen Fall zu testen.\n\nFür einen ganzen Thread können Sie [mehrere Autoren mit einer Abfrage prüfen](/sdk/batch.md). Die Ergebnisse folgen der Reihenfolge der Eingabe, auch wenn ein Autor mehrfach vorkommt. Wählen Sie die Datenquelle bewusst aus. Ein entfernter Oracle-Dienst kann beide Endpunkte einer Abstandsabfrage sehen. Ein Relay kann sehen, welche Profile Sie anfordern.\n\n## Dasselbe Beispiel mit einem Agenten testen\n\nDas SDK enthält einen MCP-Server mit reinem Lesezugriff. Starten Sie ihn über die [Client-Konfiguration](/sdk/agents.md) mit `mcp --demo`. Bitten Sie Ihren Agenten, den Abstand von Alice zu Carol bei einer Suchgrenze von einem und von zwei Hops zu vergleichen. Im Beispiel besteht der öffentliche Schlüssel von Alice aus 64 Wiederholungen von `a`, der von Carol aus 64 Wiederholungen von `c`.\n\nDer Agent kann Beispiele durchsuchen, ein Profil abrufen und einen oder mehrere Abstände prüfen. Der Host legt fest, welches Relay oder welcher Oracle-Dienst für Live-Abfragen zum Einsatz kommt. Die Werkzeuge können weder signieren noch veröffentlichen oder Zahlungen auslösen.\n\n## Eine bestehende App auf v4 umstellen\n\nFühren Sie zuerst `npm ls nostr-wot-sdk` aus. Wenn Ihre App die Klasse `WoT` aus dem Hauptmodul des Pakets importiert, importieren Sie sie künftig aus `@nostr-wot/wot` und fügen Sie das Paket als direkte Abhängigkeit hinzu. Verwenden Sie für neue Integrationen `createClient` aus `nostr-wot-sdk` und importieren Sie React-Hooks aus `nostr-wot-sdk/react`.\n\nWeitere Änderungen an den Importen finden Sie im [Migrationsleitfaden](https://github.com/nostr-wot/nostr-wot-sdk/blob/main/docs/package-migration.md). Sie können auch den [interaktiven Feed ausprobieren](/sdk/playground/index.html), bevor Sie Ihre App ändern.\n"
+        },
         {
           "slug": "local-signing-over-wifi-and-bluetooth",
           "title": "Eine lokale Brücke zwischen Browser und Nostr-Signer",
@@ -4315,6 +4704,7 @@
         "Funktion",
         "Identität",
         "Lightning",
+        "MCP",
         "NIP-46",
         "Nostr",
         "Nostr Connect",
@@ -4322,10 +4712,12 @@
         "Playground",
         "Post-Quantum",
         "Protokoll",
+        "SDK",
         "SEO",
         "Signieren",
         "Themes",
         "Trust Score",
+        "TypeScript",
         "Visualisierung",
         "Wallet",
         "Web of Trust",

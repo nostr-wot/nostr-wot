@@ -1,0 +1,78 @@
+---
+title: "Como filtrar respostas a até dois saltos com o Nostr WoT SDK v4"
+description: "Crie um filtro de dois saltos para o feed do Nostr em TypeScript. Teste um grafo local, trate falhas nas consultas e conecte um agente ao servidor MCP somente para leitura."
+excerpt: "Alice segue Bob e Bob segue Carol. Se o grafo ficar indisponível, Alice deve ver a resposta de Carol? Teste os três resultados possíveis com o novo cliente em TypeScript."
+date: "2026-12-30"
+author:
+  name: "Leon Acosta"
+  avatar: "/authors/leon-profile.jpg"
+  npub: "npub1gxdhmu9swqduwhr6zptjy4ya693zp3ql28nemy4hd97kuufyrqdqwe5zfk"
+  socials:
+    linkedin: "leonacosta"
+    instagram: "leonacosta.now"
+    twitter: "leonacosta_"
+    github: "leonacostaok"
+featuredImage: "/images/blog/nostr-wot-sdk-v4/featured.svg"
+previewImage: "/images/blog/nostr-wot-sdk-v4/preview.svg"
+tags:
+  - "Nostr"
+  - "Web of Trust"
+  - "TypeScript"
+  - "SDK"
+  - "MCP"
+published: true
+seoTitle: "Nostr WoT SDK v4 com Web of Trust, TypeScript e MCP"
+seoDescription: "Teste um grafo local do Nostr, filtre seu feed por dois saltos em TypeScript, trate falhas de consulta e execute o servidor MCP somente para leitura."
+ogImage: "/images/blog/nostr-wot-sdk-v4/og.jpg"
+translationKey: "nostr-wot-sdk-v4"
+---
+
+Alice segue Bob. Bob segue Carol. Carol responde a uma nota que aparece no feed de Alice. Alice quer ver as respostas de quem está a no máximo dois saltos dela. O que o aplicativo deve fazer se perder o acesso ao grafo que mostra quem segue quem?
+
+Se o aplicativo ocultar a resposta quando a consulta falhar, um problema de rede acaba decidindo o que Alice pode ver. Com o [Nostr WoT SDK v4](/pt/docs/sdk), o cliente informa se encontrou um caminho, se atingiu o limite da busca ou se não conseguiu concluir a consulta. Seu aplicativo decide o que mostrar.
+
+## Teste uma consulta de dois saltos
+
+Com o Node.js 24, execute este comando no terminal. Depois da instalação, a demonstração usa um grafo local. Você não precisa de chave nem de relay.
+
+```sh
+npx -y nostr-wot-sdk@4 demo --json
+```
+
+Confira se o resultado mostra `found` e uma distância de dois saltos. Para mudar o limite, execute `npm install nostr-wot-sdk@4` em um diretório vazio e salve este código em `quickstart.mts`.
+
+```ts
+import { createClient } from 'nostr-wot-sdk';
+import { demoGraph } from 'nostr-wot-sdk/testing';
+
+const { source, alice, carol } = demoGraph();
+const client = createClient({ trust: source });
+try {
+  const result = await client.trust.distance({ from: alice, to: carol, maxHops: 2 });
+  console.log(result.status === 'found' ? `${result.hops} hops` : result.status);
+} finally {
+  client.close();
+}
+```
+
+Execute `node quickstart.mts`. Você verá `2 hops`. Agora altere `maxHops` para `1` e execute o comando novamente. O resultado muda para `unreached`, embora Carol continue no grafo.
+
+## O que Alice deve ver?
+
+- **`found`** indica que existe um caminho dentro do limite. Mostre a resposta de Carol e a distância até ela. A existência desse caminho não diz nada sobre a veracidade do que Carol escreveu.
+- **`unreached`** indica que a busca não encontrou um caminho dentro do limite. Se Alice ativou um filtro, dê a ela a opção de expandir a conversa para ver as demais respostas.
+- **`unavailable`** indica que a consulta falhou. Mantenha a resposta visível e ofereça a opção de tentar novamente. [Simule uma falha no serviço](/sdk/outage.md) para testar esse caso.
+
+Para verificar uma conversa inteira, [consulte os autores em lote](/sdk/batch.md). Os resultados seguem a ordem de entrada, mesmo quando um autor aparece mais de uma vez. Escolha a fonte de dados com cuidado. Um oráculo remoto pode ver as duas chaves públicas de uma consulta de distância. Um relay pode ver quais perfis você solicita.
+
+## Use o mesmo exemplo com um agente
+
+O SDK inclui um servidor MCP somente para leitura. Siga as instruções de [configuração do cliente](/sdk/agents.md) para iniciá-lo com `mcp --demo`. Peça ao agente que consulte a distância entre Alice e Carol primeiro com um limite de um salto e depois com dois, e compare os resultados. Neste exemplo, a chave pública de Alice é a letra `a` repetida 64 vezes e a de Carol é a letra `c` repetida 64 vezes.
+
+O agente pode buscar exemplos, consultar um perfil e verificar uma ou mais distâncias. O aplicativo que executa o agente escolhe quais relays ou oráculos consultar para obter dados reais. As ferramentas não permitem assinar, publicar nem fazer pagamentos.
+
+## Migre um aplicativo para a versão 4
+
+Comece com `npm ls nostr-wot-sdk`. Se o aplicativo importa a classe `WoT` da raiz do pacote, passe a importá-la de `@nostr-wot/wot` e adicione esse pacote como dependência direta. Para novas integrações, use `createClient` de `nostr-wot-sdk` e importe os hooks do React de `nostr-wot-sdk/react`.
+
+Consulte o [guia de migração](https://github.com/nostr-wot/nostr-wot-sdk/blob/main/docs/package-migration.md) para conferir as outras mudanças nas importações ou [experimente o feed interativo](/sdk/playground/index.html) antes de alterar seu aplicativo.
