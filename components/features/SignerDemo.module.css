@@ -1,0 +1,55 @@
+.signer {
+  container-type: inline-size;
+  max-width: 28.75rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border-radius: 1rem;
+  box-shadow: 0 18px 48px -24px #312e8150;
+  overflow-wrap: anywhere;
+}
+
+:global(.dark) .signer {
+  background: var(--color-gray-900);
+  box-shadow: 0 18px 48px -24px #000a;
+}
+
+/* Keep the note and surrounding page still when the response replaces the choices. */
+.decision {
+  display: grid;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.decision > *, .response p { grid-area: 1 / 1; }
+
+/* Visibility must switch before focus moves, even with reduced motion. */
+.decision :not(button) { transition-property: none; }
+.decision [inert] { visibility: hidden; }
+
+.choices {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: .75rem;
+}
+
+.response {
+  display: grid;
+  justify-items: start;
+  gap: .25rem;
+}
+
+@container (width < 18rem) {
+  .choices { grid-template-columns: 1fr; }
+}
+
+@media (scripting: none) {
+  .decision { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .response:not([inert]) { animation: answer 260ms ease-out; }
+}
+
+@keyframes answer {
+  from { opacity: 0; transform: translateY(5px); }
+}

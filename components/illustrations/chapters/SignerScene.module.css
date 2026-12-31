@@ -1,4 +1,4 @@
-.scene {
+.scene, .exchange {
   --paper: #fffef9;
   --bar: #dcd7ff;
   --line: #9188d9;
@@ -11,7 +11,7 @@
   height: auto;
 }
 
-:global(.dark) .scene {
+:global(.dark) :is(.scene, .exchange) {
   --paper: #23243e;
   --bar: #4f4d82;
   --line: #aca5f7;
@@ -31,9 +31,9 @@
   .rays { animation: glint var(--cycle) ease-out infinite; }
   .reply { animation: respond var(--cycle) linear infinite; }
 
-  .check, .signature { stroke-dasharray: 1; }
+  .check, .scene .signature { stroke-dasharray: 1; }
   .check { animation: confirm var(--cycle) ease-out infinite; }
-  .signature { animation: draw var(--cycle) ease-out infinite; }
+  .scene .signature { animation: draw var(--cycle) ease-out infinite; }
 
 }
 
@@ -83,4 +83,89 @@
   31%, 76% { opacity: 0; stroke-dashoffset: 1; }
   77% { opacity: 1; stroke-dashoffset: 1; }
   92%, 100% { opacity: 1; stroke-dashoffset: 0; }
+}
+
+.exchange {
+  display: grid;
+  grid-template-columns: 32% 1fr 22.5%;
+  align-items: center;
+  gap: 3%;
+  max-width: 26rem;
+  margin-top: 1.5rem;
+}
+
+.exchange svg { width: 100%; }
+
+.routes {
+  display: grid;
+  container-type: inline-size;
+  gap: 1.5rem;
+  font-size: .875rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.25;
+  color: var(--indigo);
+}
+
+.arrow {
+  position: relative;
+  margin-block: .5rem;
+  border-top: 2px dashed currentColor;
+}
+
+.arrow::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -5px;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid;
+  border-right: 2px solid;
+  transform: rotate(45deg);
+}
+
+.returnPath .arrow { transform: rotate(180deg); }
+.exchange[data-result="pending"] .returnPath { color: var(--color-gray-500); }
+:global(.dark) .exchange[data-result="pending"] .returnPath { color: var(--color-gray-400); }
+.exchange[data-result="approved"] .returnPath { color: var(--color-teal-700); }
+.exchange[data-result="denied"] .returnPath { color: var(--color-rose-700); }
+:global(.dark) .exchange[data-result="approved"] .returnPath { color: var(--color-teal-300); }
+:global(.dark) .exchange[data-result="denied"] .returnPath { color: var(--color-rose-300); }
+.exchange:not([data-result="approved"]) .signature { visibility: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .exchange[data-result="pending"] .routes > :first-child .arrow::after,
+  .exchange:not([data-result="pending"]) .returnPath .arrow::after {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    background: currentColor;
+    border-radius: 100%;
+    opacity: 0;
+    animation: deliver 600ms ease-in-out;
+  }
+
+  .exchange[data-result="pending"] .routes > :first-child .arrow::after {
+    animation: deliver 2.8s ease-in-out infinite;
+  }
+
+  .exchange[data-result="approved"] .signature {
+    stroke-dasharray: 1;
+    animation: sign 480ms 480ms ease-out backwards;
+  }
+}
+
+@keyframes deliver {
+  0%, 100% { opacity: 0; }
+  18%, 80% { opacity: 1; }
+  to { transform: translateX(calc(100cqi - 10px)); }
+}
+
+@keyframes sign {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
 }

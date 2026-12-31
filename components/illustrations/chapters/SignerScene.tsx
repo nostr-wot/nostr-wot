@@ -1,7 +1,7 @@
 import { NetworkPortrait } from "../NetworkPortrait";
 import styles from "./SignerScene.module.css";
 
-/** The same artist and lake as the interactive signing example on the homepage. */
+/** Shared by the Features animation and the home page request. */
 function BrowserNote() {
   return (
     <g data-layer="far" transform="rotate(-5 125 136)">
@@ -63,6 +63,39 @@ function Phone() {
   );
 }
 
+export type SigningState = "pending" | "approved" | "denied";
+
+interface ExchangeProps {
+  state: SigningState;
+  post: string;
+  reply: string;
+}
+
+const ink = {
+  fill: "none", stroke: "currentColor", strokeWidth: 2.8,
+  strokeLinecap: "round", strokeLinejoin: "round",
+} as const;
+
+/** Only the post and its response travel between devices. The key stays on the phone. */
+export function SignerExchange({ state, post, reply }: ExchangeProps) {
+  return (
+    <div aria-hidden="true" className={styles.exchange} data-result={state}>
+      <svg viewBox="0 0 256 270" {...ink}><BrowserNote /></svg>
+      <div className={styles.routes}>
+        <div>
+          {post}
+          <div className={styles.arrow} />
+        </div>
+        <div className={styles.returnPath} key={state}>
+          <div className={styles.arrow} />
+          {reply}
+        </div>
+      </div>
+      <svg viewBox="280 0 180 270" {...ink}><Phone /></svg>
+    </div>
+  );
+}
+
 export function SignerScene() {
   return (
     <svg
@@ -70,11 +103,7 @@ export function SignerScene() {
       viewBox="0 0 480 260"
       aria-hidden="true"
       focusable="false"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      {...ink}
     >
       <g fill="var(--shadow)" stroke="none">
         <ellipse cx="128" cy="235" rx="98" ry="8" />

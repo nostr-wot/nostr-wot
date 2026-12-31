@@ -142,7 +142,7 @@ The media kit's `components/brand/BrandPatterns.tsx` provides live default, inte
 
 ### Compose a marketing section
 
-Use the shared introduction and action pair. On the home page, `PageHero variant="showcase" network="home"` keeps the center clear for the two-line title and `SignerActions centered`. Keep the pairing guide visible. `FeatureDemo` uses fictional data and has no wallet or signer connection. Keep its example label and local reset action visible in all seven languages.
+Use the shared introduction and action pair. On the home page, `PageHero variant="showcase" network="home"` keeps the center clear for the two-line title and `SignerActions centered`. Keep the pairing guide visible. `SignerDemo` illustrates a single request from a fictional app. Show the origin, account and full post before the decision. Explain what the app receives on approval or denial and keep the example clearly labeled in every language. It must never connect to a signer, handle keys or publish a post.
 
 ```tsx
 import { getTranslations } from 'next-intl/server';
