@@ -1,7 +1,9 @@
 import { NetworkPortrait } from "../NetworkPortrait";
 import styles from "./SignerScene.module.css";
 
-/** The same artist and lake as the interactive signing example on the homepage. */
+const signature = "M139 203q15-10 16-21c2-13-13 29 3 15l10-9q-9 22 7 5-1 11 9-3-2 9 8 1c8-6-6 8 13 0m-45 12 46-5";
+
+/** Shared by the Features animation and the home page request. */
 function BrowserNote() {
   return (
     <g data-layer="far" transform="rotate(-5 125 136)">
@@ -33,7 +35,7 @@ function BrowserNote() {
       <path
         className={styles.signature}
         pathLength="1"
-        d="M139 203q15-10 16-21c2-13-13 29 3 15l10-9q-9 22 7 5-1 11 9-3-2 9 8 1c8-6-6 8 13 0m-45 12 46-5"
+        d={signature}
         stroke="var(--indigo)"
         strokeWidth="3"
       />
@@ -63,18 +65,83 @@ function Phone() {
   );
 }
 
-export function SignerScene() {
+const ink = {
+  fill: "none", stroke: "currentColor", strokeWidth: 2.8,
+  strokeLinecap: "round", strokeLinejoin: "round",
+} as const;
+
+function Approval() {
+  return (
+    <>
+      <g data-layer="near" className={styles.seal}>
+        <circle cx="415" cy="179" r="35" fill="#2a948b" stroke="#302653" />
+        <circle cx="415" cy="175" r="35" fill="#78e3bd" stroke="#302653" />
+        <path d="M388 174q2-19 21-24" stroke="#d2ffe8" strokeWidth="4" />
+        <g className={styles.pending} fill="#243553" stroke="none">
+          <circle cx="401" cy="175" r="4" />
+          <circle cx="415" cy="175" r="4" />
+          <circle cx="429" cy="175" r="4" />
+        </g>
+        <path className={styles.check} pathLength="1" d="m399 175 11 12 22-25" stroke="#243553" strokeWidth="7" />
+      </g>
+      <g data-layer="near" className={styles.rays} stroke="var(--indigo)" strokeWidth="4">
+        <path d="m447 142 8-10m-1 23 13-4m-9 21 10 2" />
+      </g>
+    </>
+  );
+}
+
+/** The post goes to the signer. Only the signature travels back to the app. */
+function SigningFlow() {
+  return (
+    <>
+      <g fill="var(--shadow)" stroke="none">
+        <ellipse cx="128" cy="235" rx="98" ry="8" />
+        <ellipse cx="445" cy="248" rx="68" ry="7" />
+      </g>
+      <g stroke="var(--line)" strokeWidth="2.5">
+        <path d="M198 92Q306 -22 419 92M423 164Q308 306 183 177" strokeDasharray="4 8" />
+        <path d="M358 39l7 12-14 1M262 228l-14-1 9-11" />
+      </g>
+      <BrowserNote />
+      <g transform="translate(80 0)">
+        <Phone />
+        <Approval />
+      </g>
+
+      <g transform="translate(307 35)">
+        <g className={styles.post} stroke="#352a60">
+          <rect x="-35" y="-22" width="70" height="44" rx="8" fill="#fffefa" />
+          <circle cx="-18" cy="-6" r="7" fill="#ff9975" strokeWidth="2" />
+          <path d="M-3-6h24m-43 15h30m8 0h7" stroke="#8276e5" strokeWidth="4" />
+        </g>
+      </g>
+      <g transform="translate(303 237)">
+        <g className={styles.receipt} stroke="#302653">
+          <rect x="-40" y="-18" width="80" height="36" rx="8" fill="#98ebd1" />
+          <path transform="scale(.85) translate(-172 -193)" d={signature} strokeWidth="3.2" />
+        </g>
+      </g>
+    </>
+  );
+}
+
+export function SignerScene({ variant = "chapter" }: { variant?: "chapter" | "walkthrough" }) {
+  if (variant === "walkthrough") {
+    return (
+      <svg className={styles.walkthrough} viewBox="0 -6 560 278" aria-hidden="true" focusable="false" {...ink}>
+        <SigningFlow />
+      </svg>
+    );
+  }
+
   return (
     <svg
       className={styles.scene}
       viewBox="0 0 480 260"
       aria-hidden="true"
       focusable="false"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      {...ink}
     >
       <g fill="var(--shadow)" stroke="none">
         <ellipse cx="128" cy="235" rx="98" ry="8" />
@@ -92,20 +159,7 @@ export function SignerScene() {
         </g>
       </g>
 
-      <g data-layer="near" className={styles.seal}>
-        <circle cx="415" cy="179" r="35" fill="#2a948b" stroke="#302653" />
-        <circle cx="415" cy="175" r="35" fill="#78e3bd" stroke="#302653" />
-        <path d="M388 174q2-19 21-24" stroke="#d2ffe8" strokeWidth="4" />
-        <g className={styles.pending} fill="#243553" stroke="none">
-          <circle cx="401" cy="175" r="4" />
-          <circle cx="415" cy="175" r="4" />
-          <circle cx="429" cy="175" r="4" />
-        </g>
-        <path className={styles.check} pathLength="1" d="m399 175 11 12 22-25" stroke="#243553" strokeWidth="7" />
-      </g>
-      <g data-layer="near" className={styles.rays} stroke="var(--indigo)" strokeWidth="4">
-        <path d="m447 142 8-10m-1 23 13-4m-9 21 10 2" />
-      </g>
+      <Approval />
       <g transform="translate(269 227)">
         <g className={styles.reply}>
           <circle r="11" fill="#78e3bd" stroke="#302653" strokeWidth="2" />

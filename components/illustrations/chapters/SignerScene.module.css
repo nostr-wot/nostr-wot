@@ -1,17 +1,17 @@
-.scene {
+.scene, .walkthrough {
   --paper: #fffef9;
   --bar: #dcd7ff;
   --line: #9188d9;
   --indigo: #4f46e5;
   --shadow: #7671b82b;
-  --cycle: 6s;
+  --cycle: var(--signing-cycle, 6s);
   color: #322953;
   display: block;
   width: 100%;
   height: auto;
 }
 
-:global(.dark) .scene {
+:global(.dark) :is(.scene, .walkthrough) {
   --paper: #23243e;
   --bar: #4f4d82;
   --line: #aca5f7;
@@ -33,8 +33,16 @@
 
   .check, .signature { stroke-dasharray: 1; }
   .check { animation: confirm var(--cycle) ease-out infinite; }
-  .signature { animation: draw var(--cycle) ease-out infinite; }
+  .scene .signature { animation: draw var(--cycle) ease-out infinite; }
 
+  /* The homepage starts unsigned and follows the three lines of copy. */
+  .post { animation: sendPost var(--cycle) linear infinite; }
+  .walkthrough .pending { animation-name: review; }
+  .walkthrough .check { animation-name: consent; }
+  .walkthrough .seal { animation-name: stamp; }
+  .walkthrough .rays { animation-name: shine; }
+  .receipt { animation: returnSignature var(--cycle) linear infinite; }
+  .walkthrough .signature { animation: signPost var(--cycle) ease-out infinite; }
 }
 
 @keyframes request {
@@ -83,4 +91,50 @@
   31%, 76% { opacity: 0; stroke-dashoffset: 1; }
   77% { opacity: 1; stroke-dashoffset: 1; }
   92%, 100% { opacity: 1; stroke-dashoffset: 0; }
+}
+@keyframes sendPost {
+  0%, 33%, 100% { opacity: 0; }
+  0% { transform: translate(-109px, 57px) rotate(-20deg) scale(.55); }
+  7% { opacity: 1; transform: translate(-74px, 25px) rotate(-16deg); }
+  16% { transform: none; }
+  25% { opacity: 1; transform: translate(71px, 23px) rotate(12deg); }
+  33%, 100% { transform: translate(112px, 57px) rotate(20deg) scale(.55); }
+}
+
+@keyframes review {
+  0%, 43% { opacity: 1; }
+  47%, 100% { opacity: 0; }
+}
+
+@keyframes consent {
+  0%, 46% { stroke-dashoffset: 1; }
+  55%, 97% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 1; }
+}
+
+@keyframes stamp {
+  43%, 60% { transform: none; }
+  48% { transform: scale(.88); }
+  54% { transform: scale(1.12); }
+}
+
+@keyframes shine {
+  0%, 47%, 66%, 100% { opacity: 0; transform: scale(.85); }
+  53%, 59% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes returnSignature {
+  0%, 63%, 89%, 100% { opacity: 0; }
+  0%, 63% { transform: translate(120px, -73px) rotate(-28deg) scale(.55); }
+  70% { opacity: 1; transform: translate(65px, -20px) rotate(-16deg); }
+  76% { transform: none; }
+  83% { opacity: 1; transform: translate(-66px, -16px) rotate(14deg); }
+  89%, 100% { transform: translate(-120px, -60px) rotate(20deg) scale(.55); }
+}
+
+@keyframes signPost {
+  0%, 85% { stroke-dashoffset: 1; }
+  94%, 100% { stroke-dashoffset: 0; }
+  0%, 85%, 100% { opacity: 0; }
+  86%, 98% { opacity: 1; }
 }

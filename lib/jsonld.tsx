@@ -1,10 +1,46 @@
 import { serializeJsonLd } from '@/lib/serialize-jsonld';
+import { socialLinks } from '@/lib/social-links';
 import type { NewsSource, NewsDigestItem } from '@/lib/content/shapes';
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://nostrwot.com';
 
 function absolute(url: string): string {
   return url.startsWith('http') ? url : `${BASE_URL}${url}`;
+}
+
+// Use the Person IDs published on the leads' own sites across every locale.
+export const projectLeads = {
+  leon: {
+    '@type': 'Person',
+    '@id': 'https://leonacosta.com/about#leon-acosta',
+    name: 'Leon Acosta',
+    url: 'https://leonacosta.com',
+  },
+  fabricio: {
+    '@type': 'Person',
+    '@id': 'https://www.fabriok.ar/#person',
+    name: 'Fabricio Acosta',
+    url: 'https://www.fabriok.ar',
+  },
+} as const;
+
+export function projectOrganizationJsonLd(description: string) {
+  return {
+    '@type': 'Organization',
+    '@id': `${BASE_URL}/#organization`,
+    name: 'Nostr Web of Trust',
+    alternateName: 'Nostr WoT',
+    url: BASE_URL,
+    logo: `${BASE_URL}/icon-512.png`,
+    description,
+    location: { '@type': 'Country', name: 'Argentina', identifier: 'AR' },
+    member: Object.values(projectLeads).map(member => ({
+      '@type': 'OrganizationRole',
+      roleName: 'Project lead',
+      member,
+    })),
+    sameAs: socialLinks.map(({ href }) => href),
+  };
 }
 
 export const ORG = {

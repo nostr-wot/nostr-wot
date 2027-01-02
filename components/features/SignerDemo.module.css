@@ -1,0 +1,40 @@
+.story {
+  --signing-cycle: 7.5s;
+}
+
+.number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  --ink: var(--color-primary-dark);
+  --paper: var(--color-indigo-100);
+  color: var(--ink);
+  background-color: var(--paper);
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+:global(.dark) .number {
+  --ink: var(--color-indigo-200);
+  --paper: var(--color-indigo-950);
+}
+
+/* The drawing and the three lines share a clock. No text depends on playback. */
+@media (prefers-reduced-motion: no-preference) {
+  .number { animation: highlight var(--signing-cycle) infinite; }
+  li:nth-child(2) .number { animation-delay: calc(var(--signing-cycle) / 3); }
+  li:nth-child(3) .number { animation-delay: calc(var(--signing-cycle) * 2 / 3); }
+}
+
+.story:not([data-visible]) *,
+:global(.isolate[data-motion="paused"]) .story * {
+  animation: none !important;
+}
+
+@keyframes highlight {
+  0%, 33.33%, 100% { background-color: var(--paper); color: var(--ink); }
+  4%, 29% { background-color: var(--color-primary-dark); color: white; }
+}

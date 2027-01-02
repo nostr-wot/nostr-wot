@@ -2,19 +2,18 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { SignerActions } from "@/components/features/SignerActions";
-import { ArrowDownIcon, ArrowRightIcon, KeyIcon, LightningIcon, SettingsIcon } from "@/components/icons";
-import { FeatureDemo } from "@/components/features/FeatureDemo";
+import { ArrowDownIcon, ArrowRightIcon } from "@/components/icons";
+import { SignerDemo } from "@/components/features/SignerDemo";
 import { NetworkHub } from "@/components/illustrations/NetworkHub";
 import { NewsletterSection } from "@/components/layout/NewsletterSection";
-import { AccordionList, focusRing, PageHero, Section, Tabs } from "@/components/ui";
+import { AccordionList, focusRing, PageHero, Section } from "@/components/ui";
 import { type Locale } from "@/i18n/config";
 import { Link } from "@/i18n/routing";
 import { guideHref } from "@/lib/guides";
-import { breadcrumbJsonLd, faqJsonLd, JsonLd } from "@/lib/jsonld";
+import { breadcrumbJsonLd, faqJsonLd, JsonLd, projectOrganizationJsonLd } from "@/lib/jsonld";
 import { generateAlternates, generateOpenGraph, generateTwitter, getFullUrl } from "@/lib/metadata";
 import { withMetadataPolicy } from "@/lib/metadata-policy";
 import { getAllNews } from "@/lib/news";
-import { socialLinks } from "@/lib/social-links";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -33,12 +32,6 @@ async function pageMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const topics = [
-  { id: "identity", Icon: KeyIcon, guide: "site-permissions" },
-  { id: "wallet", Icon: LightningIcon, guide: "setting-up-wallet" },
-  { id: "profile", Icon: SettingsIcon, guide: "managing-identity" },
-] as const;
-
 const textLink = `inline-flex items-center gap-2 rounded font-semibold text-primary-dark hover:underline underline-offset-4 dark:text-indigo-300 ${focusRing}`;
 const titleStyle = "text-3xl font-bold tracking-tight text-balance md:text-4xl";
 const copyStyle = "mt-3 leading-relaxed text-pretty text-gray-600 dark:text-gray-300";
@@ -56,9 +49,11 @@ export default async function Home({ params }: Props) {
     t.raw("faq.items.isItPrivate"),
     t.raw("faq.items.howDoesWalletWork"),
     t.raw("faq.items.whatAreTrustAssertions"),
+    t.raw("faq.items.project"),
   ];
 
   const url = getFullUrl("/", locale);
+  const project = projectOrganizationJsonLd(t("faq.items.project.answer"));
   const navigation = [
     ["/download", common("nav.download")],
     ["/features", common("nav.features")],
@@ -71,15 +66,11 @@ export default async function Home({ params }: Props) {
   return (
     <>
       <JsonLd data={[
-        {
-          "@context": "https://schema.org", "@type": "Organization",
-          name: "Nostr Web of Trust", alternateName: "Nostr WoT", url,
-          logo: "https://nostrwot.com/icon-512.png", description: t("meta.description"),
-          sameAs: socialLinks.map(({ href }) => href),
-        },
+        { "@context": "https://schema.org", ...project },
         {
           "@context": "https://schema.org", "@type": "WebSite",
           name: "Nostr Web of Trust", url, description: t("meta.description"),
+          publisher: { "@id": project["@id"] },
           potentialAction: {
             "@type": "SearchAction",
             target: `${getFullUrl("/news", locale)}?q={search_term_string}`,
@@ -106,36 +97,13 @@ export default async function Home({ params }: Props) {
           <Link href={guideHref("connect-nostr-signer", locale)} className={`mt-5 text-sm ${textLink}`}>
             {t("hero.pair")} <ArrowRightIcon className="size-4 shrink-0" />
           </Link>
-          <a href="#try" className={`network-scroll ${focusRing}`} aria-label={t("capabilities.title")}>
+          <a href="#try" className={`network-scroll ${focusRing}`} aria-label={t("demo.title")}>
             <ArrowDownIcon className="size-5" />
           </a>
         </PageHero>
 
         <Section id="try" className="scroll-mt-12" padding="md">
-          <Tabs
-            variant="segmented"
-            label={t("capabilities.title")}
-            items={topics.map(({ id, Icon, guide }) => ({
-              id,
-              icon: <Icon className="size-5" />,
-              label: t(`${id}.badge`),
-              content: (
-                <div className="grid items-center gap-7 md:grid-cols-2 lg:gap-16">
-                  <div data-reveal className="md:order-last">
-                    <h2 className={titleStyle}>{t(`${id}.title`)}</h2>
-                    <p className={`${copyStyle} md:text-lg`}>{t(`${id}.description`)}</p>
-                    <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-                      <Link href={guideHref(guide, locale)} className={textLink}>{t(`${id}.guide`)} <ArrowRightIcon className="size-4 shrink-0" /></Link>
-                      <Link href="/features" className={`rounded text-sm font-medium text-gray-600 hover:underline dark:text-gray-300 ${focusRing}`}>
-                        {common("nav.features")}
-                      </Link>
-                    </div>
-                  </div>
-                  <div data-network="demo" className="min-w-0"><FeatureDemo topic={id} /></div>
-                </div>
-              ),
-            }))}
-          />
+          <SignerDemo />
         </Section>
 
         <Section className="border-y border-indigo-100/70 bg-white/15 dark:border-gray-800 dark:bg-gray-950/10" padding="md">
